@@ -1,0 +1,50 @@
+{
+  "marca": "Garabato Regalos",
+  "moneda": "MXN",
+  "locale": "es-MX",
+  "error": "Ocurrió un error. Intenta de nuevo.",
+  "pie": {
+    "creado": "Creado por htorres"
+  },
+  "nav": {
+    "login": "Iniciar sesión",
+    "cuenta": "Mi cuenta",
+    "carrito": "Carrito"
+  },
+  "producto": {
+    "cantidad": "Cantidad",
+    "precioUnitario": "Precio unitario",
+    "total": "Total",
+    "agregar": "Agregar al carrito",
+    "agregado": "Agregado al carrito",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente"
+  },
+  "carrito": {
+    "titulo": "Carrito",
+    "vacio": "Tu carrito está vacío.",
+    "cantidad": "Cantidad",
+    "eliminar": "Eliminar",
+    "guardar": "Guardar en favoritos",
+    "total": "Total"
+  },
+  "login": {
+    "titulo": "Iniciar sesión",
+    "correo": "Correo",
+    "contrasena": "Contraseña",
+    "enviar": "Entrar",
+    "error": "No se pudo iniciar sesión."
+  },
+  "cuenta": {
+    "titulo": "Mi cuenta",
+    "sinSesion": "Inicia sesión para ver tus pedidos y favoritos.",
+    "cerrarSesion": "Cerrar sesión",
+    "pedidos": "Últimos pedidos",
+    "pedidosVacio": "Aún no tienes pedidos.",
+    "pedido": "Pedido",
+    "favoritos": "Favoritos",
+    "favoritosVacio": "No tienes productos en favoritos.",
+    "agregarAlCarrito": "Agregar al carrito",
+    "quitar": "Quitar de favoritos"
+  }
+}

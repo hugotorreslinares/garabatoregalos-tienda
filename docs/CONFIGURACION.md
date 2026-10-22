@@ -1,0 +1,63 @@
+# Configuración
+
+Stack: Astro (estático), Supabase (productos, favoritos, pedidos) y Firebase (login por correo y contraseña). Los textos viven en `src/labels.json`.
+
+## 1. Variables de entorno
+
+Copiar `.env.example` a `.env` y llenar:
+
+| Variable | Origen |
+| --- | --- |
+| `PUBLIC_SUPABASE_URL` | Supabase > Project Settings > API > Project URL |
+| `PUBLIC_SUPABASE_ANON_KEY` | Supabase > Project Settings > API > anon public key |
+| `PUBLIC_FIREBASE_API_KEY` | Firebase > Configuración del proyecto > Tus apps > Configuración SDK |
+| `PUBLIC_FIREBASE_AUTH_DOMAIN` | Igual que arriba |
+| `PUBLIC_FIREBASE_PROJECT_ID` | Igual que arriba |
+| `PUBLIC_FIREBASE_APP_ID` | Igual que arriba |
+| `PUBLIC_MODO_PRUEBA` | `true` usa datos locales y login de prueba; `false` usa Supabase y Firebase |
+
+Nunca subir `.env` (ya está en `.gitignore`). Las claves `PUBLIC_*` son públicas por diseño; la seguridad va en las reglas RLS de Supabase.
+
+## 2. Firebase
+
+1. Crear proyecto en la consola de Firebase.
+2. Authentication > Sign-in method > habilitar **Correo electrónico/contraseña**.
+3. Authentication > Users > crear los usuarios de prueba (no hay registro en la tienda todavía).
+4. Agregar una app web y copiar la configuración a `.env`.
+5. Anotar el **Project ID**: Supabase lo necesita en el paso siguiente.
+
+## 3. Supabase
+
+1. Crear proyecto en Supabase.
+2. SQL Editor > pegar y ejecutar `supabase/schema.sql` completo. Crea:
+   - `productos` (lectura pública) con 3 productos de prueba.
+   - `favoritos` (cada usuario ve, agrega y quita solo los suyos).
+   - `pedidos` y `pedido_items` (cada usuario ve solo los suyos; no hay insert para clientes).
+3. Authentication > Sign In / Providers > **Third-party auth** > agregar **Firebase** con el Project ID de Firebase.
+   - Así las peticiones llevan el token de Firebase y `auth.jwt() ->> 'sub'` es el uid del usuario.
+   - La sección exacta del panel puede variar según la versión de Supabase; si no aparece, buscar "third-party" en la documentación de Supabase.
+
+## 4. Verificar
+
+```bash
+npm install
+npm run dev
+```
+
+Con `PUBLIC_MODO_PRUEBA=true` no hace falta Supabase ni Firebase: cualquier correo y contraseña inicia sesión.
+
+## 5. Modelo de datos
+
+- `favoritos(user_id, producto_id)`: clave primaria compuesta. "Guardar en favoritos" desde el carrito inserta aquí y quita del carrito. "Quitar de favoritos" borra la fila.
+- `pedidos(id, user_id, total, creado_en)` y `pedido_items(pedido_id, producto_id, nombre, cantidad, precio_unitario)`: `nombre` y `precio_unitario` son copia al momento de la compra.
+- El carrito sigue en `localStorage` (no sincronizado con la cuenta).
+
+## 6. Pendiente
+
+- **Crear pedidos**: no existe checkout. Los pedidos deben insertarse desde un backend con service role (o desde un Edge Function). Sin pedidos, la sección "Últimos pedidos" aparece vacía.
+- **Registro de usuarios** y recuperación de contraseña: solo login.
+- **Sincronizar carrito** con la cuenta entre dispositivos.
+- **Imágenes reales**: los productos usan placeholders de placehold.co.
+- **Desplegar** (por ejemplo Vercel, con adaptador de Astro si se requiere SSR; hoy el sitio es estático).
+- **Probar el login real de Firebase** con usuarios creados; hasta ahora solo se probó el modo de prueba.
+- **Dominios permitidos** en Firebase (Authentication > Settings > Authorized domains) al desplegar.

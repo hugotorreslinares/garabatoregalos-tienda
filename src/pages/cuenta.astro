@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import labels from '../labels.json';
+---
+
+<Base titulo={labels.cuenta.titulo}>
+  <main class="cuenta">
+    <p data-sin-sesion hidden>
+      {labels.cuenta.sinSesion} <a class="enlace" href="/login">{labels.nav.login}</a>
+    </p>
+
+    <section data-con-sesion hidden>
+      <div class="cabecera-cuenta">
+        <p data-correo></p>
+        <button class="btn" data-salir>{labels.cuenta.cerrarSesion}</button>
+      </div>
+
+      <h2>{labels.cuenta.pedidos}</h2>
+      <p data-pedidos-vacio hidden>{labels.cuenta.pedidosVacio}</p>
+      <ul class="lista" data-pedidos></ul>
+
+      <h2>{labels.cuenta.favoritos}</h2>
+      <p data-favoritos-vacio hidden>{labels.cuenta.favoritosVacio}</p>
+      <ul class="lista" data-favoritos></ul>
+    </section>
+
+    <p data-error role="alert" hidden>{labels.error}</p>
+  </main>
+</Base>
+
+<script>
+  import labels from '../labels.json';
+  import { agregarAlCarrito } from '../lib/carrito';
+  import { quitarFavorito, obtenerIdsFavoritos, obtenerPedidos } from '../lib/cuenta';
+  import { formatearFecha, formatearPrecio } from '../lib/formato';
+  import { obtenerProductosPorIds } from '../lib/productos';
+  import { cerrarSesion, observarSesion } from '../lib/sesion';
+  import { escapar, intentar, seleccionar } from '../lib/requerir';
+
+  const sinSesion = seleccionar<HTMLElement>('[data-sin-sesion]');
+  const conSesion = seleccionar<HTMLElement>('[data-con-sesion]');
+  const correo = seleccionar<HTMLElement>('[data-correo]');
+  const salir = seleccionar<HTMLButtonElement>('[data-salir]');
+  const pedidosLista = seleccionar<HTMLUListElement>('[data-pedidos]');
+  const pedidosVacio = seleccionar<HTMLElement>('[data-pedidos-vacio]');
+  const favoritosLista = seleccionar<HTMLUListElement>('[data-favoritos]');
+  const favoritosVacio = seleccionar<HTMLElement>('[data-favoritos-vacio]');
+  const error = seleccionar<HTMLElement>('[data-error]');
+
+  let uidActual: string | null = null;
+
+  function mostrarError(): void {
+    error.hidden = false;
+  }
+
+  async function renderizar(uid: string): Promise<void> {
+    const [pedidos, ids] = await Promise.all([obtenerPedidos(uid), obtenerIdsFavoritos(uid)]);
+    const favoritos = ids.length > 0 ? await obtenerProductosPorIds(ids) : [];
+
+    pedidosLista.innerHTML = pedidos
+      .map(
+        (pedido) => `
+          <li class="fila-cuenta">
+            <p>${labels.cuenta.pedido} #${pedido.id} · ${formatearFecha(pedido.creadoEn)} · ${formatearPrecio(pedido.total)}</p>
+            <p>${pedido.items.map((item) => `${escapar(item.nombre)} × ${item.cantidad}`).join(', ')}</p>
+          </li>`,
+      )
+      .join('');
+    pedidosVacio.hidden = pedidos.length > 0;
+
+    favoritosLista.innerHTML = favoritos
+      .map(
+        (producto) => `
+          <li class="fila">
+            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.nombre)}" />
+            <div>
+              <h3>${escapar(producto.nombre)}</h3>
+              <p>${formatearPrecio(producto.precio)}</p>
+              <button class="enlace" data-agregar="${producto.id}">${labels.cuenta.agregarAlCarrito}</button>
+              <button class="enlace" data-quitar="${producto.id}">${labels.cuenta.quitar}</button>
+            </div>
+          </li>`,
+      )
+      .join('');
+    favoritosVacio.hidden = favoritos.length > 0;
+  }
+
+  favoritosLista.addEventListener('click', (evento) => {
+    const { agregar, quitar } = (evento.target as HTMLElement).dataset;
+    error.hidden = true;
+
+    if (agregar) agregarAlCarrito(Number(agregar), 1);
+
+    if (quitar && uidActual) {
+      const uid = uidActual;
+      void intentar(async () => {
+        await quitarFavorito(uid, Number(quitar));
+        await renderizar(uid);
+      }, mostrarError);
+    }
+  });
+
+  salir.addEventListener('click', () => {
+    void intentar(cerrarSesion, mostrarError);
+  });
+
+  observarSesion((usuario) => {
+    sinSesion.hidden = usuario !== null;
+    conSesion.hidden = usuario === null;
+    uidActual = usuario?.uid ?? null;
+
+    if (usuario) {
+      correo.textContent = usuario.correo;
+      void intentar(() => renderizar(usuario.uid), mostrarError);
+    }
+  });
+</script>

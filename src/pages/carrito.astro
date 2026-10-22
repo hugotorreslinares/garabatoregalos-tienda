@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import labels from '../labels.json';
+---
+
+<Base titulo={labels.carrito.titulo}>
+  <main class="contenido">
+    <ul class="lista" data-lista></ul>
+    <p data-vacio hidden>{labels.carrito.vacio}</p>
+    <p data-error role="alert" hidden>{labels.error}</p>
+    <div class="resumen">
+      <span>{labels.carrito.total}</span>
+      <span data-total></span>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import labels from '../labels.json';
+  import { agregarFavorito } from '../lib/cuenta';
+  import { eliminarDelCarrito, leerCarrito } from '../lib/carrito';
+  import { formatearPrecio } from '../lib/formato';
+  import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
+  import { obtenerProductosPorIds } from '../lib/productos';
+  import { observarSesion, type Usuario } from '../lib/sesion';
+
+  const lista = seleccionar<HTMLUListElement>('[data-lista]');
+  const vacio = seleccionar<HTMLElement>('[data-vacio]');
+  const total = seleccionar<HTMLElement>('[data-total]');
+  const error = seleccionar<HTMLElement>('[data-error]');
+
+  let usuario: Usuario | null = null;
+
+  async function renderizar(): Promise<void> {
+    const items = leerCarrito();
+    const productos = items.length > 0 ? await obtenerProductosPorIds(items.map((item) => item.id)) : [];
+
+    const filas = items.map(({ id, cantidad }) => {
+      const producto = requerir(
+        productos.find((p) => p.id === id),
+        `producto ${id}`,
+      );
+      return { producto, cantidad, subtotal: producto.precio * cantidad };
+    });
+
+    lista.innerHTML = filas
+      .map(
+        ({ producto, cantidad, subtotal }) => `
+          <li class="fila">
+            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.nombre)}" />
+            <div>
+              <h2>${escapar(producto.nombre)}</h2>
+              <p>${labels.carrito.cantidad}: ${cantidad}</p>
+              <p>${formatearPrecio(subtotal)}</p>
+              ${usuario ? `<button class="enlace" data-guardar="${producto.id}">${labels.carrito.guardar}</button>` : ''}
+              <button class="enlace" data-eliminar="${producto.id}">${labels.carrito.eliminar}</button>
+            </div>
+          </li>`,
+      )
+      .join('');
+
+    vacio.hidden = filas.length > 0;
+    total.textContent = formatearPrecio(filas.reduce((suma, fila) => suma + fila.subtotal, 0));
+  }
+
+  function mostrarError(): void {
+    error.hidden = false;
+  }
+
+  lista.addEventListener('click', (evento) => {
+    const { guardar, eliminar } = (evento.target as HTMLElement).dataset;
+    error.hidden = true;
+
+    if (guardar && usuario) {
+      const id = Number(guardar);
+      const uid = usuario.uid;
+      void intentar(async () => {
+        await agregarFavorito(uid, id);
+        eliminarDelCarrito(id);
+        await renderizar();
+      }, mostrarError);
+    }
+
+    if (eliminar) {
+      eliminarDelCarrito(Number(eliminar));
+      void intentar(renderizar, mostrarError);
+    }
+  });
+
+  observarSesion((nuevoUsuario) => {
+    usuario = nuevoUsuario;
+    void intentar(renderizar, mostrarError);
+  });
+</script>

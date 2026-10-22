@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatearPrecio } from '../lib/formato';
+import { obtenerProductos } from '../lib/productos';
+
+const productos = await obtenerProductos();
+---
+
+<Base>
+  <main class="catalogo">
+    {
+      productos.map((producto) => (
+        <a class="tarjeta" href={`/producto/${producto.id}`}>
+          <img src={producto.imagenes[0]} alt={producto.nombre} />
+          <h2>{producto.nombre}</h2>
+          <p>{formatearPrecio(producto.precio)}</p>
+        </a>
+      ))
+    }
+  </main>
+</Base>

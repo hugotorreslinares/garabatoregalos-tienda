@@ -1,0 +1,51 @@
+---
+import labels from '../labels.json';
+import '../styles/global.css';
+
+interface Props {
+  titulo?: string;
+}
+
+const { titulo = labels.marca } = Astro.props;
+const anio = new Date().getFullYear();
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+  </head>
+  <body>
+    <header class="cabecera">
+      <a class="logo" href="/">{labels.marca}</a>
+      <nav class="navegacion">
+        <a class="btn" href="/login" data-login>{labels.nav.login}</a>
+        <a class="btn" href="/cuenta" data-cuenta hidden>{labels.nav.cuenta}</a>
+        <a class="btn" href="/carrito">
+          {labels.nav.carrito}
+          <span class="badge" data-badge hidden>0</span>
+        </a>
+      </nav>
+    </header>
+    <slot />
+    <footer class="pie">
+      <p>{anio} · {labels.pie.creado}</p>
+    </footer>
+    <script>
+      import { actualizarBadge } from '../lib/carrito';
+      import { observarSesion } from '../lib/sesion';
+      import { seleccionar } from '../lib/requerir';
+
+      const login = seleccionar<HTMLElement>('[data-login]');
+      const cuenta = seleccionar<HTMLElement>('[data-cuenta]');
+
+      observarSesion((usuario) => {
+        login.hidden = usuario !== null;
+        cuenta.hidden = usuario === null;
+      });
+
+      actualizarBadge();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,343 @@
+[hidden] {
+  display: none !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  color: #000;
+  background: #fff;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid #000;
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.navegacion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #000;
+  padding: 10px 16px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #000;
+  color: #fff;
+}
+
+.btn-primario {
+  width: 100%;
+  background: #000;
+  color: #fff;
+}
+
+.btn-primario:hover {
+  background: #fff;
+  color: #000;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: #000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.btn:hover .badge {
+  background: #fff;
+  color: #000;
+}
+
+.pulso {
+  animation: pulso 0.4s ease;
+}
+
+@keyframes pulso {
+  50% {
+    transform: scale(1.4);
+  }
+}
+
+/* Catalogo */
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+
+.tarjeta img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.tarjeta h2 {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.tarjeta p {
+  font-weight: 700;
+}
+
+/* Producto */
+
+.producto {
+  display: grid;
+  gap: 32px;
+  padding: 16px;
+}
+
+.carrusel {
+  position: relative;
+  overflow: hidden;
+}
+
+.carrusel-pista {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+
+.carrusel-pista img {
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.carrusel-control {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #000;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.carrusel-control:hover {
+  background: #000;
+  color: #fff;
+}
+
+.izq {
+  left: 8px;
+}
+
+.der {
+  right: 8px;
+}
+
+.carrusel-contador {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  border: 1px solid #000;
+  background: #fff;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+
+.detalle {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.detalle h1 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.campo {
+  display: grid;
+  gap: 8px;
+}
+
+select,
+input {
+  width: 100%;
+  border: 1px solid #000;
+  padding: 10px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.agregar-contenedor {
+  padding: 0 16px 16px;
+}
+
+/* Carrito */
+
+.contenido {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.lista {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #000;
+}
+
+.fila img {
+  width: 96px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.enlace {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.resumen {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Cuenta */
+
+.cuenta {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cuenta h2 {
+  margin-top: 16px;
+  font-size: 20px;
+}
+
+.cabecera-cuenta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #000;
+}
+
+.fila-cuenta {
+  padding: 12px 0;
+  border-bottom: 1px solid #000;
+}
+
+/* Pie */
+
+.pie {
+  margin-top: 32px;
+  padding: 16px;
+  border-top: 1px solid #000;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Login */
+
+.formulario {
+  display: grid;
+  gap: 16px;
+  max-width: 360px;
+  margin: 32px auto;
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  .catalogo {
+    max-width: 1100px;
+    margin: 0 auto;
+    gap: 32px;
+    padding: 32px;
+  }
+
+  .producto {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .agregar-contenedor {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px 32px;
+  }
+}
