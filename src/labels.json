@@ -19,7 +19,8 @@
     "agregar": "Agregar al carrito",
     "agregado": "Agregado al carrito",
     "anterior": "Anterior",
-    "siguiente": "Siguiente"
+    "siguiente": "Siguiente",
+    "noEncontrado": "Producto no encontrado."
   },
   "carrito": {
     "titulo": "Carrito",

@@ -2,21 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
 import { formatearPrecio } from '../../lib/formato';
-import { obtenerProductos, type Producto } from '../../lib/productos';
+import { obtenerProductosPorIds } from '../../lib/productos';
 
-export async function getStaticPaths() {
-  const productos = await obtenerProductos();
-  return productos.map((producto) => ({
-    params: { id: String(producto.id) },
-    props: { producto },
-  }));
+const id = Number(Astro.params.id);
+const [producto] = Number.isInteger(id) ? await obtenerProductosPorIds([id]) : [];
+
+if (!producto) {
+  return new Response(labels.producto.noEncontrado, { status: 404 });
 }
 
-interface Props {
-  producto: Producto;
-}
-
-const { producto } = Astro.props;
 const cantidades = Array.from({ length: 10 }, (_, indice) => indice + 1);
 ---
 

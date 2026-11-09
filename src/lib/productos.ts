@@ -55,6 +55,9 @@ function aProducto(fila: FilaProducto): Producto {
 }
 
 function filasPrueba(): FilaProducto[] {
+  // En el servidor no hay localStorage: se usan los datos base.
+  if (typeof localStorage === 'undefined') return [...FILAS_PRUEBA];
+
   const guardado = localStorage.getItem(CLAVE_PRUEBA);
   return guardado ? JSON.parse(guardado) : [...FILAS_PRUEBA];
 }
