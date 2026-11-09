@@ -13,6 +13,7 @@ initializeApp({ credential: applicationDefault() });
 
 const auth = getAuth();
 const usuario = await auth.getUserByEmail(correo);
-await auth.setCustomUserClaims(usuario.uid, { rol: 'admin' });
+// 'role: authenticated' hace que Supabase trate el token como usuario autenticado (no anon).
+await auth.setCustomUserClaims(usuario.uid, { role: 'authenticated', rol: 'admin' });
 
 console.log(`Rol admin asignado a ${correo}. Cerrar sesión y volver a entrar para aplicarlo.`);
