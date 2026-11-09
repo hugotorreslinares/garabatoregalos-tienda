@@ -52,7 +52,24 @@ Con `PUBLIC_MODO_PRUEBA=true` no hace falta Supabase ni Firebase: cualquier corr
 - `pedidos(id, user_id, total, creado_en)` y `pedido_items(pedido_id, producto_id, nombre, cantidad, precio_unitario)`: `nombre` y `precio_unitario` son copia al momento de la compra.
 - El carrito sigue en `localStorage` (no sincronizado con la cuenta).
 
-## 6. Pendiente
+## 6. Administradores
+
+Un administrador tiene el claim `rol = "admin"` en su token de Firebase. Con ese rol, `/admin` permite crear, editar y eliminar productos, con hasta 5 imágenes por producto (JPG, PNG o WebP, máximo 5 MB cada una). Las reglas de Supabase lo aplican también en el servidor.
+
+1. Firebase > Configuración del proyecto > Cuentas de servicio > **Generar nueva clave privada**. Guardar el JSON fuera del repositorio (no subirlo nunca).
+2. Crear el usuario administrador en Firebase si no existe (Authentication > Users).
+3. Asignar el rol:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/ruta/fuera/del/repo/cuenta-servicio.json npm run admin:asignar -- correo@ejemplo.com
+```
+
+4. Cerrar sesión y volver a entrar: el claim se aplica al renovar el token.
+5. Supabase: si la base se creó con la versión anterior de `schema.sql`, ejecutar `supabase/migracion-admin.sql`. Las instalaciones nuevas ya incluyen todo en `schema.sql`.
+
+En modo prueba, los correos que empiezan con `admin` son administradores y los productos se guardan en `localStorage` (las imágenes como data URL, con cuota limitada por el navegador).
+
+## 7. Pendiente
 
 - **Crear pedidos**: no existe checkout. Los pedidos deben insertarse desde un backend con service role (o desde un Edge Function). Sin pedidos, la sección "Últimos pedidos" aparece vacía.
 - **Registro de usuarios** y recuperación de contraseña: solo login.

@@ -17,6 +17,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# credenciales de cuenta de servicio de Firebase (nunca subir)
+*-firebase-adminsdk-*.json
+
 # macOS-specific files
 .DS_Store
 

@@ -9,6 +9,7 @@
   "nav": {
     "login": "Iniciar sesión",
     "cuenta": "Mi cuenta",
+    "admin": "Admin",
     "carrito": "Carrito"
   },
   "producto": {
@@ -46,5 +47,24 @@
     "favoritosVacio": "No tienes productos en favoritos.",
     "agregarAlCarrito": "Agregar al carrito",
     "quitar": "Quitar de favoritos"
+  },
+  "admin": {
+    "titulo": "Administrar productos",
+    "sinAcceso": "Acceso restringido. Esta sección es solo para administradores.",
+    "nombre": "Nombre",
+    "precio": "Precio",
+    "descripcion": "Descripción",
+    "imagenes": "Imágenes",
+    "maximoImagenes": "Máximo 5 imágenes por producto (JPG, PNG o WebP).",
+    "limite": "Un producto puede tener como máximo 5 imágenes.",
+    "quitar": "Quitar imagen",
+    "guardar": "Guardar producto",
+    "cancelar": "Cancelar edición",
+    "guardado": "Producto guardado.",
+    "eliminado": "Producto eliminado.",
+    "productos": "Productos",
+    "editar": "Editar",
+    "eliminar": "Eliminar",
+    "confirmarEliminar": "¿Eliminar este producto y sus imágenes?"
   }
 }

@@ -9,11 +9,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "admin:asignar": "node scripts/asignar-admin.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
     "astro": "^7.4.2",
     "firebase": "^13.1.0"
+  },
+  "devDependencies": {
+    "firebase-admin": "^14.5.0"
   }
 }

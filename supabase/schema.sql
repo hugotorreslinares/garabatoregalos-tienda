@@ -5,7 +5,8 @@ create table productos (
   nombre text not null,
   precio numeric(10, 2) not null check (precio >= 0),
   descripcion text not null,
-  imagenes text[] not null default '{}'
+  -- Rutas dentro del bucket 'productos'. Máximo 5 imágenes por producto.
+  imagenes text[] not null default '{}' check (cardinality(imagenes) <= 5)
 );
 
 alter table productos enable row level security;
@@ -15,6 +16,23 @@ create policy "Productos visibles para todos"
   to anon, authenticated
   using (true);
 
+-- Administradores: el claim 'rol' = 'admin' viene del token de Firebase (ver docs/CONFIGURACION.md).
+create policy "Admin crea productos"
+  on productos for insert
+  to authenticated
+  with check ((auth.jwt() ->> 'rol') = 'admin');
+
+create policy "Admin edita productos"
+  on productos for update
+  to authenticated
+  using ((auth.jwt() ->> 'rol') = 'admin')
+  with check ((auth.jwt() ->> 'rol') = 'admin');
+
+create policy "Admin elimina productos"
+  on productos for delete
+  to authenticated
+  using ((auth.jwt() ->> 'rol') = 'admin');
+
 insert into productos (nombre, precio, descripcion, imagenes) values
   ('Lámpara Arco', 2400, 'Lámpara de mesa de acero negro mate. Base de mármol. Altura 60 cm.',
     array['https://placehold.co/800x1000/ffffff/000000?text=Lampara+1', 'https://placehold.co/800x1000/ffffff/000000?text=Lampara+2']),
@@ -22,6 +40,31 @@ insert into productos (nombre, precio, descripcion, imagenes) values
     array['https://placehold.co/800x1000/ffffff/000000?text=Silla+1', 'https://placehold.co/800x1000/ffffff/000000?text=Silla+2']),
   ('Vaso Cónico', 650, 'Vaso de vidrio soplado. Capacidad 350 ml.',
     array['https://placehold.co/800x1000/ffffff/000000?text=Vaso+1', 'https://placehold.co/800x1000/ffffff/000000?text=Vaso+2']);
+
+-- Bucket público de lectura para imágenes de producto. Solo admin escribe.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('productos', 'productos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+create policy "Imágenes de productos visibles para todos"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'productos');
+
+create policy "Admin sube imágenes de productos"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'productos' and (auth.jwt() ->> 'rol') = 'admin');
+
+create policy "Admin reemplaza imágenes de productos"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'productos' and (auth.jwt() ->> 'rol') = 'admin');
+
+create policy "Admin elimina imágenes de productos"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'productos' and (auth.jwt() ->> 'rol') = 'admin');
 
 -- Favoritos: user_id es el uid de Firebase (claim 'sub' del token).
 create table favoritos (

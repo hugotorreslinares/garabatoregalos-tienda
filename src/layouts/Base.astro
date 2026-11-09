@@ -22,6 +22,7 @@ const anio = new Date().getFullYear();
       <nav class="navegacion">
         <a class="btn" href="/login" data-login>{labels.nav.login}</a>
         <a class="btn" href="/cuenta" data-cuenta hidden>{labels.nav.cuenta}</a>
+        <a class="btn" href="/admin" data-admin hidden>{labels.nav.admin}</a>
         <a class="btn" href="/carrito">
           {labels.nav.carrito}
           <span class="badge" data-badge hidden>0</span>
@@ -39,10 +40,12 @@ const anio = new Date().getFullYear();
 
       const login = seleccionar<HTMLElement>('[data-login]');
       const cuenta = seleccionar<HTMLElement>('[data-cuenta]');
+      const admin = seleccionar<HTMLElement>('[data-admin]');
 
       observarSesion((usuario) => {
         login.hidden = usuario !== null;
         cuenta.hidden = usuario === null;
+        admin.hidden = usuario?.esAdmin !== true;
       });
 
       actualizarBadge();

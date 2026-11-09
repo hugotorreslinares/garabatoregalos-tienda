@@ -1,0 +1,243 @@
+---
+import Base from '../layouts/Base.astro';
+import labels from '../labels.json';
+---
+
+<Base titulo={labels.admin.titulo}>
+  <main class="admin">
+    <p data-sin-acceso hidden>{labels.admin.sinAcceso}</p>
+
+    <section data-con-acceso hidden>
+      <h1>{labels.admin.titulo}</h1>
+
+      <form class="formulario-producto" data-formulario>
+        <label class="campo">
+          {labels.admin.nombre}
+          <input name="nombre" required />
+        </label>
+        <label class="campo">
+          {labels.admin.precio}
+          <input name="precio" type="number" min="0" step="0.01" required />
+        </label>
+        <label class="campo">
+          {labels.admin.descripcion}
+          <textarea name="descripcion" rows="4" required></textarea>
+        </label>
+
+        <div class="campo">
+          <span>{labels.admin.imagenes}</span>
+          <ul class="miniaturas" data-miniaturas></ul>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-archivos />
+          <p class="ayuda">{labels.admin.maximoImagenes}</p>
+        </div>
+
+        <div class="acciones">
+          <button class="btn btn-primario" type="submit">{labels.admin.guardar}</button>
+          <button class="btn" type="button" data-cancelar hidden>{labels.admin.cancelar}</button>
+        </div>
+        <p data-mensaje role="status" hidden></p>
+      </form>
+
+      <h2>{labels.admin.productos}</h2>
+      <ul class="lista" data-productos></ul>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import labels from '../labels.json';
+  import { formatearPrecio } from '../lib/formato';
+  import {
+    MAX_IMAGENES,
+    TIPOS_IMAGEN,
+    actualizarProducto,
+    crearProducto,
+    eliminarImagenes,
+    eliminarProducto,
+    obtenerProductos,
+    subirImagen,
+    type Producto,
+  } from '../lib/productos';
+  import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
+  import { observarSesion } from '../lib/sesion';
+
+  type Imagen = { readonly url: string; readonly ruta?: string; readonly archivo?: File };
+
+  const sinAcceso = seleccionar<HTMLElement>('[data-sin-acceso]');
+  const conAcceso = seleccionar<HTMLElement>('[data-con-acceso]');
+  const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
+  const nombreInput = seleccionar<HTMLInputElement>('[name="nombre"]');
+  const precioInput = seleccionar<HTMLInputElement>('[name="precio"]');
+  const descripcionInput = seleccionar<HTMLTextAreaElement>('[name="descripcion"]');
+  const miniaturas = seleccionar<HTMLUListElement>('[data-miniaturas]');
+  const archivos = seleccionar<HTMLInputElement>('[data-archivos]');
+  const cancelar = seleccionar<HTMLButtonElement>('[data-cancelar]');
+  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
+  const listaProductos = seleccionar<HTMLUListElement>('[data-productos]');
+
+  let productos: Producto[] = [];
+  let editando: Producto | null = null;
+  let imagenes: Imagen[] = [];
+
+  function mostrarMensaje(texto: string): void {
+    mensaje.textContent = texto;
+    mensaje.hidden = false;
+  }
+
+  function renderizarMiniaturas(): void {
+    miniaturas.innerHTML = imagenes
+      .map(
+        (imagen, indice) => `
+          <li class="miniatura">
+            <img src="${escapar(imagen.url)}" alt="" />
+            <button class="enlace" type="button" data-quitar="${indice}">${labels.admin.quitar}</button>
+          </li>`,
+      )
+      .join('');
+  }
+
+  function renderizarLista(): void {
+    listaProductos.innerHTML = productos
+      .map(
+        (producto) => `
+          <li class="fila-admin">
+            <p>${escapar(producto.nombre)} · ${formatearPrecio(producto.precio)}</p>
+            <p>
+              <button class="enlace" data-editar="${producto.id}">${labels.admin.editar}</button>
+              <button class="enlace" data-eliminar="${producto.id}">${labels.admin.eliminar}</button>
+            </p>
+          </li>`,
+      )
+      .join('');
+  }
+
+  function limpiarFormulario(): void {
+    imagenes.forEach((imagen) => {
+      if (imagen.archivo) URL.revokeObjectURL(imagen.url);
+    });
+    editando = null;
+    imagenes = [];
+    formulario.reset();
+    renderizarMiniaturas();
+    cancelar.hidden = true;
+  }
+
+  function cargarEnFormulario(producto: Producto): void {
+    limpiarFormulario();
+    editando = producto;
+    imagenes = producto.imagenes.map((url, indice) => ({ url, ruta: producto.rutas[indice] }));
+    nombreInput.value = producto.nombre;
+    precioInput.value = String(producto.precio);
+    descripcionInput.value = producto.descripcion;
+    renderizarMiniaturas();
+    cancelar.hidden = false;
+  }
+
+  async function guardar(): Promise<void> {
+    const datos = {
+      nombre: nombreInput.value,
+      precio: Number(precioInput.value),
+      descripcion: descripcionInput.value,
+    };
+
+    const rutas: string[] = [];
+    for (const imagen of imagenes) {
+      if (imagen.ruta) {
+        rutas.push(imagen.ruta);
+      } else {
+        rutas.push(await subirImagen(requerir(imagen.archivo, 'archivo')));
+      }
+    }
+
+    if (editando) {
+      const anterior = editando;
+      await actualizarProducto(anterior.id, datos, rutas);
+      await eliminarImagenes(anterior.rutas.filter((ruta) => !rutas.includes(ruta)));
+    } else {
+      await crearProducto(datos, rutas);
+    }
+
+    limpiarFormulario();
+    productos = await obtenerProductos();
+    renderizarLista();
+    mostrarMensaje(labels.admin.guardado);
+  }
+
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    void intentar(guardar, () => mostrarMensaje(labels.error));
+  });
+
+  archivos.addEventListener('change', () => {
+    const seleccionados = Array.from(archivos.files ?? []).filter((archivo) =>
+      TIPOS_IMAGEN.includes(archivo.type),
+    );
+    const disponibles = MAX_IMAGENES - imagenes.length;
+
+    if (seleccionados.length > disponibles) mostrarMensaje(labels.admin.limite);
+
+    imagenes = [
+      ...imagenes,
+      ...seleccionados.slice(0, disponibles).map((archivo) => ({
+        url: URL.createObjectURL(archivo),
+        archivo,
+      })),
+    ];
+    archivos.value = '';
+    renderizarMiniaturas();
+  });
+
+  miniaturas.addEventListener('click', (evento) => {
+    const { quitar } = (evento.target as HTMLElement).dataset;
+    if (quitar === undefined) return;
+
+    const indice = Number(quitar);
+    const imagen = requerir(imagenes[indice], `imagen ${indice}`);
+    if (imagen.archivo) URL.revokeObjectURL(imagen.url);
+
+    imagenes = imagenes.filter((_, posicion) => posicion !== indice);
+    renderizarMiniaturas();
+  });
+
+  cancelar.addEventListener('click', () => {
+    limpiarFormulario();
+    mensaje.hidden = true;
+  });
+
+  listaProductos.addEventListener('click', (evento) => {
+    const { editar, eliminar } = (evento.target as HTMLElement).dataset;
+
+    if (editar) {
+      cargarEnFormulario(requerir(productos.find((p) => p.id === Number(editar)), 'producto'));
+    }
+
+    if (eliminar) {
+      const producto = requerir(productos.find((p) => p.id === Number(eliminar)), 'producto');
+      if (!window.confirm(labels.admin.confirmarEliminar)) return;
+
+      void intentar(
+        async () => {
+          await eliminarProducto(producto);
+          if (editando?.id === producto.id) limpiarFormulario();
+          productos = await obtenerProductos();
+          renderizarLista();
+          mostrarMensaje(labels.admin.eliminado);
+        },
+        () => mostrarMensaje(labels.error),
+      );
+    }
+  });
+
+  observarSesion((usuario) => {
+    const esAdmin = usuario?.esAdmin === true;
+    sinAcceso.hidden = esAdmin;
+    conAcceso.hidden = !esAdmin;
+
+    if (esAdmin) {
+      void intentar(async () => {
+        productos = await obtenerProductos();
+        renderizarLista();
+      }, () => mostrarMensaje(labels.error));
+    }
+  });
+</script>

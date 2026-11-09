@@ -299,6 +299,70 @@ input {
   border-bottom: 1px solid #000;
 }
 
+/* Admin */
+
+.admin {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.formulario-producto {
+  display: grid;
+  gap: 16px;
+}
+
+textarea {
+  width: 100%;
+  border: 1px solid #000;
+  padding: 10px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  resize: vertical;
+}
+
+.ayuda {
+  font-size: 13px;
+}
+
+.miniaturas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  list-style: none;
+}
+
+.miniatura img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.miniatura .enlace {
+  font-size: 12px;
+}
+
+.acciones {
+  display: flex;
+  gap: 12px;
+}
+
+.acciones .btn-primario {
+  width: auto;
+}
+
+.fila-admin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #000;
+}
+
 /* Pie */
 
 .pie {
