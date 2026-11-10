@@ -1,6 +1,7 @@
 ---
 import labels from '../labels.json';
 import '../styles/global.css';
+import { redesSociales } from '../lib/redes';
 import { serializarJson } from '../lib/seo';
 
 interface Props {
@@ -24,6 +25,7 @@ const {
 const { configuracion } = Astro.locals;
 const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const anio = new Date().getFullYear();
+const redes = redesSociales(configuracion.negocio.redes);
 ---
 
 <html lang={configuracion.locale.split('-')[0]}>
@@ -60,6 +62,23 @@ const anio = new Date().getFullYear();
     </header>
     <slot />
     <footer class="pie">
+      {
+        redes.length > 0 && (
+          <nav class="redes" aria-label={labels.seo.redes}>
+            {redes.map((red) => (
+              <a class="red" href={red.url} target="_blank" rel="noopener noreferrer" title={red.titulo} aria-label={red.titulo}>
+                {red.path ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={red.path} />
+                  </svg>
+                ) : (
+                  red.titulo
+                )}
+              </a>
+            ))}
+          </nav>
+        )
+      }
       <p><a class="enlace" href="/preguntas-frecuentes">{labels.seo.faq}</a></p>
       <p>{anio} · {labels.pie.creado}</p>
     </footer>

@@ -38,6 +38,9 @@ function validar(config: Configuracion): void {
   if (!/^[A-Z]{3}$/.test(config.moneda)) throw new Error('La moneda debe ser un código ISO de 3 letras.');
   if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(config.locale)) throw new Error('El idioma debe tener formato es o es-CO.');
   if (!config.negocio.nombre.trim()) throw new Error('El nombre del negocio es obligatorio.');
+  config.negocio.redes.forEach((red) => {
+    if (!/^https?:\/\/[^\s/]+/.test(red)) throw new Error(`La red social debe ser una URL completa: ${red}`);
+  });
 }
 
 export async function obtenerConfiguracion(): Promise<Configuracion> {

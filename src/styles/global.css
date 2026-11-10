@@ -29,9 +29,10 @@ img {
 
 .cabecera {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
   padding: 16px;
   border-bottom: 1px solid #000;
 }
@@ -44,8 +45,21 @@ img {
 
 .navegacion {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+}
+
+@media (max-width: 479px) {
+  .logo {
+    font-size: 13px;
+  }
+
+  .navegacion .btn {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
 }
 
 .btn {
@@ -330,7 +344,7 @@ textarea {
 
 .miniaturas {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 8px;
   list-style: none;
 }
@@ -408,6 +422,11 @@ textarea {
   gap: 8px;
 }
 
+.casilla input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+}
+
 .faqs {
   display: grid;
   gap: 12px;
@@ -463,6 +482,38 @@ textarea {
 }
 
 /* Pie */
+
+.redes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+}
+
+.red:hover {
+  background: #000;
+  color: #fff;
+}
+
+.red svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
 
 .pie {
   margin-top: 32px;
