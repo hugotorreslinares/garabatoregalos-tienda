@@ -12,6 +12,16 @@ const { configuracion } = Astro.locals;
     <section data-con-acceso hidden>
       <h1>{labels.admin.titulo}</h1>
 
+      <nav class="pestanas" role="tablist">
+        <button class="pestana" type="button" role="tab" data-pestana="configuracion">
+          {labels.admin.pestanaConfiguracion}
+        </button>
+        <button class="pestana" type="button" role="tab" data-pestana="productos">
+          {labels.admin.pestanaProductos}
+        </button>
+      </nav>
+
+      <div data-panel="configuracion">
       <h2>{labels.admin.configuracion}</h2>
       <form class="formulario-producto" data-formulario-configuracion>
         <label class="campo">
@@ -49,7 +59,9 @@ const { configuracion } = Astro.locals;
         <button class="btn btn-primario" type="submit">{labels.admin.guardarConfiguracion}</button>
         <p data-mensaje-configuracion role="status" hidden></p>
       </form>
+      </div>
 
+      <div data-panel="productos">
       <h2>{labels.admin.formulario}</h2>
       <form class="formulario-producto" data-formulario>
         <label class="campo">
@@ -64,6 +76,8 @@ const { configuracion } = Astro.locals;
           {labels.admin.descripcion}
           <textarea name="descripcion" rows="4" required></textarea>
         </label>
+        <details class="seo">
+          <summary>{labels.admin.seo}</summary>
         <label class="campo">
           {labels.admin.slug}
           <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required data-auto="true" />
@@ -76,6 +90,7 @@ const { configuracion } = Astro.locals;
           {labels.admin.descripcionSeo}
           <textarea name="descripcionSeo" minlength="50" maxlength="160" rows="3" required></textarea>
         </label>
+        </details>
         <label class="campo">
           {labels.admin.sku}
           <input name="sku" />
@@ -110,6 +125,7 @@ const { configuracion } = Astro.locals;
 
       <h2>{labels.admin.lista}</h2>
       <ul class="lista" data-productos></ul>
+      </div>
     </section>
   </main>
 </Base>
@@ -350,6 +366,34 @@ const { configuracion } = Astro.locals;
       mensajeConfiguracion.hidden = false;
     });
   });
+
+  const pestanas = [...document.querySelectorAll<HTMLButtonElement>('[data-pestana]')];
+
+  function activarPestana(nombre: string): void {
+    pestanas.forEach((pestana) => {
+      const activa = pestana.dataset.pestana === nombre;
+      pestana.setAttribute('aria-selected', String(activa));
+      pestana.classList.toggle('activa', activa);
+    });
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== nombre;
+    });
+  }
+
+  pestanas.forEach((pestana) => {
+    pestana.addEventListener('click', () => activarPestana(pestana.dataset.pestana ?? 'productos'));
+  });
+
+  // Los campos dentro de un bloque colapsado no son enfocables: se abre el bloque si la validación falla.
+  formulario.addEventListener(
+    'invalid',
+    (evento) => {
+      (evento.target as HTMLElement).closest('details')?.setAttribute('open', '');
+    },
+    true,
+  );
+
+  activarPestana('productos');
 
   agregarFaq.addEventListener('click', () => {
     if (faqsContenedor.querySelectorAll('[data-faq]').length >= MAX_FAQS) return;

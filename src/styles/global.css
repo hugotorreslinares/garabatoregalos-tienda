@@ -425,6 +425,43 @@ textarea {
   gap: 6px;
 }
 
+/* Pestañas y bloque SEO del admin */
+
+.pestanas {
+  display: flex;
+  border-bottom: 1px solid #000;
+}
+
+.pestana {
+  margin-bottom: -1px;
+  border: 1px solid #000;
+  border-bottom: 0;
+  padding: 10px 16px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pestana.activa {
+  background: #000;
+  color: #fff;
+}
+
+.seo {
+  border-bottom: 1px solid #000;
+  padding-bottom: 16px;
+}
+
+.seo > .campo {
+  margin-top: 16px;
+}
+
+.seo summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
 /* Pie */
 
 .pie {
