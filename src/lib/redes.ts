@@ -38,10 +38,18 @@ function buscarIcono(host: string): IconoRed | undefined {
   return ICONOS.find(([dominio]) => host === dominio || host.endsWith(`.${dominio}`))?.[1];
 }
 
+// Una URL inválida en la configuración no debe romper todas las páginas: se omite y se registra.
 export function redesSociales(urls: readonly string[]): RedSocial[] {
-  return urls.map((url) => {
-    const host = new URL(url).hostname.replace(/^www\./, '');
+  return urls.flatMap((url) => {
+    let host: string;
+    try {
+      host = new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      console.warn(`Red social omitida, no es una URL válida: ${url}`);
+      return [];
+    }
+
     const icono = buscarIcono(host);
-    return { url, titulo: icono?.title ?? host, path: icono?.path ?? null };
+    return [{ url, titulo: icono?.title ?? host, path: icono?.path ?? null }];
   });
 }
