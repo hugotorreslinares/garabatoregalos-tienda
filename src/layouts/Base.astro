@@ -9,7 +9,10 @@ interface Props {
   titulo?: string;
   descripcion?: string;
   imagen?: string;
+  imagenAlt?: string;
   tipo?: 'website' | 'product';
+  precio?: number;
+  disponible?: boolean;
   noindex?: boolean;
   jsonLd?: object[];
 }
@@ -19,7 +22,10 @@ const {
   titulo = configuracion.titulo,
   descripcion = labels.seo.inicioDescripcion,
   imagen,
+  imagenAlt,
   tipo = 'website',
+  precio,
+  disponible,
   noindex = false,
   jsonLd = [],
 } = Astro.props;
@@ -28,6 +34,8 @@ const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toStrin
 const anio = new Date().getFullYear();
 const redes = redesSociales(configuracion.negocio.redes);
 const logo = configuracion.logo ? urlLogo(configuracion.logo) : null;
+// Las redes sociales necesitan una URL absoluta; las data URL (modo prueba) no sirven.
+const imagenCompartir = imagen ?? (logo && !logo.startsWith('data:') ? logo : undefined);
 // Evita que el CSS cierre la etiqueta <style> donde se incrusta.
 const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style');
 ---
@@ -46,8 +54,16 @@ const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style
     <meta property="og:url" content={urlCanonica} />
     <meta property="og:site_name" content={configuracion.titulo} />
     <meta property="og:locale" content={configuracion.locale.replace('-', '_')} />
-    {imagen && <meta property="og:image" content={imagen} />}
-    <meta name="twitter:card" content={imagen ? 'summary_large_image' : 'summary'} />
+    {imagenCompartir && <meta property="og:image" content={imagenCompartir} />}
+    {imagenCompartir && <meta property="og:image:alt" content={imagenAlt ?? titulo} />}
+    {precio !== undefined && <meta property="og:price:amount" content={String(Number(precio.toFixed(2)))} />}
+    {precio !== undefined && <meta property="og:price:currency" content={configuracion.moneda} />}
+    {disponible !== undefined && <meta property="og:availability" content={disponible ? 'instock' : 'oos'} />}
+    <meta name="twitter:card" content={imagenCompartir ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    {imagenCompartir && <meta name="twitter:image" content={imagenCompartir} />}
+    {imagenCompartir && <meta name="twitter:image:alt" content={imagenAlt ?? titulo} />}
     {jsonLd.map((bloque) => <script type="application/ld+json" set:html={serializarJson(bloque)}></script>)}
     <script id="configuracion" type="application/json" set:html={serializarJson(configuracion)}></script>
     <script is:inline>

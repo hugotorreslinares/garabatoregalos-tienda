@@ -37,6 +37,9 @@ const jsonLd = [
   titulo={producto.tituloSeo}
   descripcion={producto.descripcionSeo}
   imagen={producto.imagenes[0]}
+  imagenAlt={producto.imagenesAlt[0] ?? producto.nombre}
+  precio={producto.precio}
+  disponible={!agotado}
   tipo="product"
   jsonLd={jsonLd}
 >
