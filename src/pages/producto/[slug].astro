@@ -4,7 +4,7 @@ import labels from '../../labels.json';
 import { formatearFecha, formatearPrecio } from '../../lib/formato';
 import { obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
 import { obtenerResenas } from '../../lib/resenas';
-import { breadcrumbJsonLd, faqJsonLd, productoJsonLd } from '../../lib/seo';
+import { breadcrumbJsonLd, productoJsonLd } from '../../lib/seo';
 
 const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
@@ -30,7 +30,6 @@ const jsonLd = [
     { nombre: labels.seo.inicio, url: new URL('/', base).toString() },
     { nombre: producto.nombre, url },
   ]),
-  ...(producto.faqs.length > 0 ? [faqJsonLd(producto.faqs)] : []),
 ];
 ---
 
@@ -79,22 +78,6 @@ const jsonLd = [
       </button>
     </div>
   </main>
-
-  {
-    producto.faqs.length > 0 && (
-      <section class="bloque-seo">
-        <h2>{labels.seo.faq}</h2>
-        <dl>
-          {producto.faqs.map((faq) => (
-            <div class="faq-item">
-              <dt>{faq.pregunta}</dt>
-              <dd>{faq.respuesta}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )
-  }
 
   {
     configuracion.resenasActivas && (

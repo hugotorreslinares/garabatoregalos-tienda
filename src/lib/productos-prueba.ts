@@ -19,10 +19,6 @@ export const FILAS_PRUEBA: readonly FilaProducto[] = [
     disponibilidad: 'en_existencia',
     imagenes: imagenes('Lampara'),
     imagenes_alt: altDe('Lámpara Arco'),
-    faqs: [
-      { pregunta: '¿De qué material es?', respuesta: 'Acero negro mate con base de mármol.', posicion: 0 },
-      { pregunta: '¿Cuánto mide?', respuesta: 'Tiene 60 cm de altura.', posicion: 1 },
-    ],
   },
   {
     id: 2,

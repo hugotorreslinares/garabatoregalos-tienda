@@ -56,6 +56,11 @@ const { configuracion } = Astro.locals;
           {labels.admin.redes}
           <textarea name="redes" rows="3">{configuracion.negocio.redes.join('\n')}</textarea>
         </label>
+        <div class="campo">
+          <span>{labels.admin.faqs}</span>
+          <div class="faqs" data-faqs></div>
+          <button class="btn" type="button" data-agregar-faq>{labels.admin.agregarFaq}</button>
+        </div>
         <button class="btn btn-primario" type="submit">{labels.admin.guardarConfiguracion}</button>
         <p data-mensaje-configuracion role="status" hidden></p>
       </form>
@@ -110,12 +115,6 @@ const { configuracion } = Astro.locals;
           <p class="ayuda">{labels.admin.maximoImagenes}</p>
         </div>
 
-        <div class="campo">
-          <span>{labels.admin.faqs}</span>
-          <div class="faqs" data-faqs></div>
-          <button class="btn" type="button" data-agregar-faq>{labels.admin.agregarFaq}</button>
-        </div>
-
         <div class="acciones">
           <button class="btn btn-primario" type="submit">{labels.admin.guardar}</button>
           <button class="btn" type="button" data-cancelar hidden>{labels.admin.cancelar}</button>
@@ -138,8 +137,8 @@ const { configuracion } = Astro.locals;
     type Configuracion,
   } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
+  import { MAX_FAQS, guardarFaqs, obtenerFaqs, type Faq } from '../lib/faqs';
   import {
-    MAX_FAQS,
     MAX_IMAGENES,
     TIPOS_IMAGEN,
     actualizarProducto,
@@ -150,7 +149,6 @@ const { configuracion } = Astro.locals;
     subirImagen,
     type DatosProducto,
     type Disponibilidad,
-    type Faq,
     type Producto,
   } from '../lib/productos';
   import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
@@ -254,7 +252,6 @@ const { configuracion } = Astro.locals;
     editando = null;
     imagenes = [];
     formulario.reset();
-    faqsContenedor.innerHTML = '';
     campo<HTMLInputElement>(formulario, 'slug').dataset.auto = 'true';
     renderizarMiniaturas();
     cancelar.hidden = true;
@@ -279,7 +276,6 @@ const { configuracion } = Astro.locals;
     campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value = producto.descripcionSeo;
     campo<HTMLInputElement>(formulario, 'sku').value = producto.sku ?? '';
     campo<HTMLSelectElement>(formulario, 'disponibilidad').value = producto.disponibilidad;
-    producto.faqs.forEach((faq) => agregarFilaFaq(faq));
 
     renderizarMiniaturas();
     cancelar.hidden = false;
@@ -298,7 +294,6 @@ const { configuracion } = Astro.locals;
       sku: campo<HTMLInputElement>(formulario, 'sku').value.trim() || null,
       disponibilidad: campo<HTMLSelectElement>(formulario, 'disponibilidad').value as Disponibilidad,
       imagenesAlt: imagenes.map((imagen) => imagen.alt.trim()),
-      faqs: leerFaqs(),
     };
 
     const rutas: string[] = [];
@@ -341,7 +336,9 @@ const { configuracion } = Astro.locals;
       },
     };
 
+    const faqs = leerFaqs();
     await guardarConfiguracion(config);
+    await guardarFaqs(faqs);
     location.reload();
   }
 
@@ -477,6 +474,9 @@ const { configuracion } = Astro.locals;
       void intentar(async () => {
         productos = await obtenerProductos();
         renderizarLista();
+        const faqs = await obtenerFaqs();
+        faqsContenedor.innerHTML = '';
+        faqs.forEach((faq) => agregarFilaFaq(faq));
       }, () => mostrarMensaje(labels.error));
     }
   });

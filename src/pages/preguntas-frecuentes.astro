@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import labels from '../labels.json';
+import { obtenerFaqs } from '../lib/faqs';
+import { faqJsonLd } from '../lib/seo';
+
+const faqs = await obtenerFaqs();
+---
+
+<Base titulo={labels.seo.faq} descripcion={labels.seo.faqDescripcion} jsonLd={faqs.length > 0 ? [faqJsonLd(faqs)] : []}>
+  <main class="bloque-seo">
+    <h1 class="titulo-pagina">{labels.seo.faq}</h1>
+    {
+      faqs.length === 0 ? (
+        <p>{labels.seo.faqVacio}</p>
+      ) : (
+        <dl>
+          {faqs.map((faq) => (
+            <div class="faq-item">
+              <dt>{faq.pregunta}</dt>
+              <dd>{faq.respuesta}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </main>
+</Base>

@@ -5,7 +5,11 @@ import { escapar } from '../lib/requerir';
 export const GET: APIRoute = async ({ site, url }) => {
   const base = site ?? url;
   const productos = await obtenerProductos();
-  const rutas = ['/', ...productos.map((producto) => `/producto/${producto.slug}`)];
+  const rutas = [
+    '/',
+    '/preguntas-frecuentes',
+    ...productos.map((producto) => `/producto/${producto.slug}`),
+  ];
 
   const entradas = rutas
     .map((ruta) => `  <url><loc>${escapar(new URL(ruta, base).toString())}</loc></url>`)

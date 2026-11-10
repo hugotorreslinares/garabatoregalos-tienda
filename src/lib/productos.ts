@@ -3,12 +3,11 @@ import { requerir } from './requerir';
 import { supabase } from './supabase';
 
 export const MAX_IMAGENES = 5;
-export const MAX_FAQS = 20;
 
 const BUCKET = 'productos';
 const CLAVE_PRUEBA = 'productos-prueba';
 const COLUMNAS =
-  'id, nombre, precio, descripcion, slug, titulo_seo, descripcion_seo, sku, disponibilidad, imagenes, imagenes_alt, faqs(pregunta, respuesta, posicion)';
+  'id, nombre, precio, descripcion, slug, titulo_seo, descripcion_seo, sku, disponibilidad, imagenes, imagenes_alt';
 const EXTENSIONES: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -19,10 +18,6 @@ const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
 
 export const DISPONIBILIDADES = ['en_existencia', 'agotado'] as const;
 export type Disponibilidad = (typeof DISPONIBILIDADES)[number];
-
-export type Faq = { readonly pregunta: string; readonly respuesta: string };
-
-type FilaFaq = Faq & { readonly posicion: number };
 
 // Forma de la fila en la base de datos.
 export type FilaProducto = {
@@ -38,7 +33,6 @@ export type FilaProducto = {
   // Rutas en el bucket 'productos' (en modo prueba, data URLs).
   imagenes: string[];
   imagenes_alt: string[];
-  faqs?: FilaFaq[];
 };
 
 export type Producto = {
@@ -54,7 +48,6 @@ export type Producto = {
   readonly rutas: readonly string[];
   readonly imagenes: readonly string[];
   readonly imagenesAlt: readonly string[];
-  readonly faqs: readonly Faq[];
 };
 
 export type DatosProducto = {
@@ -67,7 +60,6 @@ export type DatosProducto = {
   readonly sku: string | null;
   readonly disponibilidad: Disponibilidad;
   readonly imagenesAlt: readonly string[];
-  readonly faqs: readonly Faq[];
 };
 
 function urlImagen(ruta: string): string {
@@ -76,10 +68,6 @@ function urlImagen(ruta: string): string {
 }
 
 function aProducto(fila: FilaProducto): Producto {
-  const faqs = [...(fila.faqs ?? [])]
-    .sort((a, b) => a.posicion - b.posicion)
-    .map(({ pregunta, respuesta }) => ({ pregunta, respuesta }));
-
   return {
     id: fila.id,
     nombre: fila.nombre,
@@ -93,7 +81,6 @@ function aProducto(fila: FilaProducto): Producto {
     rutas: fila.imagenes,
     imagenes: fila.imagenes.map(urlImagen),
     imagenesAlt: fila.imagenes_alt,
-    faqs,
   };
 }
 
@@ -110,7 +97,6 @@ function filaDesdeDatos(id: number, datos: DatosProducto, rutas: readonly string
     disponibilidad: datos.disponibilidad,
     imagenes: [...rutas],
     imagenes_alt: [...datos.imagenesAlt],
-    faqs: datos.faqs.map((faq, posicion) => ({ ...faq, posicion })),
   };
 }
 
@@ -162,27 +148,6 @@ function validar(datos: DatosProducto, rutas: readonly string[]): void {
   if (datos.imagenesAlt.length !== rutas.length || datos.imagenesAlt.some((alt) => !alt.trim())) {
     throw new Error('Cada imagen necesita un texto alternativo.');
   }
-  if (datos.faqs.length > MAX_FAQS) throw new Error(`Máximo ${MAX_FAQS} preguntas frecuentes.`);
-  if (datos.faqs.some((faq) => !faq.pregunta.trim() || !faq.respuesta.trim())) {
-    throw new Error('Cada pregunta frecuente necesita pregunta y respuesta.');
-  }
-}
-
-async function reemplazarFaqs(productoId: number, faqs: readonly Faq[]): Promise<void> {
-  const { error: errorBorrado } = await supabase.from('faqs').delete().eq('producto_id', productoId);
-  if (errorBorrado) throw new Error(`No se pudieron actualizar las preguntas: ${errorBorrado.message}`);
-
-  if (faqs.length === 0) return;
-
-  const { error } = await supabase.from('faqs').insert(
-    faqs.map((faq, posicion) => ({
-      producto_id: productoId,
-      pregunta: faq.pregunta,
-      respuesta: faq.respuesta,
-      posicion,
-    })),
-  );
-  if (error) throw new Error(`No se pudieron guardar las preguntas: ${error.message}`);
 }
 
 export async function obtenerProductos(): Promise<Producto[]> {
@@ -269,14 +234,8 @@ export async function crearProducto(datos: DatosProducto, rutas: readonly string
     return;
   }
 
-  const { data, error } = await supabase
-    .from('productos')
-    .insert(columnasDesdeDatos(datos, rutas))
-    .select('id')
-    .returns<{ id: number }[]>();
-
+  const { error } = await supabase.from('productos').insert(columnasDesdeDatos(datos, rutas));
   if (error) throw new Error(`No se pudo crear el producto: ${error.message}`);
-  await reemplazarFaqs(requerir(data[0], 'producto creado').id, datos.faqs);
 }
 
 export async function actualizarProducto(
@@ -301,9 +260,7 @@ export async function actualizarProducto(
     .returns<{ id: number }[]>();
 
   if (error) throw new Error(`No se pudo actualizar el producto: ${error.message}`);
-  if (data.length === 0) throw new Error(`No se actualizó el producto ${id}: sin permiso o no existe.`);
-
-  await reemplazarFaqs(id, datos.faqs);
+  requerir(data[0], `producto ${id} actualizado`);
 }
 
 export async function eliminarProducto(producto: Producto): Promise<void> {
@@ -320,7 +277,7 @@ export async function eliminarProducto(producto: Producto): Promise<void> {
     .returns<{ id: number }[]>();
 
   if (error) throw new Error(`No se pudo eliminar el producto: ${error.message}`);
-  if (data.length === 0) throw new Error(`No se eliminó el producto ${producto.id}: sin permiso o no existe.`);
+  requerir(data[0], `producto ${producto.id} eliminado`);
 
   await eliminarImagenes(producto.rutas);
 }

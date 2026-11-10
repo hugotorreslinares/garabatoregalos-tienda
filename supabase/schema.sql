@@ -61,10 +61,9 @@ insert into productos (nombre, slug, precio, descripcion, titulo_seo, descripcio
     array['https://placehold.co/800x1000/ffffff/000000?text=Vaso+1', 'https://placehold.co/800x1000/ffffff/000000?text=Vaso+2'],
     array['Vaso cónico de vidrio soplado', 'Vaso cónico con capacidad de 350 ml']);
 
--- Preguntas frecuentes por producto. Se muestran y se marcan con FAQPage.
+-- Preguntas frecuentes globales del sitio. Se muestran en /preguntas-frecuentes con FAQPage.
 create table faqs (
   id bigint generated always as identity primary key,
-  producto_id bigint not null references productos (id) on delete cascade,
   pregunta text not null,
   respuesta text not null,
   posicion int not null default 0
