@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { CACHE_PUBLICA } from '../lib/cache';
 import { obtenerProductos } from '../lib/productos';
 import { escapar } from '../lib/requerir';
 
@@ -17,6 +18,6 @@ export const GET: APIRoute = async ({ site, url }) => {
 
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entradas}\n</urlset>\n`,
-    { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
+    { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': CACHE_PUBLICA } },
   );
 };

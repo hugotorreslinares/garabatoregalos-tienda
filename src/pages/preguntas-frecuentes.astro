@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
+import { CACHE_PUBLICA } from '../lib/cache';
 import { obtenerFaqs } from '../lib/faqs';
 import { faqJsonLd } from '../lib/seo';
 
 const faqs = await obtenerFaqs();
+Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
 <Base titulo={labels.seo.faq} descripcion={labels.seo.faqDescripcion} jsonLd={faqs.length > 0 ? [faqJsonLd(faqs)] : []}>

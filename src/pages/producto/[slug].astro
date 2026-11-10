@@ -4,6 +4,7 @@ import labels from '../../labels.json';
 import { formatearFecha, formatearPrecio } from '../../lib/formato';
 import { obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
 import { obtenerResenas } from '../../lib/resenas';
+import { CACHE_PUBLICA } from '../../lib/cache';
 import { breadcrumbJsonLd, productoJsonLd } from '../../lib/seo';
 
 const { configuracion } = Astro.locals;
@@ -22,6 +23,7 @@ if (!producto) {
 const agotado = producto.disponibilidad === 'agotado';
 const resenas = configuracion.resenasActivas ? await obtenerResenas(producto.id) : [];
 const url = new URL(`/producto/${producto.slug}`, base).toString();
+Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 const cantidades = Array.from({ length: 10 }, (_, indice) => indice + 1);
 
 const jsonLd = [
@@ -48,7 +50,15 @@ const jsonLd = [
       <div class="carrusel-pista" data-pista>
         {
           producto.imagenes.map((src, indice) => (
-            <img src={src} alt={producto.imagenesAlt[indice] ?? producto.nombre} />
+            <img
+              src={src}
+              alt={producto.imagenesAlt[indice] ?? producto.nombre}
+              width="800"
+              height="1000"
+              loading={indice === 0 ? 'eager' : 'lazy'}
+              fetchpriority={indice === 0 ? 'high' : undefined}
+              decoding="async"
+            />
           ))
         }
       </div>

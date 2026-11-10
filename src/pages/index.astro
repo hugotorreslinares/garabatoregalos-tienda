@@ -3,11 +3,13 @@ import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
 import { formatearPrecio } from '../lib/formato';
 import { obtenerProductos } from '../lib/productos';
+import { CACHE_PUBLICA } from '../lib/cache';
 import { listaProductosJsonLd, organizacionJsonLd, webSiteJsonLd } from '../lib/seo';
 
 const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
 const productos = await obtenerProductos();
+Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
 <Base
@@ -21,12 +23,15 @@ const productos = await obtenerProductos();
   <main class="catalogo">
     <h1 class="titulo-pagina">{labels.seo.catalogo}</h1>
     {
-      productos.map((producto) => (
+      productos.map((producto, indice) => (
         <a class="tarjeta" href={`/producto/${producto.slug}`}>
           <img
             src={producto.imagenes[0]}
             alt={producto.imagenesAlt[0] ?? producto.nombre}
-            loading="lazy"
+            width="800"
+            height="1000"
+            loading={indice < 2 ? 'eager' : 'lazy'}
+            decoding="async"
           />
           <h2>{producto.nombre}</h2>
           <p>{formatearPrecio(producto.precio, configuracion)}</p>

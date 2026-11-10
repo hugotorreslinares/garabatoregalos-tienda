@@ -1,3 +1,4 @@
+import { optimizarImagen } from './imagenes';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
 
@@ -33,6 +34,7 @@ export const CONFIGURACION_BASE: Configuracion = {
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
 const CLAVE_PRUEBA = 'configuracion-prueba';
 const BUCKET_SITIO = 'sitio';
+const MAX_LADO_LOGO = 512;
 const TIPOS_LOGO: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -82,10 +84,13 @@ export async function subirLogo(archivo: File): Promise<string> {
   if (!extension) throw new Error(`Formato de logo no permitido: ${archivo.type}`);
   if (MODO_PRUEBA) return leerComoDataUrl(archivo);
 
-  const ruta = `logo-${crypto.randomUUID()}.${extension}`;
+  const optimizado = await optimizarImagen(archivo, MAX_LADO_LOGO);
+  const ruta = `logo-${crypto.randomUUID()}.${archivo.type === 'image/svg+xml' ? 'svg' : 'webp'}`;
   const { error } = await supabase.storage
     .from(BUCKET_SITIO)
-    .upload(ruta, archivo, { contentType: archivo.type });
+    .upload(ruta, optimizado, {
+      contentType: archivo.type === 'image/svg+xml' ? 'image/svg+xml' : 'image/webp',
+    });
 
   if (error) throw new Error(`No se pudo subir el logo: ${error.message}`);
   return ruta;

@@ -1,8 +1,10 @@
+import { optimizarImagen } from './imagenes';
 import { FILAS_PRUEBA } from './productos-prueba';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
 
 export const MAX_IMAGENES = 5;
+const MAX_LADO_IMAGEN = 1600;
 
 const BUCKET = 'productos';
 const CLAVE_PRUEBA = 'productos-prueba';
@@ -207,10 +209,11 @@ export async function subirImagen(archivo: File): Promise<string> {
   if (!extension) throw new Error(`Formato no permitido: ${archivo.type}`);
   if (MODO_PRUEBA) return leerComoDataUrl(archivo);
 
+  const optimizada = await optimizarImagen(archivo, MAX_LADO_IMAGEN);
   const ruta = `${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from(BUCKET)
-    .upload(ruta, archivo, { contentType: archivo.type });
+    .upload(ruta, optimizada, { contentType: 'image/webp' });
 
   if (error) throw new Error(`No se pudo subir la imagen: ${error.message}`);
   return ruta;

@@ -38,12 +38,16 @@ const logo = configuracion.logo ? urlLogo(configuracion.logo) : null;
 const imagenCompartir = imagen ?? (logo && !logo.startsWith('data:') ? logo : undefined);
 // Evita que el CSS cierre la etiqueta <style> donde se incrusta.
 const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style');
+const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
+  ? new URL(import.meta.env.PUBLIC_SUPABASE_URL).origin
+  : null;
 ---
 
 <html lang={configuracion.locale.split('-')[0]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {origenSupabase && <link rel="preconnect" href={origenSupabase} crossorigin="anonymous" />}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={urlCanonica} />
@@ -78,7 +82,7 @@ const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style
   <body>
     <header class="cabecera">
       <a class="logo" href="/">
-        {logo && <img class="logo-imagen" src={logo} alt={configuracion.titulo} />}
+        {logo && <img class="logo-imagen" src={logo} alt={configuracion.titulo} height="36" decoding="async" />}
         <span>{configuracion.titulo}</span>
       </a>
       <nav class="navegacion">
@@ -125,7 +129,7 @@ const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style
     </footer>
     <script>
       import { actualizarBadge } from '../lib/carrito';
-      import { observarSesion } from '../lib/sesion';
+      import { hayPistaDeSesion } from '../lib/pista-sesion';
       import { seleccionar } from '../lib/requerir';
 
       const login = seleccionar<HTMLElement>('[data-login]');
@@ -149,11 +153,16 @@ const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style
         aplicarTema(selectorTema.value);
       });
 
-      observarSesion((usuario) => {
-        login.hidden = usuario !== null;
-        cuenta.hidden = usuario === null;
-        admin.hidden = usuario?.esAdmin !== true;
-      });
+      // Firebase pesa: solo se carga si hubo sesión en este navegador.
+      if (hayPistaDeSesion()) {
+        void import('../lib/sesion').then(({ observarSesion }) =>
+          observarSesion((usuario) => {
+            login.hidden = usuario !== null;
+            cuenta.hidden = usuario === null;
+            admin.hidden = usuario?.esAdmin !== true;
+          }),
+        );
+      }
 
       actualizarBadge();
     </script>
