@@ -14,6 +14,10 @@ export type Configuracion = {
   readonly locale: string;
   readonly resenasActivas: boolean;
   readonly negocio: Negocio;
+  readonly titulo: string;
+  // Ruta en el bucket 'sitio' (en modo prueba, data URL) o null si no hay logo.
+  readonly logo: string | null;
+  readonly cssAdicional: string;
 };
 
 export const CONFIGURACION_BASE: Configuracion = {
@@ -21,10 +25,20 @@ export const CONFIGURACION_BASE: Configuracion = {
   locale: 'es-CO',
   resenasActivas: false,
   negocio: { nombre: 'Garabato Regalos', ciudad: '', correo: '', telefono: '', redes: [] },
+  titulo: 'Garabato Regalos',
+  logo: null,
+  cssAdicional: '',
 };
 
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
 const CLAVE_PRUEBA = 'configuracion-prueba';
+const BUCKET_SITIO = 'sitio';
+const TIPOS_LOGO: Readonly<Record<string, string>> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+};
 
 function leerPrueba(): Configuracion {
   // En el servidor no hay localStorage: se usa la configuración base.
@@ -38,9 +52,50 @@ function validar(config: Configuracion): void {
   if (!/^[A-Z]{3}$/.test(config.moneda)) throw new Error('La moneda debe ser un código ISO de 3 letras.');
   if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(config.locale)) throw new Error('El idioma debe tener formato es o es-CO.');
   if (!config.negocio.nombre.trim()) throw new Error('El nombre del negocio es obligatorio.');
+  if (!config.titulo.trim() || config.titulo.length > 60) {
+    throw new Error('El título de la tienda debe tener entre 1 y 60 caracteres.');
+  }
+  if (config.cssAdicional.length > 20000) throw new Error('El CSS adicional supera 20000 caracteres.');
   config.negocio.redes.forEach((red) => {
     if (!/^https?:\/\/[^\s/]+/.test(red)) throw new Error(`La red social debe ser una URL completa: ${red}`);
   });
+}
+
+// URL pública de un archivo del bucket 'sitio' (o la propia data URL en modo prueba).
+export function urlLogo(ruta: string): string {
+  if (ruta.startsWith('http') || ruta.startsWith('data:')) return ruta;
+  return supabase.storage.from(BUCKET_SITIO).getPublicUrl(ruta).data.publicUrl;
+}
+
+function leerComoDataUrl(archivo: File): Promise<string> {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onload = () => resolver(String(lector.result));
+    lector.onerror = () => rechazar(lector.error);
+    lector.readAsDataURL(archivo);
+  });
+}
+
+// Devuelve la ruta (o data URL en modo prueba) que se guarda en la configuración.
+export async function subirLogo(archivo: File): Promise<string> {
+  const extension = TIPOS_LOGO[archivo.type];
+  if (!extension) throw new Error(`Formato de logo no permitido: ${archivo.type}`);
+  if (MODO_PRUEBA) return leerComoDataUrl(archivo);
+
+  const ruta = `logo-${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage
+    .from(BUCKET_SITIO)
+    .upload(ruta, archivo, { contentType: archivo.type });
+
+  if (error) throw new Error(`No se pudo subir el logo: ${error.message}`);
+  return ruta;
+}
+
+export async function eliminarLogo(ruta: string): Promise<void> {
+  if (MODO_PRUEBA || ruta.startsWith('data:')) return;
+
+  const { error } = await supabase.storage.from(BUCKET_SITIO).remove([ruta]);
+  if (error) throw new Error(`No se pudo eliminar el logo anterior: ${error.message}`);
 }
 
 export async function obtenerConfiguracion(): Promise<Configuracion> {
@@ -59,6 +114,7 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
     return typeof valor === 'string' ? valor : base;
   };
   const negocio = (valores.get('negocio') ?? {}) as Partial<Negocio>;
+  const logo = valores.get('logo');
 
   return {
     moneda: texto('moneda', CONFIGURACION_BASE.moneda),
@@ -71,6 +127,9 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       telefono: negocio.telefono ?? '',
       redes: negocio.redes ?? [],
     },
+    titulo: texto('titulo', CONFIGURACION_BASE.titulo),
+    logo: typeof logo === 'string' ? logo : null,
+    cssAdicional: texto('css_adicional', CONFIGURACION_BASE.cssAdicional),
   };
 }
 
@@ -87,6 +146,9 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'locale', valor: config.locale },
     { clave: 'resenas_activas', valor: config.resenasActivas },
     { clave: 'negocio', valor: config.negocio },
+    { clave: 'titulo', valor: config.titulo },
+    { clave: 'logo', valor: config.logo },
+    { clave: 'css_adicional', valor: config.cssAdicional },
   ]);
 
   if (error) throw new Error(`No se pudo guardar la configuración: ${error.message}`);

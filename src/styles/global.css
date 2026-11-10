@@ -1,3 +1,24 @@
+/* Tema: por defecto sigue al sistema; data-tema="claro" u "oscuro" lo fuerzan. */
+:root {
+  --tinta: #000;
+  --papel: #fff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --tinta: #fff;
+    --papel: #000;
+    color-scheme: dark;
+  }
+}
+
+:root[data-tema='oscuro'] {
+  --tinta: #fff;
+  --papel: #000;
+  color-scheme: dark;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -13,8 +34,8 @@
 
 body {
   font-family: system-ui, sans-serif;
-  color: #000;
-  background: #fff;
+  color: var(--tinta);
+  background: var(--papel);
   line-height: 1.5;
 }
 
@@ -34,13 +55,37 @@ img {
   align-items: center;
   gap: 12px 16px;
   padding: 16px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+}
+
+.logo-imagen {
+  height: 36px;
+  width: auto;
+}
+
+.logo-preview {
+  max-height: 64px;
+  width: auto;
+}
+
+.tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tema select {
+  width: auto;
+  padding: 4px 8px;
 }
 
 .navegacion {
@@ -67,29 +112,29 @@ img {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #000;
+  border: 1px solid var(--tinta);
   padding: 10px 16px;
-  background: #fff;
-  color: #000;
+  background: var(--papel);
+  color: var(--tinta);
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .btn:hover {
-  background: #000;
-  color: #fff;
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .btn-primario {
   width: 100%;
-  background: #000;
-  color: #fff;
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .btn-primario:hover {
-  background: #fff;
-  color: #000;
+  background: var(--papel);
+  color: var(--tinta);
 }
 
 .badge {
@@ -99,15 +144,15 @@ img {
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  background: #000;
-  color: #fff;
+  background: var(--tinta);
+  color: var(--papel);
   font-size: 12px;
   font-weight: 700;
 }
 
 .btn:hover .badge {
-  background: #fff;
-  color: #000;
+  background: var(--papel);
+  color: var(--tinta);
 }
 
 .pulso {
@@ -175,15 +220,15 @@ img {
   translate: 0 -50%;
   width: 44px;
   height: 44px;
-  border: 1px solid #000;
-  background: #fff;
+  border: 1px solid var(--tinta);
+  background: var(--papel);
   font: inherit;
   cursor: pointer;
 }
 
 .carrusel-control:hover {
-  background: #000;
-  color: #fff;
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .izq {
@@ -198,8 +243,8 @@ img {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  border: 1px solid #000;
-  background: #fff;
+  border: 1px solid var(--tinta);
+  background: var(--papel);
   padding: 2px 8px;
   font-size: 13px;
 }
@@ -223,10 +268,10 @@ img {
 select,
 input {
   width: 100%;
-  border: 1px solid #000;
+  border: 1px solid var(--tinta);
   padding: 10px;
-  background: #fff;
-  color: #000;
+  background: var(--papel);
+  color: var(--tinta);
   font: inherit;
 }
 
@@ -260,7 +305,7 @@ input {
   grid-template-columns: 96px 1fr;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 .fila img {
@@ -305,12 +350,12 @@ input {
   align-items: center;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 .fila-cuenta {
   padding: 12px 0;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 /* Admin */
@@ -330,10 +375,10 @@ input {
 
 textarea {
   width: 100%;
-  border: 1px solid #000;
+  border: 1px solid var(--tinta);
   padding: 10px;
-  background: #fff;
-  color: #000;
+  background: var(--papel);
+  color: var(--tinta);
   font: inherit;
   resize: vertical;
 }
@@ -374,7 +419,7 @@ textarea {
   align-items: center;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 /* SEO y bloques de contenido */
@@ -405,7 +450,7 @@ textarea {
 
 .faq-item {
   padding: 12px 0;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 .faq-item dt {
@@ -436,7 +481,7 @@ textarea {
   display: grid;
   gap: 8px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 .miniatura {
@@ -448,27 +493,27 @@ textarea {
 
 .pestanas {
   display: flex;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
 }
 
 .pestana {
   margin-bottom: -1px;
-  border: 1px solid #000;
+  border: 1px solid var(--tinta);
   border-bottom: 0;
   padding: 10px 16px;
-  background: #fff;
-  color: #000;
+  background: var(--papel);
+  color: var(--tinta);
   font: inherit;
   cursor: pointer;
 }
 
 .pestana.activa {
-  background: #000;
-  color: #fff;
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .seo {
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--tinta);
   padding-bottom: 16px;
 }
 
@@ -498,15 +543,15 @@ textarea {
   min-width: 40px;
   height: 40px;
   padding: 0 8px;
-  border: 1px solid #000;
-  background: #fff;
-  color: #000;
+  border: 1px solid var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
   font-size: 13px;
 }
 
 .red:hover {
-  background: #000;
-  color: #fff;
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .red svg {
@@ -518,7 +563,7 @@ textarea {
 .pie {
   margin-top: 32px;
   padding: 16px;
-  border-top: 1px solid #000;
+  border-top: 1px solid var(--tinta);
   font-size: 14px;
   text-align: center;
 }

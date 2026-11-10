@@ -4,6 +4,12 @@
   "pie": {
     "creado": "Creado por htorres"
   },
+  "tema": {
+    "etiqueta": "Tema",
+    "sistema": "Sistema",
+    "claro": "Claro",
+    "oscuro": "Oscuro"
+  },
   "seo": {
     "inicioDescripcion": "Catálogo de objetos de diseño seleccionados: lámparas, sillas, vasos y mobiliario con acabados minimalistas.",
     "catalogo": "Objetos de diseño",
@@ -104,6 +110,11 @@
     "negocioCorreo": "Correo de contacto",
     "negocioTelefono": "Teléfono",
     "redes": "Redes sociales (una URL por línea)",
+    "titulo_tienda": "Título de la tienda",
+    "logo": "Logo (se muestra a la izquierda del título)",
+    "quitarLogo": "Quitar logo",
+    "cssAdicional": "CSS adicional",
+    "cssAyuda": "Se aplica a todo el sitio, en modo claro y oscuro. Solo administradores.",
     "guardarConfiguracion": "Guardar configuración",
     "configuracionGuardada": "Configuración guardada."
   }

@@ -1,6 +1,7 @@
 ---
 import labels from '../labels.json';
 import '../styles/global.css';
+import { urlLogo } from '../lib/configuracion';
 import { redesSociales } from '../lib/redes';
 import { serializarJson } from '../lib/seo';
 
@@ -13,8 +14,9 @@ interface Props {
   jsonLd?: object[];
 }
 
+const { configuracion } = Astro.locals;
 const {
-  titulo = labels.marca,
+  titulo = configuracion.titulo,
   descripcion = labels.seo.inicioDescripcion,
   imagen,
   tipo = 'website',
@@ -22,10 +24,12 @@ const {
   jsonLd = [],
 } = Astro.props;
 
-const { configuracion } = Astro.locals;
 const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const anio = new Date().getFullYear();
 const redes = redesSociales(configuracion.negocio.redes);
+const logo = configuracion.logo ? urlLogo(configuracion.logo) : null;
+// Evita que el CSS cierre la etiqueta <style> donde se incrusta.
+const cssAdicional = configuracion.cssAdicional.replaceAll('</style', '<\\/style');
 ---
 
 <html lang={configuracion.locale.split('-')[0]}>
@@ -40,16 +44,27 @@ const redes = redesSociales(configuracion.negocio.redes);
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content={tipo} />
     <meta property="og:url" content={urlCanonica} />
-    <meta property="og:site_name" content={labels.marca} />
+    <meta property="og:site_name" content={configuracion.titulo} />
     <meta property="og:locale" content={configuracion.locale.replace('-', '_')} />
     {imagen && <meta property="og:image" content={imagen} />}
     <meta name="twitter:card" content={imagen ? 'summary_large_image' : 'summary'} />
     {jsonLd.map((bloque) => <script type="application/ld+json" set:html={serializarJson(bloque)}></script>)}
     <script id="configuracion" type="application/json" set:html={serializarJson(configuracion)}></script>
+    <script is:inline>
+      // Aplica el tema guardado antes de pintar para evitar parpadeos.
+      try {
+        const tema = localStorage.getItem('tema');
+        if (tema === 'claro' || tema === 'oscuro') document.documentElement.dataset.tema = tema;
+      } catch {}
+    </script>
+    <style is:inline set:html={cssAdicional}></style>
   </head>
   <body>
     <header class="cabecera">
-      <a class="logo" href="/">{labels.marca}</a>
+      <a class="logo" href="/">
+        {logo && <img class="logo-imagen" src={logo} alt={configuracion.titulo} />}
+        <span>{configuracion.titulo}</span>
+      </a>
       <nav class="navegacion">
         <a class="btn" href="/login" data-login>{labels.nav.login}</a>
         <a class="btn" href="/cuenta" data-cuenta hidden>{labels.nav.cuenta}</a>
@@ -80,6 +95,16 @@ const redes = redesSociales(configuracion.negocio.redes);
         )
       }
       <p><a class="enlace" href="/preguntas-frecuentes">{labels.seo.faq}</a></p>
+      <p>
+        <label class="tema">
+          {labels.tema.etiqueta}
+          <select data-tema>
+            <option value="sistema">{labels.tema.sistema}</option>
+            <option value="claro">{labels.tema.claro}</option>
+            <option value="oscuro">{labels.tema.oscuro}</option>
+          </select>
+        </label>
+      </p>
       <p>{anio} · {labels.pie.creado}</p>
     </footer>
     <script>
@@ -90,6 +115,23 @@ const redes = redesSociales(configuracion.negocio.redes);
       const login = seleccionar<HTMLElement>('[data-login]');
       const cuenta = seleccionar<HTMLElement>('[data-cuenta]');
       const admin = seleccionar<HTMLElement>('[data-admin]');
+      const selectorTema = seleccionar<HTMLSelectElement>('[data-tema]');
+
+      function aplicarTema(tema: string): void {
+        if (tema === 'sistema') {
+          delete document.documentElement.dataset.tema;
+        } else {
+          document.documentElement.dataset.tema = tema;
+        }
+      }
+
+      const temaGuardado = localStorage.getItem('tema') ?? 'sistema';
+      selectorTema.value = temaGuardado;
+
+      selectorTema.addEventListener('change', () => {
+        localStorage.setItem('tema', selectorTema.value);
+        aplicarTema(selectorTema.value);
+      });
 
       observarSesion((usuario) => {
         login.hidden = usuario !== null;

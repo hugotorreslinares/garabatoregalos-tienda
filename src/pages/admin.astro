@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
+import { urlLogo } from '../lib/configuracion';
 
 const { configuracion } = Astro.locals;
 ---
@@ -24,6 +25,19 @@ const { configuracion } = Astro.locals;
       <div data-panel="configuracion">
       <h2>{labels.admin.configuracion}</h2>
       <form class="formulario-producto" data-formulario-configuracion>
+        <label class="campo">
+          {labels.admin.titulo_tienda}
+          <input name="titulo" value={configuracion.titulo} maxlength="60" required />
+        </label>
+        <div class="campo">
+          <span>{labels.admin.logo}</span>
+          {configuracion.logo && <img class="logo-preview" src={urlLogo(configuracion.logo)} alt="" />}
+          <input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/svg+xml" />
+          <label class="casilla">
+            <input name="quitarLogo" type="checkbox" />
+            {labels.admin.quitarLogo}
+          </label>
+        </div>
         <label class="campo">
           {labels.admin.moneda}
           <input name="moneda" value={configuracion.moneda} maxlength="3" required />
@@ -55,6 +69,11 @@ const { configuracion } = Astro.locals;
         <label class="campo">
           {labels.admin.redes}
           <textarea name="redes" rows="3">{configuracion.negocio.redes.join('\n')}</textarea>
+        </label>
+        <label class="campo">
+          {labels.admin.cssAdicional}
+          <textarea name="cssAdicional" rows="8" maxlength="20000">{configuracion.cssAdicional}</textarea>
+          <span class="ayuda">{labels.admin.cssAyuda}</span>
         </label>
         <div class="campo">
           <span>{labels.admin.faqs}</span>
@@ -132,8 +151,10 @@ const { configuracion } = Astro.locals;
 <script>
   import labels from '../labels.json';
   import {
-    leerConfiguracionEnPagina,
+    eliminarLogo,
     guardarConfiguracion,
+    leerConfiguracionEnPagina,
+    subirLogo,
     type Configuracion,
   } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
@@ -320,7 +341,15 @@ const { configuracion } = Astro.locals;
   }
 
   async function guardarConfiguracionFormulario(): Promise<void> {
+    const archivoLogo = campo<HTMLInputElement>(formularioConfiguracion, 'logo').files?.[0];
+    const quitarLogo = campo<HTMLInputElement>(formularioConfiguracion, 'quitarLogo').checked;
+    const logoAnterior = regional.logo;
+    const logo = archivoLogo ? await subirLogo(archivoLogo) : quitarLogo ? null : logoAnterior;
+
     const config: Configuracion = {
+      titulo: campo<HTMLInputElement>(formularioConfiguracion, 'titulo').value.trim(),
+      logo,
+      cssAdicional: campo<HTMLTextAreaElement>(formularioConfiguracion, 'cssAdicional').value,
       moneda: campo<HTMLInputElement>(formularioConfiguracion, 'moneda').value.trim().toUpperCase(),
       locale: campo<HTMLInputElement>(formularioConfiguracion, 'locale').value.trim(),
       resenasActivas: campo<HTMLInputElement>(formularioConfiguracion, 'resenas').checked,
@@ -339,6 +368,7 @@ const { configuracion } = Astro.locals;
     const faqs = leerFaqs();
     await guardarConfiguracion(config);
     await guardarFaqs(faqs);
+    if (logoAnterior && logoAnterior !== logo) await eliminarLogo(logoAnterior);
     location.reload();
   }
 
