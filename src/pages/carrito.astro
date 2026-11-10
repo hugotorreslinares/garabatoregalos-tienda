@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
 ---
 
-<Base titulo={labels.carrito.titulo}>
+<Base titulo={labels.carrito.titulo} noindex>
   <main class="contenido">
     <ul class="lista" data-lista></ul>
     <p data-vacio hidden>{labels.carrito.vacio}</p>
@@ -19,6 +19,7 @@ import labels from '../labels.json';
   import labels from '../labels.json';
   import { agregarFavorito } from '../lib/cuenta';
   import { eliminarDelCarrito, leerCarrito } from '../lib/carrito';
+  import { leerConfiguracionEnPagina } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
   import { escapar, intentar, seleccionar } from '../lib/requerir';
   import { obtenerProductosPorIds } from '../lib/productos';
@@ -28,6 +29,7 @@ import labels from '../labels.json';
   const vacio = seleccionar<HTMLElement>('[data-vacio]');
   const total = seleccionar<HTMLElement>('[data-total]');
   const error = seleccionar<HTMLElement>('[data-error]');
+  const regional = leerConfiguracionEnPagina();
 
   let usuario: Usuario | null = null;
 
@@ -45,11 +47,11 @@ import labels from '../labels.json';
       .map(
         ({ producto, cantidad, subtotal }) => `
           <li class="fila">
-            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.nombre)}" />
+            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.imagenesAlt[0] ?? producto.nombre)}" />
             <div>
               <h2>${escapar(producto.nombre)}</h2>
               <p>${labels.carrito.cantidad}: ${cantidad}</p>
-              <p>${formatearPrecio(subtotal)}</p>
+              <p>${formatearPrecio(subtotal, regional)}</p>
               ${usuario ? `<button class="enlace" data-guardar="${producto.id}">${labels.carrito.guardar}</button>` : ''}
               <button class="enlace" data-eliminar="${producto.id}">${labels.carrito.eliminar}</button>
             </div>
@@ -58,7 +60,10 @@ import labels from '../labels.json';
       .join('');
 
     vacio.hidden = filas.length > 0;
-    total.textContent = formatearPrecio(filas.reduce((suma, fila) => suma + fila.subtotal, 0));
+    total.textContent = formatearPrecio(
+      filas.reduce((suma, fila) => suma + fila.subtotal, 0),
+      regional,
+    );
   }
 
   function mostrarError(): void {

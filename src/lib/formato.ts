@@ -1,16 +1,14 @@
-import labels from '../labels.json';
+import type { Configuracion } from './configuracion';
 
-const formateador = new Intl.NumberFormat(labels.locale, {
-  style: 'currency',
-  currency: labels.moneda,
-});
+type Regional = Pick<Configuracion, 'moneda' | 'locale'>;
 
-const formateadorFecha = new Intl.DateTimeFormat(labels.locale, { dateStyle: 'medium' });
-
-export function formatearPrecio(monto: number): string {
-  return formateador.format(monto);
+export function formatearPrecio(monto: number, regional: Regional): string {
+  return new Intl.NumberFormat(regional.locale, {
+    style: 'currency',
+    currency: regional.moneda,
+  }).format(monto);
 }
 
-export function formatearFecha(iso: string): string {
-  return formateadorFecha.format(new Date(iso));
+export function formatearFecha(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso));
 }

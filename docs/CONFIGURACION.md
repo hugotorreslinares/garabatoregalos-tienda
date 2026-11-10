@@ -69,7 +69,19 @@ GOOGLE_APPLICATION_CREDENTIALS=/ruta/fuera/del/repo/cuenta-servicio.json npm run
 
 En modo prueba, los correos que empiezan con `admin` son administradores y los productos se guardan en `localStorage` (las imágenes como data URL, con cuota limitada por el navegador).
 
-## 7. Pendiente
+## 7. SEO, configuración y contenido
+
+- **Dominio:** `PUBLIC_SITE_URL` (con `https://`). Define URLs canónicas, `sitemap.xml`, `robots.txt` y metadatos sociales. Configurarla en Vercel igual que las demás variables.
+- **Configuración del sitio** (`/admin`, tabla `configuracion`): moneda (código ISO, por defecto COP), idioma y región (por defecto es-CO), mostrar reseñas (desactivado por defecto) y datos del negocio (nombre, ciudad, correo, teléfono, redes) que alimentan los datos estructurados.
+- **Productos:** cada uno tiene enlace (slug), título SEO (10 a 60 caracteres), descripción SEO (50 a 160), texto alternativo por imagen, disponibilidad (en existencia o agotado), SKU opcional y preguntas frecuentes. Todo es obligatorio excepto el SKU.
+- **Preguntas frecuentes:** se editan por producto en `/admin`, se muestran en la página y se marcan con `FAQPage`.
+- **Reseñas:** la tabla `resenas` existe y se muestran si la opción está activa. Aún no hay formulario para que los clientes escriban reseñas; se cargan desde la base de datos.
+- **URLs antiguas:** `/producto/[id]` redirige con 301 al slug del producto.
+- **Páginas privadas** (login, carrito, cuenta, admin) llevan `noindex`.
+
+Para una base ya creada, ejecutar `supabase/migracion-seo.sql` **antes** de desplegar: sin la tabla `configuracion` el sitio responde con error.
+
+## 8. Pendiente
 
 - **Crear pedidos**: no existe checkout. Los pedidos deben insertarse desde un backend con service role (o desde un Edge Function). Sin pedidos, la sección "Últimos pedidos" aparece vacía.
 - **Registro de usuarios** y recuperación de contraseña: solo login.

@@ -363,6 +363,68 @@ textarea {
   border-bottom: 1px solid #000;
 }
 
+/* SEO y bloques de contenido */
+
+.titulo-pagina {
+  grid-column: 1 / -1;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.disponibilidad {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bloque-seo {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.bloque-seo h2 {
+  font-size: 20px;
+}
+
+.faq-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #000;
+}
+
+.faq-item dt {
+  font-weight: 700;
+}
+
+.faq-item dd {
+  margin-top: 4px;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.faqs {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-fila {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #000;
+}
+
+.miniatura {
+  display: grid;
+  gap: 6px;
+}
+
 /* Pie */
 
 .pie {

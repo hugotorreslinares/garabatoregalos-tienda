@@ -1,0 +1,175 @@
+---
+import Base from '../../layouts/Base.astro';
+import labels from '../../labels.json';
+import { formatearFecha, formatearPrecio } from '../../lib/formato';
+import { obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
+import { obtenerResenas } from '../../lib/resenas';
+import { breadcrumbJsonLd, faqJsonLd, productoJsonLd } from '../../lib/seo';
+
+const { configuracion } = Astro.locals;
+const base = Astro.site ?? Astro.url;
+const slug = Astro.params.slug ?? '';
+
+const producto = await obtenerProductoPorSlug(slug);
+
+if (!producto) {
+  // Los enlaces antiguos /producto/[id] redirigen al slug actual.
+  const antiguo = /^\d+$/.test(slug) ? (await obtenerProductosPorIds([Number(slug)]))[0] : undefined;
+  if (antiguo) return Astro.redirect(`/producto/${antiguo.slug}`, 301);
+  return new Response(labels.producto.noEncontrado, { status: 404 });
+}
+
+const agotado = producto.disponibilidad === 'agotado';
+const resenas = configuracion.resenasActivas ? await obtenerResenas(producto.id) : [];
+const url = new URL(`/producto/${producto.slug}`, base).toString();
+const cantidades = Array.from({ length: 10 }, (_, indice) => indice + 1);
+
+const jsonLd = [
+  productoJsonLd(producto, configuracion, url, resenas),
+  breadcrumbJsonLd([
+    { nombre: labels.seo.inicio, url: new URL('/', base).toString() },
+    { nombre: producto.nombre, url },
+  ]),
+  ...(producto.faqs.length > 0 ? [faqJsonLd(producto.faqs)] : []),
+];
+---
+
+<Base
+  titulo={producto.tituloSeo}
+  descripcion={producto.descripcionSeo}
+  imagen={producto.imagenes[0]}
+  tipo="product"
+  jsonLd={jsonLd}
+>
+  <main class="producto" data-producto={producto.id} data-precio={producto.precio} data-agotado={agotado ? 'true' : 'false'}>
+    <section class="carrusel">
+      <div class="carrusel-pista" data-pista>
+        {
+          producto.imagenes.map((src, indice) => (
+            <img src={src} alt={producto.imagenesAlt[indice] ?? producto.nombre} />
+          ))
+        }
+      </div>
+      <button class="carrusel-control izq" data-anterior aria-label={labels.producto.anterior}>
+        &lt;
+      </button>
+      <button class="carrusel-control der" data-siguiente aria-label={labels.producto.siguiente}>
+        &gt;
+      </button>
+      <p class="carrusel-contador" data-contador></p>
+    </section>
+
+    <section class="detalle">
+      <h1>{producto.nombre}</h1>
+      <p>{producto.descripcion}</p>
+      <p>{labels.producto.precioUnitario}: {formatearPrecio(producto.precio, configuracion)}</p>
+      <p class="disponibilidad">{agotado ? labels.producto.agotado : labels.producto.enExistencia}</p>
+      <label class="campo">
+        {labels.producto.cantidad}
+        <select data-cantidad>
+          {cantidades.map((cantidad) => <option value={cantidad}>{cantidad}</option>)}
+        </select>
+      </label>
+      <p class="total">{labels.producto.total} <span data-total></span></p>
+    </section>
+
+    <div class="agregar-contenedor">
+      <button class="btn btn-primario" data-agregar disabled={agotado}>
+        {agotado ? labels.producto.agotado : labels.producto.agregar}
+      </button>
+    </div>
+  </main>
+
+  {
+    producto.faqs.length > 0 && (
+      <section class="bloque-seo">
+        <h2>{labels.seo.faq}</h2>
+        <dl>
+          {producto.faqs.map((faq) => (
+            <div class="faq-item">
+              <dt>{faq.pregunta}</dt>
+              <dd>{faq.respuesta}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    configuracion.resenasActivas && (
+      <section class="bloque-seo">
+        <h2>{labels.seo.resenas}</h2>
+        {resenas.length === 0 ? (
+          <p>{labels.seo.sinResenas}</p>
+        ) : (
+          <ul class="lista">
+            {resenas.map((resena) => (
+              <li class="fila-cuenta">
+                <p>
+                  {resena.autor} · {resena.calificacion}/5 · {formatearFecha(resena.creadoEn, configuracion.locale)}
+                </p>
+                <p>{resena.comentario}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  import labels from '../../labels.json';
+  import { agregarAlCarrito } from '../../lib/carrito';
+  import { formatearPrecio } from '../../lib/formato';
+  import { leerConfiguracionEnPagina } from '../../lib/configuracion';
+  import { requerir, seleccionar } from '../../lib/requerir';
+
+  const contenedor = seleccionar<HTMLElement>('[data-producto]');
+  const id = Number(contenedor.dataset.producto);
+  const precio = Number(contenedor.dataset.precio);
+  const agotado = contenedor.dataset.agotado === 'true';
+  const regional = leerConfiguracionEnPagina();
+
+  const pista = seleccionar<HTMLElement>('[data-pista]');
+  const contador = seleccionar<HTMLElement>('[data-contador]');
+  const total = seleccionar<HTMLElement>('[data-total]');
+  const cantidad = seleccionar<HTMLSelectElement>('[data-cantidad]');
+  const boton = seleccionar<HTMLButtonElement>('[data-agregar]');
+
+  const totalImagenes = pista.children.length;
+  let indice = 0;
+
+  function mostrarImagen(nuevoIndice: number): void {
+    indice = (nuevoIndice + totalImagenes) % totalImagenes;
+    pista.style.transform = `translateX(-${indice * 100}%)`;
+    contador.textContent = `${indice + 1} / ${totalImagenes}`;
+  }
+
+  function actualizarTotal(): void {
+    total.textContent = formatearPrecio(precio * Number(cantidad.value), regional);
+  }
+
+  requerir(document.querySelector('[data-anterior]'), 'anterior').addEventListener('click', () =>
+    mostrarImagen(indice - 1),
+  );
+  requerir(document.querySelector('[data-siguiente]'), 'siguiente').addEventListener('click', () =>
+    mostrarImagen(indice + 1),
+  );
+
+  cantidad.addEventListener('change', actualizarTotal);
+
+  boton.addEventListener('click', () => {
+    if (agotado) return;
+
+    agregarAlCarrito(id, Number(cantidad.value));
+    boton.textContent = labels.producto.agregado;
+    setTimeout(() => {
+      boton.textContent = labels.producto.agregar;
+    }, 1500);
+  });
+
+  mostrarImagen(0);
+  actualizarTotal();
+</script>

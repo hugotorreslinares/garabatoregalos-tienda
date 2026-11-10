@@ -1,10 +1,16 @@
 {
   "marca": "Garabato Regalos",
-  "moneda": "MXN",
-  "locale": "es-MX",
   "error": "Ocurrió un error. Intenta de nuevo.",
   "pie": {
     "creado": "Creado por htorres"
+  },
+  "seo": {
+    "inicioDescripcion": "Catálogo de objetos de diseño seleccionados: lámparas, sillas, vasos y mobiliario con acabados minimalistas.",
+    "catalogo": "Objetos de diseño",
+    "inicio": "Inicio",
+    "faq": "Preguntas frecuentes",
+    "resenas": "Reseñas",
+    "sinResenas": "Aún no hay reseñas para este producto."
   },
   "nav": {
     "login": "Iniciar sesión",
@@ -18,6 +24,8 @@
     "total": "Total",
     "agregar": "Agregar al carrito",
     "agregado": "Agregado al carrito",
+    "agotado": "Agotado",
+    "enExistencia": "En existencia",
     "anterior": "Anterior",
     "siguiente": "Siguiente",
     "noEncontrado": "Producto no encontrado."
@@ -55,17 +63,42 @@
     "nombre": "Nombre",
     "precio": "Precio",
     "descripcion": "Descripción",
+    "slug": "Enlace del producto (slug)",
+    "tituloSeo": "Título SEO (10 a 60 caracteres)",
+    "descripcionSeo": "Descripción SEO (50 a 160 caracteres)",
+    "sku": "SKU (opcional)",
+    "disponibilidad": "Disponibilidad",
+    "disponibilidadEnExistencia": "En existencia",
+    "disponibilidadAgotado": "Agotado",
     "imagenes": "Imágenes",
-    "maximoImagenes": "Máximo 5 imágenes por producto (JPG, PNG o WebP).",
+    "maximoImagenes": "Máximo 5 imágenes por producto (JPG, PNG o WebP). Cada imagen necesita texto alternativo.",
+    "alt": "Texto alternativo de la imagen",
     "limite": "Un producto puede tener como máximo 5 imágenes.",
-    "quitar": "Quitar imagen",
+    "quitar": "Quitar",
+    "faqs": "Preguntas frecuentes",
+    "pregunta": "Pregunta",
+    "respuesta": "Respuesta",
+    "agregarFaq": "Agregar pregunta",
     "guardar": "Guardar producto",
     "cancelar": "Cancelar edición",
     "guardado": "Producto guardado.",
     "eliminado": "Producto eliminado.",
     "productos": "Productos",
+    "lista": "Lista de productos",
+    "formulario": "Crear o editar producto",
     "editar": "Editar",
     "eliminar": "Eliminar",
-    "confirmarEliminar": "¿Eliminar este producto y sus imágenes?"
+    "confirmarEliminar": "¿Eliminar este producto y sus imágenes?",
+    "configuracion": "Configuración del sitio",
+    "moneda": "Moneda (código ISO, ej. COP)",
+    "locale": "Idioma y región (ej. es-CO)",
+    "resenas": "Mostrar reseñas en los productos",
+    "negocioNombre": "Nombre del negocio",
+    "negocioCiudad": "Ciudad",
+    "negocioCorreo": "Correo de contacto",
+    "negocioTelefono": "Teléfono",
+    "redes": "Redes sociales (una URL por línea)",
+    "guardarConfiguracion": "Guardar configuración",
+    "configuracionGuardada": "Configuración guardada."
   }
 }

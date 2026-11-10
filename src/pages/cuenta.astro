@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
 ---
 
-<Base titulo={labels.cuenta.titulo}>
+<Base titulo={labels.cuenta.titulo} noindex>
   <main class="cuenta">
     <p data-sin-sesion hidden>
       {labels.cuenta.sinSesion} <a class="enlace" href="/login">{labels.nav.login}</a>
@@ -31,6 +31,7 @@ import labels from '../labels.json';
 <script>
   import labels from '../labels.json';
   import { agregarAlCarrito } from '../lib/carrito';
+  import { leerConfiguracionEnPagina } from '../lib/configuracion';
   import { quitarFavorito, obtenerIdsFavoritos, obtenerPedidos } from '../lib/cuenta';
   import { formatearFecha, formatearPrecio } from '../lib/formato';
   import { obtenerProductosPorIds } from '../lib/productos';
@@ -46,6 +47,7 @@ import labels from '../labels.json';
   const favoritosLista = seleccionar<HTMLUListElement>('[data-favoritos]');
   const favoritosVacio = seleccionar<HTMLElement>('[data-favoritos-vacio]');
   const error = seleccionar<HTMLElement>('[data-error]');
+  const regional = leerConfiguracionEnPagina();
 
   let uidActual: string | null = null;
 
@@ -61,7 +63,7 @@ import labels from '../labels.json';
       .map(
         (pedido) => `
           <li class="fila-cuenta">
-            <p>${labels.cuenta.pedido} #${pedido.id} · ${formatearFecha(pedido.creadoEn)} · ${formatearPrecio(pedido.total)}</p>
+            <p>${labels.cuenta.pedido} #${pedido.id} · ${formatearFecha(pedido.creadoEn, regional.locale)} · ${formatearPrecio(pedido.total, regional)}</p>
             <p>${pedido.items.map((item) => `${escapar(item.nombre)} × ${item.cantidad}`).join(', ')}</p>
           </li>`,
       )
@@ -72,10 +74,10 @@ import labels from '../labels.json';
       .map(
         (producto) => `
           <li class="fila">
-            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.nombre)}" />
+            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.imagenesAlt[0] ?? producto.nombre)}" />
             <div>
               <h3>${escapar(producto.nombre)}</h3>
-              <p>${formatearPrecio(producto.precio)}</p>
+              <p>${formatearPrecio(producto.precio, regional)}</p>
               <button class="enlace" data-agregar="${producto.id}">${labels.cuenta.agregarAlCarrito}</button>
               <button class="enlace" data-quitar="${producto.id}">${labels.cuenta.quitar}</button>
             </div>

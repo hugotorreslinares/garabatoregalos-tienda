@@ -1,20 +1,49 @@
 ---
 import labels from '../labels.json';
 import '../styles/global.css';
+import { serializarJson } from '../lib/seo';
 
 interface Props {
   titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+  tipo?: 'website' | 'product';
+  noindex?: boolean;
+  jsonLd?: object[];
 }
 
-const { titulo = labels.marca } = Astro.props;
+const {
+  titulo = labels.marca,
+  descripcion = labels.seo.inicioDescripcion,
+  imagen,
+  tipo = 'website',
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const { configuracion } = Astro.locals;
+const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const anio = new Date().getFullYear();
 ---
 
-<html lang="es">
+<html lang={configuracion.locale.split('-')[0]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={urlCanonica} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:site_name" content={labels.marca} />
+    <meta property="og:locale" content={configuracion.locale.replace('-', '_')} />
+    {imagen && <meta property="og:image" content={imagen} />}
+    <meta name="twitter:card" content={imagen ? 'summary_large_image' : 'summary'} />
+    {jsonLd.map((bloque) => <script type="application/ld+json" set:html={serializarJson(bloque)}></script>)}
+    <script id="configuracion" type="application/json" set:html={serializarJson(configuracion)}></script>
   </head>
   <body>
     <header class="cabecera">

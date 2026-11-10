@@ -1,12 +1,20 @@
--- Ejecutar completo en el SQL Editor de Supabase.
+-- Ejecutar completo en el SQL Editor de Supabase (instalación nueva).
+-- Si la base ya existe, usar supabase/migracion-seo.sql.
 
 create table productos (
   id bigint generated always as identity primary key,
   nombre text not null,
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   precio numeric(10, 2) not null check (precio >= 0),
   descripcion text not null,
+  titulo_seo text not null,
+  descripcion_seo text not null,
+  sku text unique,
+  disponibilidad text not null default 'en_existencia' check (disponibilidad in ('en_existencia', 'agotado')),
   -- Rutas dentro del bucket 'productos'. Máximo 5 imágenes por producto.
-  imagenes text[] not null default '{}' check (cardinality(imagenes) <= 5)
+  imagenes text[] not null default '{}' check (cardinality(imagenes) <= 5),
+  -- Texto alternativo de cada imagen, en el mismo orden que 'imagenes'.
+  imagenes_alt text[] not null default '{}' check (cardinality(imagenes_alt) = cardinality(imagenes))
 );
 
 alter table productos enable row level security;
@@ -33,13 +41,95 @@ create policy "Admin elimina productos"
   to authenticated
   using ((auth.jwt() ->> 'rol') = 'admin');
 
-insert into productos (nombre, precio, descripcion, imagenes) values
-  ('Lámpara Arco', 2400, 'Lámpara de mesa de acero negro mate. Base de mármol. Altura 60 cm.',
-    array['https://placehold.co/800x1000/ffffff/000000?text=Lampara+1', 'https://placehold.co/800x1000/ffffff/000000?text=Lampara+2']),
-  ('Silla Bloque', 5800, 'Silla de madera de nogal. Asiento sólido. Acabado mate.',
-    array['https://placehold.co/800x1000/ffffff/000000?text=Silla+1', 'https://placehold.co/800x1000/ffffff/000000?text=Silla+2']),
-  ('Vaso Cónico', 650, 'Vaso de vidrio soplado. Capacidad 350 ml.',
-    array['https://placehold.co/800x1000/ffffff/000000?text=Vaso+1', 'https://placehold.co/800x1000/ffffff/000000?text=Vaso+2']);
+insert into productos (nombre, slug, precio, descripcion, titulo_seo, descripcion_seo, imagenes, imagenes_alt) values
+  ('Lámpara Arco', 'lampara-arco', 2400,
+    'Lámpara de mesa de acero negro mate. Base de mármol. Altura 60 cm.',
+    'Lámpara Arco de mesa en acero negro',
+    'Lámpara de mesa de acero negro mate con base de mármol y 60 cm de altura. Diseño minimalista para sala o estudio.',
+    array['https://placehold.co/800x1000/ffffff/000000?text=Lampara+1', 'https://placehold.co/800x1000/ffffff/000000?text=Lampara+2'],
+    array['Lámpara Arco de acero negro mate', 'Base de mármol de la lámpara Arco']),
+  ('Silla Bloque', 'silla-bloque', 5800,
+    'Silla de madera de nogal. Asiento sólido. Acabado mate.',
+    'Silla Bloque de nogal con asiento sólido',
+    'Silla de madera de nogal con asiento sólido y acabado mate. Diseño minimalista para comedor o estudio.',
+    array['https://placehold.co/800x1000/ffffff/000000?text=Silla+1', 'https://placehold.co/800x1000/ffffff/000000?text=Silla+2'],
+    array['Silla Bloque de nogal vista frontal', 'Silla Bloque de nogal vista lateral']),
+  ('Vaso Cónico', 'vaso-conico', 650,
+    'Vaso de vidrio soplado. Capacidad 350 ml.',
+    'Vaso cónico de vidrio soplado 350 ml',
+    'Vaso cónico de vidrio soplado con capacidad de 350 ml. Pieza sencilla para bebidas frías o calientes.',
+    array['https://placehold.co/800x1000/ffffff/000000?text=Vaso+1', 'https://placehold.co/800x1000/ffffff/000000?text=Vaso+2'],
+    array['Vaso cónico de vidrio soplado', 'Vaso cónico con capacidad de 350 ml']);
+
+-- Preguntas frecuentes por producto. Se muestran y se marcan con FAQPage.
+create table faqs (
+  id bigint generated always as identity primary key,
+  producto_id bigint not null references productos (id) on delete cascade,
+  pregunta text not null,
+  respuesta text not null,
+  posicion int not null default 0
+);
+
+alter table faqs enable row level security;
+
+create policy "FAQs visibles para todos"
+  on faqs for select
+  to anon, authenticated
+  using (true);
+
+create policy "Admin gestiona FAQs"
+  on faqs for all
+  to authenticated
+  using ((auth.jwt() ->> 'rol') = 'admin')
+  with check ((auth.jwt() ->> 'rol') = 'admin');
+
+-- Reseñas: desactivadas por defecto en la configuración (ver tabla configuracion).
+create table resenas (
+  id bigint generated always as identity primary key,
+  producto_id bigint not null references productos (id) on delete cascade,
+  autor text not null,
+  calificacion int not null check (calificacion between 1 and 5),
+  comentario text not null,
+  creado_en timestamptz not null default now()
+);
+
+alter table resenas enable row level security;
+
+create policy "Reseñas visibles para todos"
+  on resenas for select
+  to anon, authenticated
+  using (true);
+
+create policy "Admin gestiona reseñas"
+  on resenas for all
+  to authenticated
+  using ((auth.jwt() ->> 'rol') = 'admin')
+  with check ((auth.jwt() ->> 'rol') = 'admin');
+
+-- Configuración del sitio editable desde /admin. Clave-valor en jsonb.
+create table configuracion (
+  clave text primary key,
+  valor jsonb not null
+);
+
+alter table configuracion enable row level security;
+
+create policy "Configuración visible para todos"
+  on configuracion for select
+  to anon, authenticated
+  using (true);
+
+create policy "Admin edita configuración"
+  on configuracion for all
+  to authenticated
+  using ((auth.jwt() ->> 'rol') = 'admin')
+  with check ((auth.jwt() ->> 'rol') = 'admin');
+
+insert into configuracion (clave, valor) values
+  ('moneda', '"COP"'),
+  ('locale', '"es-CO"'),
+  ('resenas_activas', 'false'),
+  ('negocio', '{"nombre": "Garabato Regalos", "ciudad": "", "correo": "", "telefono": "", "redes": []}');
 
 -- Bucket público de lectura para imágenes de producto. Solo admin escribe.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

@@ -1,15 +1,56 @@
 ---
 import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
+
+const { configuracion } = Astro.locals;
 ---
 
-<Base titulo={labels.admin.titulo}>
+<Base titulo={labels.admin.titulo} noindex>
   <main class="admin">
     <p data-sin-acceso hidden>{labels.admin.sinAcceso}</p>
 
     <section data-con-acceso hidden>
       <h1>{labels.admin.titulo}</h1>
 
+      <h2>{labels.admin.configuracion}</h2>
+      <form class="formulario-producto" data-formulario-configuracion>
+        <label class="campo">
+          {labels.admin.moneda}
+          <input name="moneda" value={configuracion.moneda} maxlength="3" required />
+        </label>
+        <label class="campo">
+          {labels.admin.locale}
+          <input name="locale" value={configuracion.locale} required />
+        </label>
+        <label class="casilla">
+          <input name="resenas" type="checkbox" checked={configuracion.resenasActivas} />
+          {labels.admin.resenas}
+        </label>
+        <label class="campo">
+          {labels.admin.negocioNombre}
+          <input name="negocioNombre" value={configuracion.negocio.nombre} required />
+        </label>
+        <label class="campo">
+          {labels.admin.negocioCiudad}
+          <input name="negocioCiudad" value={configuracion.negocio.ciudad} />
+        </label>
+        <label class="campo">
+          {labels.admin.negocioCorreo}
+          <input name="negocioCorreo" type="email" value={configuracion.negocio.correo} />
+        </label>
+        <label class="campo">
+          {labels.admin.negocioTelefono}
+          <input name="negocioTelefono" value={configuracion.negocio.telefono} />
+        </label>
+        <label class="campo">
+          {labels.admin.redes}
+          <textarea name="redes" rows="3">{configuracion.negocio.redes.join('\n')}</textarea>
+        </label>
+        <button class="btn btn-primario" type="submit">{labels.admin.guardarConfiguracion}</button>
+        <p data-mensaje-configuracion role="status" hidden></p>
+      </form>
+
+      <h2>{labels.admin.formulario}</h2>
       <form class="formulario-producto" data-formulario>
         <label class="campo">
           {labels.admin.nombre}
@@ -23,12 +64,41 @@ import labels from '../labels.json';
           {labels.admin.descripcion}
           <textarea name="descripcion" rows="4" required></textarea>
         </label>
+        <label class="campo">
+          {labels.admin.slug}
+          <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required data-auto="true" />
+        </label>
+        <label class="campo">
+          {labels.admin.tituloSeo}
+          <input name="tituloSeo" minlength="10" maxlength="60" required />
+        </label>
+        <label class="campo">
+          {labels.admin.descripcionSeo}
+          <textarea name="descripcionSeo" minlength="50" maxlength="160" rows="3" required></textarea>
+        </label>
+        <label class="campo">
+          {labels.admin.sku}
+          <input name="sku" />
+        </label>
+        <label class="campo">
+          {labels.admin.disponibilidad}
+          <select name="disponibilidad">
+            <option value="en_existencia">{labels.admin.disponibilidadEnExistencia}</option>
+            <option value="agotado">{labels.admin.disponibilidadAgotado}</option>
+          </select>
+        </label>
 
         <div class="campo">
           <span>{labels.admin.imagenes}</span>
           <ul class="miniaturas" data-miniaturas></ul>
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-archivos />
           <p class="ayuda">{labels.admin.maximoImagenes}</p>
+        </div>
+
+        <div class="campo">
+          <span>{labels.admin.faqs}</span>
+          <div class="faqs" data-faqs></div>
+          <button class="btn" type="button" data-agregar-faq>{labels.admin.agregarFaq}</button>
         </div>
 
         <div class="acciones">
@@ -38,7 +108,7 @@ import labels from '../labels.json';
         <p data-mensaje role="status" hidden></p>
       </form>
 
-      <h2>{labels.admin.productos}</h2>
+      <h2>{labels.admin.lista}</h2>
       <ul class="lista" data-productos></ul>
     </section>
   </main>
@@ -46,8 +116,14 @@ import labels from '../labels.json';
 
 <script>
   import labels from '../labels.json';
+  import {
+    leerConfiguracionEnPagina,
+    guardarConfiguracion,
+    type Configuracion,
+  } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
   import {
+    MAX_FAQS,
     MAX_IMAGENES,
     TIPOS_IMAGEN,
     actualizarProducto,
@@ -56,32 +132,57 @@ import labels from '../labels.json';
     eliminarProducto,
     obtenerProductos,
     subirImagen,
+    type DatosProducto,
+    type Disponibilidad,
+    type Faq,
     type Producto,
   } from '../lib/productos';
   import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
   import { observarSesion } from '../lib/sesion';
 
-  type Imagen = { readonly url: string; readonly ruta?: string; readonly archivo?: File };
+  type Imagen = { readonly url: string; readonly ruta?: string; readonly archivo?: File; alt: string };
 
   const sinAcceso = seleccionar<HTMLElement>('[data-sin-acceso]');
   const conAcceso = seleccionar<HTMLElement>('[data-con-acceso]');
+  const formularioConfiguracion = seleccionar<HTMLFormElement>('[data-formulario-configuracion]');
+  const mensajeConfiguracion = seleccionar<HTMLElement>('[data-mensaje-configuracion]');
   const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
-  const nombreInput = seleccionar<HTMLInputElement>('[name="nombre"]');
-  const precioInput = seleccionar<HTMLInputElement>('[name="precio"]');
-  const descripcionInput = seleccionar<HTMLTextAreaElement>('[name="descripcion"]');
+  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
   const miniaturas = seleccionar<HTMLUListElement>('[data-miniaturas]');
   const archivos = seleccionar<HTMLInputElement>('[data-archivos]');
+  const faqsContenedor = seleccionar<HTMLDivElement>('[data-faqs]');
+  const agregarFaq = seleccionar<HTMLButtonElement>('[data-agregar-faq]');
   const cancelar = seleccionar<HTMLButtonElement>('[data-cancelar]');
-  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
   const listaProductos = seleccionar<HTMLUListElement>('[data-productos]');
+  const regional = leerConfiguracionEnPagina();
 
   let productos: Producto[] = [];
   let editando: Producto | null = null;
   let imagenes: Imagen[] = [];
 
+  // Busca un campo por nombre dentro de un contenedor.
+  function campo<T extends HTMLElement>(raiz: ParentNode, nombre: string): T {
+    return requerir(raiz.querySelector<T>(`[name="${nombre}"]`), nombre);
+  }
+
+  function slugify(texto: string): string {
+    return texto
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
   function mostrarMensaje(texto: string): void {
     mensaje.textContent = texto;
     mensaje.hidden = false;
+  }
+
+  // Guarda el texto alternativo escrito antes de re-dibujar las miniaturas.
+  function sincronizarAlts(): void {
+    const inputs = miniaturas.querySelectorAll<HTMLInputElement>('[data-alt]');
+    imagenes = imagenes.map((imagen, indice) => ({ ...imagen, alt: inputs[indice]?.value ?? imagen.alt }));
   }
 
   function renderizarMiniaturas(): void {
@@ -90,10 +191,29 @@ import labels from '../labels.json';
         (imagen, indice) => `
           <li class="miniatura">
             <img src="${escapar(imagen.url)}" alt="" />
+            <input type="text" data-alt value="${escapar(imagen.alt)}" placeholder="${labels.admin.alt}" aria-label="${labels.admin.alt}" required />
             <button class="enlace" type="button" data-quitar="${indice}">${labels.admin.quitar}</button>
           </li>`,
       )
       .join('');
+  }
+
+  function agregarFilaFaq(faq: Faq = { pregunta: '', respuesta: '' }): void {
+    const fila = document.createElement('div');
+    fila.className = 'faq-fila';
+    fila.setAttribute('data-faq', '');
+    fila.innerHTML = `
+      <input name="pregunta" placeholder="${labels.admin.pregunta}" value="${escapar(faq.pregunta)}" required />
+      <textarea name="respuesta" rows="2" placeholder="${labels.admin.respuesta}" required>${escapar(faq.respuesta)}</textarea>
+      <button class="enlace" type="button" data-quitar-faq>${labels.admin.quitar}</button>`;
+    faqsContenedor.appendChild(fila);
+  }
+
+  function leerFaqs(): Faq[] {
+    return [...faqsContenedor.querySelectorAll<HTMLElement>('[data-faq]')].map((fila) => ({
+      pregunta: campo<HTMLInputElement>(fila, 'pregunta').value,
+      respuesta: campo<HTMLTextAreaElement>(fila, 'respuesta').value,
+    }));
   }
 
   function renderizarLista(): void {
@@ -101,7 +221,7 @@ import labels from '../labels.json';
       .map(
         (producto) => `
           <li class="fila-admin">
-            <p>${escapar(producto.nombre)} · ${formatearPrecio(producto.precio)}</p>
+            <p>${escapar(producto.nombre)} · ${formatearPrecio(producto.precio, regional)} · ${producto.disponibilidad}</p>
             <p>
               <button class="enlace" data-editar="${producto.id}">${labels.admin.editar}</button>
               <button class="enlace" data-eliminar="${producto.id}">${labels.admin.eliminar}</button>
@@ -118,6 +238,8 @@ import labels from '../labels.json';
     editando = null;
     imagenes = [];
     formulario.reset();
+    faqsContenedor.innerHTML = '';
+    campo<HTMLInputElement>(formulario, 'slug').dataset.auto = 'true';
     renderizarMiniaturas();
     cancelar.hidden = true;
   }
@@ -125,19 +247,42 @@ import labels from '../labels.json';
   function cargarEnFormulario(producto: Producto): void {
     limpiarFormulario();
     editando = producto;
-    imagenes = producto.imagenes.map((url, indice) => ({ url, ruta: producto.rutas[indice] }));
-    nombreInput.value = producto.nombre;
-    precioInput.value = String(producto.precio);
-    descripcionInput.value = producto.descripcion;
+    imagenes = producto.imagenes.map((url, indice) => ({
+      url,
+      ruta: producto.rutas[indice],
+      alt: producto.imagenesAlt[indice] ?? '',
+    }));
+
+    campo<HTMLInputElement>(formulario, 'nombre').value = producto.nombre;
+    campo<HTMLInputElement>(formulario, 'precio').value = String(producto.precio);
+    campo<HTMLTextAreaElement>(formulario, 'descripcion').value = producto.descripcion;
+    const slug = campo<HTMLInputElement>(formulario, 'slug');
+    slug.value = producto.slug;
+    slug.dataset.auto = 'false';
+    campo<HTMLInputElement>(formulario, 'tituloSeo').value = producto.tituloSeo;
+    campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value = producto.descripcionSeo;
+    campo<HTMLInputElement>(formulario, 'sku').value = producto.sku ?? '';
+    campo<HTMLSelectElement>(formulario, 'disponibilidad').value = producto.disponibilidad;
+    producto.faqs.forEach((faq) => agregarFilaFaq(faq));
+
     renderizarMiniaturas();
     cancelar.hidden = false;
   }
 
-  async function guardar(): Promise<void> {
-    const datos = {
-      nombre: nombreInput.value,
-      precio: Number(precioInput.value),
-      descripcion: descripcionInput.value,
+  async function guardarProducto(): Promise<void> {
+    sincronizarAlts();
+
+    const datos: DatosProducto = {
+      nombre: campo<HTMLInputElement>(formulario, 'nombre').value.trim(),
+      precio: Number(campo<HTMLInputElement>(formulario, 'precio').value),
+      descripcion: campo<HTMLTextAreaElement>(formulario, 'descripcion').value.trim(),
+      slug: campo<HTMLInputElement>(formulario, 'slug').value.trim(),
+      tituloSeo: campo<HTMLInputElement>(formulario, 'tituloSeo').value.trim(),
+      descripcionSeo: campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value.trim(),
+      sku: campo<HTMLInputElement>(formulario, 'sku').value.trim() || null,
+      disponibilidad: campo<HTMLSelectElement>(formulario, 'disponibilidad').value as Disponibilidad,
+      imagenesAlt: imagenes.map((imagen) => imagen.alt.trim()),
+      faqs: leerFaqs(),
     };
 
     const rutas: string[] = [];
@@ -163,12 +308,61 @@ import labels from '../labels.json';
     mostrarMensaje(labels.admin.guardado);
   }
 
+  async function guardarConfiguracionFormulario(): Promise<void> {
+    const config: Configuracion = {
+      moneda: campo<HTMLInputElement>(formularioConfiguracion, 'moneda').value.trim().toUpperCase(),
+      locale: campo<HTMLInputElement>(formularioConfiguracion, 'locale').value.trim(),
+      resenasActivas: campo<HTMLInputElement>(formularioConfiguracion, 'resenas').checked,
+      negocio: {
+        nombre: campo<HTMLInputElement>(formularioConfiguracion, 'negocioNombre').value.trim(),
+        ciudad: campo<HTMLInputElement>(formularioConfiguracion, 'negocioCiudad').value.trim(),
+        correo: campo<HTMLInputElement>(formularioConfiguracion, 'negocioCorreo').value.trim(),
+        telefono: campo<HTMLInputElement>(formularioConfiguracion, 'negocioTelefono').value.trim(),
+        redes: campo<HTMLTextAreaElement>(formularioConfiguracion, 'redes')
+          .value.split('\n')
+          .map((linea) => linea.trim())
+          .filter(Boolean),
+      },
+    };
+
+    await guardarConfiguracion(config);
+    location.reload();
+  }
+
+  campo<HTMLInputElement>(formulario, 'nombre').addEventListener('input', (evento) => {
+    const slug = campo<HTMLInputElement>(formulario, 'slug');
+    if (slug.dataset.auto === 'true') slug.value = slugify((evento.target as HTMLInputElement).value);
+  });
+
+  campo<HTMLInputElement>(formulario, 'slug').addEventListener('input', (evento) => {
+    (evento.target as HTMLInputElement).dataset.auto = 'false';
+  });
+
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    void intentar(guardar, () => mostrarMensaje(labels.error));
+    void intentar(guardarProducto, () => mostrarMensaje(labels.error));
+  });
+
+  formularioConfiguracion.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    void intentar(guardarConfiguracionFormulario, () => {
+      mensajeConfiguracion.textContent = labels.error;
+      mensajeConfiguracion.hidden = false;
+    });
+  });
+
+  agregarFaq.addEventListener('click', () => {
+    if (faqsContenedor.querySelectorAll('[data-faq]').length >= MAX_FAQS) return;
+    agregarFilaFaq();
+  });
+
+  faqsContenedor.addEventListener('click', (evento) => {
+    if (!(evento.target as HTMLElement).hasAttribute('data-quitar-faq')) return;
+    (evento.target as HTMLElement).closest('[data-faq]')?.remove();
   });
 
   archivos.addEventListener('change', () => {
+    sincronizarAlts();
     const seleccionados = Array.from(archivos.files ?? []).filter((archivo) =>
       TIPOS_IMAGEN.includes(archivo.type),
     );
@@ -181,6 +375,7 @@ import labels from '../labels.json';
       ...seleccionados.slice(0, disponibles).map((archivo) => ({
         url: URL.createObjectURL(archivo),
         archivo,
+        alt: '',
       })),
     ];
     archivos.value = '';
@@ -191,6 +386,7 @@ import labels from '../labels.json';
     const { quitar } = (evento.target as HTMLElement).dataset;
     if (quitar === undefined) return;
 
+    sincronizarAlts();
     const indice = Number(quitar);
     const imagen = requerir(imagenes[indice], `imagen ${indice}`);
     if (imagen.archivo) URL.revokeObjectURL(imagen.url);
