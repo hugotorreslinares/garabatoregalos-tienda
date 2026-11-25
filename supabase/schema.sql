@@ -168,6 +168,9 @@ create table pedidos (
   id bigint generated always as identity primary key,
   user_id text not null,
   total numeric(10, 2) not null check (total >= 0),
+  referencia text unique,
+  estado text not null default 'pendiente' check (estado in ('pendiente', 'pagado', 'rechazado', 'error')),
+  transaccion_id text,
   creado_en timestamptz not null default now()
 );
 

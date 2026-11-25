@@ -16,6 +16,7 @@ import labels from '../labels.json';
       </div>
 
       <h2>{labels.cuenta.pedidos}</h2>
+      <p data-verificando hidden>{labels.pago.verificando}</p>
       <p data-pedidos-vacio hidden>{labels.cuenta.pedidosVacio}</p>
       <ul class="lista" data-pedidos></ul>
 
@@ -47,6 +48,7 @@ import labels from '../labels.json';
   const favoritosLista = seleccionar<HTMLUListElement>('[data-favoritos]');
   const favoritosVacio = seleccionar<HTMLElement>('[data-favoritos-vacio]');
   const error = seleccionar<HTMLElement>('[data-error]');
+  const verificando = seleccionar<HTMLElement>('[data-verificando]');
   const regional = leerConfiguracionEnPagina();
 
   let uidActual: string | null = null;
@@ -64,6 +66,7 @@ import labels from '../labels.json';
         (pedido) => `
           <li class="fila-cuenta">
             <p>${labels.cuenta.pedido} #${pedido.id} · ${formatearFecha(pedido.creadoEn, regional.locale)} · ${formatearPrecio(pedido.total, regional)}</p>
+            <p>${labels.pago.estados[pedido.estado]}</p>
             <p>${pedido.items.map((item) => `${escapar(item.nombre)} × ${item.cantidad}`).join(', ')}</p>
           </li>`,
       )
@@ -109,6 +112,8 @@ import labels from '../labels.json';
   observarSesion((usuario) => {
     sinSesion.hidden = usuario !== null;
     conSesion.hidden = usuario === null;
+    // Llega desde Wompi con ?pedido=<referencia>; el webhook puede tardar en actualizar el estado.
+    verificando.hidden = !new URLSearchParams(window.location.search).has('pedido');
     uidActual = usuario?.uid ?? null;
 
     if (usuario) {

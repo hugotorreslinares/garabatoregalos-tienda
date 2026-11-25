@@ -52,6 +52,16 @@ export async function iniciarSesion(correo: string, clave: string): Promise<void
   await signInWithEmailAndPassword(auth, correo, clave);
 }
 
+// Token que el servidor verifica en /api/checkout (ver src/lib/identidad.ts).
+export async function obtenerTokenSesion(): Promise<string | null> {
+  if (MODO_PRUEBA) {
+    const correo = localStorage.getItem(CLAVE_PRUEBA);
+    return correo ? `prueba:${correo}` : null;
+  }
+
+  return (await auth.currentUser?.getIdToken()) ?? null;
+}
+
 export async function cerrarSesion(): Promise<void> {
   if (MODO_PRUEBA) {
     localStorage.removeItem(CLAVE_PRUEBA);

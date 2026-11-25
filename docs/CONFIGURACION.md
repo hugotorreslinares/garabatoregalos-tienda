@@ -82,9 +82,18 @@ En modo prueba, los correos que empiezan con `admin` son administradores y los p
 
 Para una base ya creada, ejecutar `supabase/migracion-seo.sql` **antes** de desplegar: sin la tabla `configuracion` el sitio responde con error.
 
-## 8. Pendiente
+## 8. Pagos con Wompi
 
-- **Crear pedidos**: no existe checkout. Los pedidos deben insertarse desde un backend con service role (o desde un Edge Function). Sin pedidos, la sección "Últimos pedidos" aparece vacía.
+1. Bases existentes: ejecutar `supabase/migracion-pagos.sql` (columnas `referencia`, `estado`, `transaccion_id` en `pedidos`). Bases nuevas: `schema.sql` ya las incluye.
+2. Panel de Wompi > Llaves: copiar la llave pública (`WOMPI_PUBLIC_KEY`), el secreto de integridad (`WOMPI_INTEGRITY_SECRET`) y el secreto de eventos (`WOMPI_EVENTS_SECRET`).
+3. Panel de Wompi > Eventos: URL `https://<dominio>/api/wompi/evento`.
+4. Supabase > Project Settings > API: service role (`SUPABASE_SERVICE_ROLE_KEY`). Solo en variables de servidor de Vercel; jamás con prefijo `PUBLIC_`.
+5. Flujo: `/api/checkout` valida el token de Firebase, recalcula precios desde la base, crea el pedido `pendiente` y devuelve la URL de Web Checkout firmada (integridad SHA-256). El webhook `/api/wompi/evento` verifica la firma del evento y actualiza el estado.
+6. Modo de prueba (`PUBLIC_MODO_PRUEBA=true`): no toca la base ni Wompi.
+
+## 9. Pendiente
+
+- **Limpiar el carrito** tras pago aprobado: no implementado.
 - **Registro de usuarios** y recuperación de contraseña: solo login.
 - **Sincronizar carrito** con la cuenta entre dispositivos.
 - **Imágenes reales**: los productos usan placeholders de placehold.co.

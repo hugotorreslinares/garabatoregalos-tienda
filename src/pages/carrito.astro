@@ -12,6 +12,8 @@ import labels from '../labels.json';
       <span>{labels.carrito.total}</span>
       <span data-total></span>
     </div>
+    <button class="boton" data-pagar hidden>{labels.pago.pagar}</button>
+    <p data-error-pago role="alert" hidden></p>
   </main>
 </Base>
 
@@ -23,15 +25,18 @@ import labels from '../labels.json';
   import { formatearPrecio } from '../lib/formato';
   import { escapar, intentar, seleccionar } from '../lib/requerir';
   import { obtenerProductosPorIds } from '../lib/productos';
-  import { observarSesion, type Usuario } from '../lib/sesion';
+  import { observarSesion, obtenerTokenSesion, type Usuario } from '../lib/sesion';
 
   const lista = seleccionar<HTMLUListElement>('[data-lista]');
   const vacio = seleccionar<HTMLElement>('[data-vacio]');
   const total = seleccionar<HTMLElement>('[data-total]');
   const error = seleccionar<HTMLElement>('[data-error]');
+  const pagar = seleccionar<HTMLButtonElement>('[data-pagar]');
+  const errorPago = seleccionar<HTMLElement>('[data-error-pago]');
   const regional = leerConfiguracionEnPagina();
 
   let usuario: Usuario | null = null;
+  let lineasPagables: { id: number; cantidad: number }[] = [];
 
   async function renderizar(): Promise<void> {
     const items = leerCarrito();
@@ -42,6 +47,9 @@ import labels from '../labels.json';
       const producto = productos.find((p) => p.id === id);
       return producto ? [{ producto, cantidad, subtotal: producto.precio * cantidad }] : [];
     });
+
+    lineasPagables = filas.map(({ producto, cantidad }) => ({ id: producto.id, cantidad }));
+    pagar.hidden = !usuario || filas.length === 0;
 
     lista.innerHTML = filas
       .map(
@@ -88,6 +96,32 @@ import labels from '../labels.json';
       eliminarDelCarrito(Number(eliminar));
       void intentar(renderizar, mostrarError);
     }
+  });
+
+  pagar.addEventListener('click', () => {
+    errorPago.hidden = true;
+    pagar.disabled = true;
+
+    void (async () => {
+      try {
+        const token = await obtenerTokenSesion();
+        if (!token) throw new Error(labels.pago.iniciarSesion);
+
+        const respuesta = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ items: lineasPagables }),
+        });
+        const datos = (await respuesta.json()) as { url?: string; error?: string };
+        if (!respuesta.ok || !datos.url) throw new Error(datos.error ?? labels.pago.errorPago);
+
+        window.location.href = datos.url;
+      } catch (fallo) {
+        errorPago.textContent = fallo instanceof Error ? fallo.message : labels.pago.errorPago;
+        errorPago.hidden = false;
+        pagar.disabled = false;
+      }
+    })();
   });
 
   observarSesion((nuevoUsuario) => {

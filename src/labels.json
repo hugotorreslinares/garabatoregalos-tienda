@@ -47,6 +47,18 @@
     "guardar": "Guardar en favoritos",
     "total": "Total"
   },
+  "pago": {
+    "pagar": "Pagar con Wompi",
+    "iniciarSesion": "Inicia sesión para pagar.",
+    "errorPago": "No se pudo iniciar el pago. Intenta de nuevo.",
+    "verificando": "Verificando tu pago…",
+    "estados": {
+      "pendiente": "Pendiente de pago",
+      "pagado": "Pagado",
+      "rechazado": "Rechazado",
+      "error": "Error en el pago"
+    }
+  },
   "login": {
     "titulo": "Iniciar sesión",
     "correo": "Correo",

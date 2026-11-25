@@ -1,3 +1,4 @@
+import type { EstadoPedido } from './pagos';
 import { supabase } from './supabase';
 
 export type ItemPedido = {
@@ -8,6 +9,8 @@ export type ItemPedido = {
 
 export type Pedido = {
   readonly id: number;
+  readonly referencia: string | null;
+  readonly estado: EstadoPedido;
   readonly creadoEn: string;
   readonly total: number;
   readonly items: readonly ItemPedido[];
@@ -15,6 +18,8 @@ export type Pedido = {
 
 type FilaPedido = {
   readonly id: number;
+  readonly referencia: string | null;
+  readonly estado: EstadoPedido;
   readonly creado_en: string;
   readonly total: number;
   readonly pedido_items: readonly { nombre: string; cantidad: number; precio_unitario: number }[];
@@ -26,12 +31,16 @@ const LIMITE_PEDIDOS = 5;
 const PEDIDOS_PRUEBA: readonly Pedido[] = [
   {
     id: 1001,
+    referencia: null,
+    estado: 'pagado',
     creadoEn: '2026-09-14T15:20:00Z',
     total: 7200,
     items: [{ nombre: 'Lámpara Arco', cantidad: 3, precioUnitario: 2400 }],
   },
   {
     id: 1002,
+    referencia: null,
+    estado: 'pendiente',
     creadoEn: '2026-10-02T11:05:00Z',
     total: 6450,
     items: [
@@ -46,7 +55,7 @@ export async function obtenerPedidos(uid: string): Promise<Pedido[]> {
 
   const { data, error } = await supabase
     .from('pedidos')
-    .select('id, creado_en, total, pedido_items(nombre, cantidad, precio_unitario)')
+    .select('id, referencia, estado, creado_en, total, pedido_items(nombre, cantidad, precio_unitario)')
     .eq('user_id', uid)
     .order('creado_en', { ascending: false })
     .limit(LIMITE_PEDIDOS)
@@ -56,6 +65,8 @@ export async function obtenerPedidos(uid: string): Promise<Pedido[]> {
 
   return data.map((fila) => ({
     id: fila.id,
+    referencia: fila.referencia,
+    estado: fila.estado,
     creadoEn: fila.creado_en,
     total: fila.total,
     items: fila.pedido_items.map((item) => ({
