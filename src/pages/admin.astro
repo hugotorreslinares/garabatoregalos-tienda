@@ -25,6 +25,9 @@ const { configuracion } = Astro.locals;
         <button class="pestana" type="button" role="tab" data-pestana="productos">
           {labels.admin.pestanaProductos}
         </button>
+        <button class="pestana" type="button" role="tab" data-pestana="categorias">
+          {labels.admin.pestanaCategorias}
+        </button>
       </nav>
 
       <div data-panel="configuracion">
@@ -203,16 +206,8 @@ const { configuracion } = Astro.locals;
       </div>
 
       <div data-panel="productos">
-      <section class="paso" data-categorias>
-        <h2>{labels.admin.categorias}</h2>
-        <p class="ayuda">{labels.admin.categoriasAyuda}</p>
-        <ul class="lista" data-lista-categorias></ul>
-        <form class="acciones" data-form-categoria>
-          <input name="categoriaNombre" maxlength="60" placeholder={labels.admin.categoriaNombre} aria-label={labels.admin.categoriaNombre} />
-          <button class="btn" type="submit">{labels.admin.agregarCategoria}</button>
-        </form>
-        <p class="ayuda" data-error-categoria role="alert" hidden></p>
-      </section>
+      <button class="btn" type="button" data-nuevo>{labels.admin.nuevoProducto}</button>
+      <div class="formulario-contenedor" data-contenedor-formulario hidden>
       <h2 data-titulo-formulario>{labels.admin.nuevoProducto}</h2>
       <form class="formulario-producto" data-formulario>
         <fieldset class="paso">
@@ -228,6 +223,12 @@ const { configuracion } = Astro.locals;
 
         <fieldset class="paso">
           <legend>{labels.admin.paso2}</legend>
+          <label class="campo">
+            {labels.admin.categoria}
+            <select name="categoria">
+              <option value="">{labels.admin.sinCategoria}</option>
+            </select>
+          </label>
           <label class="campo">
             {labels.admin.nombre}
             <input name="nombre" required />
@@ -286,12 +287,6 @@ const { configuracion } = Astro.locals;
             <textarea name="descripcionSeo" minlength="50" maxlength="160" rows="3"></textarea>
           </label>
           <label class="campo">
-            {labels.admin.categoria}
-            <select name="categoria">
-              <option value="">{labels.admin.sinCategoria}</option>
-            </select>
-          </label>
-          <label class="campo">
             {labels.admin.sku}
             <input name="sku" />
           </label>
@@ -303,9 +298,22 @@ const { configuracion } = Astro.locals;
         </div>
         <p data-mensaje role="status" hidden></p>
       </form>
+      </div>
 
       <h2>{labels.admin.lista}</h2>
       <ul class="lista" data-productos></ul>
+      </div>
+      <div data-panel="categorias" hidden>
+      <section class="paso" data-categorias>
+        <h2>{labels.admin.categorias}</h2>
+        <p class="ayuda">{labels.admin.categoriasAyuda}</p>
+        <ul class="lista" data-lista-categorias></ul>
+        <form class="acciones" data-form-categoria>
+          <input name="categoriaNombre" maxlength="60" placeholder={labels.admin.categoriaNombre} aria-label={labels.admin.categoriaNombre} />
+          <button class="btn" type="submit">{labels.admin.agregarCategoria}</button>
+        </form>
+        <p class="ayuda" data-error-categoria role="alert" hidden></p>
+      </section>
       </div>
     </section>
   </main>
@@ -364,6 +372,8 @@ const { configuracion } = Astro.locals;
   const faqsContenedor = seleccionar<HTMLDivElement>('[data-faqs]');
   const agregarFaq = seleccionar<HTMLButtonElement>('[data-agregar-faq]');
   const cancelar = seleccionar<HTMLButtonElement>('[data-cancelar]');
+  const contenedorFormulario = seleccionar<HTMLElement>('[data-contenedor-formulario]');
+  const botonNuevo = seleccionar<HTMLButtonElement>('[data-nuevo]');
   const listaProductos = seleccionar<HTMLUListElement>('[data-productos]');
   const regional = leerConfiguracionEnPagina();
 
@@ -572,6 +582,7 @@ const { configuracion } = Astro.locals;
     campo<HTMLInputElement>(formulario, 'slug').dataset.auto = 'true';
     renderizarMiniaturas();
     cancelar.hidden = true;
+    contenedorFormulario.hidden = true;
   }
 
   function cargarEnFormulario(producto: Producto): void {
@@ -604,6 +615,7 @@ const { configuracion } = Astro.locals;
 
     renderizarMiniaturas();
     cancelar.hidden = false;
+    contenedorFormulario.hidden = false;
   }
 
   async function guardarProducto(): Promise<void> {
@@ -899,6 +911,12 @@ const { configuracion } = Astro.locals;
 
     imagenes = imagenes.filter((_, posicion) => posicion !== indice);
     renderizarMiniaturas();
+  });
+
+  botonNuevo.addEventListener('click', () => {
+    limpiarFormulario();
+    contenedorFormulario.hidden = false;
+    contenedorFormulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   cancelar.addEventListener('click', () => {

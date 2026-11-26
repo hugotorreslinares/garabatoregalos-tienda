@@ -216,6 +216,7 @@
     "confirmarEliminarCategoria": "¿Eliminar esta categoría? Sus productos quedarán sin categoría.",
     "asignarProductos": "Productos de esta categoría",
     "guardarAsignacion": "Guardar productos",
-    "sinProductos": "Aún no hay productos."
+    "sinProductos": "Aún no hay productos.",
+    "pestanaCategorias": "Categorías"
   }
 }
