@@ -35,11 +35,11 @@ const { configuracion } = Astro.locals;
       <form class="formulario-producto" data-formulario-configuracion>
         <p class="ayuda">{labels.admin.camposObligatorios}</p>
         <label class="campo">
-          {labels.admin.titulo_tienda} <span class="obligatorio" aria-hidden="true">*</span>
+          <span class="etiqueta">{labels.admin.titulo_tienda} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="titulo" value={configuracion.titulo} maxlength="60" required />
         </label>
         <label class="campo">
-          {labels.admin.tituloCatalogo} <span class="obligatorio" aria-hidden="true">*</span>
+          <span class="etiqueta">{labels.admin.tituloCatalogo} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="tituloCatalogo" value={configuracion.tituloCatalogo} maxlength="60" required />
         </label>
         <label class="campo">
@@ -88,7 +88,7 @@ const { configuracion } = Astro.locals;
           </label>
           <div class="campo-doble">
             <label class="campo">
-              {labels.admin.heroTamanoValor} <span class="obligatorio" aria-hidden="true">*</span>
+              <span class="etiqueta">{labels.admin.heroTamanoValor} <span class="obligatorio" aria-hidden="true">*</span></span>
               <input name="heroTamanoValor" type="number" min="0.5" max="200" step="0.5" value={configuracion.hero.tamano.valor} required />
             </label>
             <label class="campo">
@@ -102,11 +102,11 @@ const { configuracion } = Astro.locals;
           <span class="ayuda">{labels.admin.heroTamanoAyuda}</span>
           <div class="campo-doble">
             <label class="campo">
-              {labels.admin.heroAlturaEscritorio} <span class="obligatorio" aria-hidden="true">*</span>
+              <span class="etiqueta">{labels.admin.heroAlturaEscritorio} <span class="obligatorio" aria-hidden="true">*</span></span>
               <input name="heroAlturaEscritorio" type="number" min="200" max="900" step="1" value={configuracion.hero.alturaEscritorio} required />
             </label>
             <label class="campo">
-              {labels.admin.heroAlturaMovil} <span class="obligatorio" aria-hidden="true">*</span>
+              <span class="etiqueta">{labels.admin.heroAlturaMovil} <span class="obligatorio" aria-hidden="true">*</span></span>
               <input name="heroAlturaMovil" type="number" min="160" max="700" step="1" value={configuracion.hero.alturaMovil} required />
             </label>
           </div>
@@ -142,11 +142,11 @@ const { configuracion } = Astro.locals;
           <span class="ayuda">{TEMAS.find((tema) => tema.clave === configuracion.tema)?.descripcion}</span>
         </label>
         <label class="campo">
-          {labels.admin.moneda} <span class="obligatorio" aria-hidden="true">*</span>
+          <span class="etiqueta">{labels.admin.moneda} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="moneda" value={configuracion.moneda} maxlength="3" required />
         </label>
         <label class="campo">
-          {labels.admin.locale} <span class="obligatorio" aria-hidden="true">*</span>
+          <span class="etiqueta">{labels.admin.locale} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="locale" value={configuracion.locale} required />
         </label>
         <label class="casilla">
@@ -154,7 +154,7 @@ const { configuracion } = Astro.locals;
           {labels.admin.resenas}
         </label>
         <label class="campo">
-          {labels.admin.negocioNombre} <span class="obligatorio" aria-hidden="true">*</span>
+          <span class="etiqueta">{labels.admin.negocioNombre} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="negocioNombre" value={configuracion.negocio.nombre} required />
         </label>
         <label class="campo">
@@ -226,7 +226,7 @@ const { configuracion } = Astro.locals;
       <form class="formulario-producto" data-formulario>
         <p class="ayuda">{labels.admin.camposObligatorios}</p>
         <fieldset class="paso">
-          <legend>{labels.admin.paso1} <span class="obligatorio" aria-hidden="true">*</span></legend>
+          <legend><span class="etiqueta">{labels.admin.paso1} <span class="obligatorio" aria-hidden="true">*</span></span></legend>
           <label class="zona-fotos">
             <span class="btn">{labels.admin.elegirFotos}</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-archivos hidden />
@@ -245,15 +245,15 @@ const { configuracion } = Astro.locals;
             </select>
           </label>
           <label class="campo">
-            {labels.admin.nombre} <span class="obligatorio" aria-hidden="true">*</span>
+            <span class="etiqueta">{labels.admin.nombre} <span class="obligatorio" aria-hidden="true">*</span></span>
             <input name="nombre" required />
           </label>
           <label class="campo">
-            {labels.admin.precio} <span class="obligatorio" aria-hidden="true">*</span>
+            <span class="etiqueta">{labels.admin.precio} <span class="obligatorio" aria-hidden="true">*</span></span>
             <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required />
           </label>
           <label class="campo">
-            {labels.admin.descripcion} <span class="obligatorio" aria-hidden="true">*</span>
+            <span class="etiqueta">{labels.admin.descripcion} <span class="obligatorio" aria-hidden="true">*</span></span>
             <textarea name="descripcion" rows="4" required></textarea>
             <span class="ayuda">{labels.admin.descripcionAyuda}</span>
           </label>
@@ -290,7 +290,7 @@ const { configuracion } = Astro.locals;
           <summary>{labels.admin.seoOpcional}</summary>
           <p class="ayuda">{labels.admin.seoAyuda}</p>
           <label class="campo">
-            {labels.admin.slug} <span class="obligatorio" aria-hidden="true">*</span>
+            <span class="etiqueta">{labels.admin.slug} <span class="obligatorio" aria-hidden="true">*</span></span>
             <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required data-auto="true" />
           </label>
           <label class="campo">
