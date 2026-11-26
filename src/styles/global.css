@@ -174,9 +174,11 @@ img {
   padding: 16px;
 }
 
+/* height auto: el atributo height de <img> anula aspect-ratio. */
 .tarjeta img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
 }
 
@@ -210,6 +212,7 @@ img {
 
 .carrusel-pista img {
   flex: 0 0 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
 }
@@ -281,7 +284,8 @@ input {
 }
 
 .agregar-contenedor {
-  padding: 0 16px 16px;
+  display: grid;
+  gap: 8px;
 }
 
 /* Carrito */
@@ -626,14 +630,9 @@ textarea {
   .producto {
     grid-template-columns: 1.4fr 1fr;
     align-items: start;
+    gap: 24px;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 32px;
-  }
-
-  .agregar-contenedor {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 32px 32px;
+    padding: 24px;
   }
 }

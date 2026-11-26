@@ -102,20 +102,19 @@ const jsonLd = [
         </select>
       </label>
       <p class="total">{labels.producto.total} <span data-total></span></p>
+      <div class="agregar-contenedor">
+        <button class="btn btn-primario" data-agregar disabled={agotado}>
+          {agotado ? labels.producto.agotado : labels.producto.agregar}
+        </button>
+        {
+          whatsapp && (
+            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+              {labels.producto.preguntarWhatsapp}
+            </a>
+          )
+        }
+      </div>
     </section>
-
-    <div class="agregar-contenedor">
-      <button class="btn btn-primario" data-agregar disabled={agotado}>
-        {agotado ? labels.producto.agotado : labels.producto.agregar}
-      </button>
-      {
-        whatsapp && (
-          <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-            {labels.producto.preguntarWhatsapp}
-          </a>
-        )
-      }
-    </div>
   </main>
 
   {
