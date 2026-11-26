@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
 import { urlArchivoSitio } from '../lib/configuracion';
 import { FUENTES_HERO } from '../lib/tipografia';
+import { TEMAS } from '../lib/temas';
 
 const { configuracion } = Astro.locals;
 ---
@@ -108,6 +109,15 @@ const { configuracion } = Astro.locals;
           <input type="file" name="carrusel" accept="image/jpeg,image/png,image/webp" multiple />
           <span class="ayuda">{labels.admin.carruselLimite}</span>
         </fieldset>
+        <label class="campo">
+          {labels.admin.tema}
+          <select name="tema">
+            {TEMAS.map((tema) => (
+              <option value={tema.clave} selected={configuracion.tema === tema.clave}>{tema.etiqueta}</option>
+            ))}
+          </select>
+          <span class="ayuda">{TEMAS.find((tema) => tema.clave === configuracion.tema)?.descripcion}</span>
+        </label>
         <label class="campo">
           {labels.admin.moneda}
           <input name="moneda" value={configuracion.moneda} maxlength="3" required />
@@ -619,6 +629,7 @@ const { configuracion } = Astro.locals;
     const config: Configuracion = {
       hero,
       carrusel,
+      tema: campo<HTMLSelectElement>(formularioConfiguracion, 'tema').value,
       titulo: campo<HTMLInputElement>(formularioConfiguracion, 'titulo').value.trim(),
       tituloCatalogo: campo<HTMLInputElement>(formularioConfiguracion, 'tituloCatalogo').value.trim(),
       descripcionInicio: campo<HTMLTextAreaElement>(formularioConfiguracion, 'descripcionInicio').value.trim(),

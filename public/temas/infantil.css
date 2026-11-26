@@ -1,0 +1,201 @@
+/* Tema infantil: colores vivos, letras gruesas y tarjetas redondeadas con sombra de color. */
+
+html[data-estilo='infantil'] {
+  --papel: #fff8e7;
+  --tinta: #1d1d4e;
+  --acento: #ff3d7f;
+  --acento2: #ffd300;
+  --acento3: #27c6a2;
+  --acento4: #5b8cff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-estilo='infantil']:not([data-tema='claro']) {
+    --papel: #1d1d4e;
+    --tinta: #fff8e7;
+    color-scheme: dark;
+  }
+}
+
+html[data-estilo='infantil'][data-tema='oscuro'] {
+  --papel: #1d1d4e;
+  --tinta: #fff8e7;
+  color-scheme: dark;
+}
+
+html[data-estilo='infantil'] body {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  background-color: var(--papel);
+  background-image: radial-gradient(circle, rgb(0 0 0 / 0.07) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+
+html[data-estilo='infantil'] .cabecera {
+  flex-direction: column;
+  padding: 18px 16px;
+  border-bottom: 0;
+  background: linear-gradient(90deg, var(--acento), var(--acento2), var(--acento3), var(--acento4));
+}
+
+html[data-estilo='infantil'] .logo {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+  text-shadow: 3px 3px 0 var(--tinta);
+}
+
+html[data-estilo='infantil'] .navegacion .btn {
+  background: var(--acento2);
+  color: var(--tinta);
+}
+
+html[data-estilo='infantil'] .btn {
+  border: 3px solid var(--tinta);
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+
+html[data-estilo='infantil'] .btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--tinta);
+  background: var(--acento3);
+  color: var(--tinta);
+}
+
+html[data-estilo='infantil'] .btn-primario {
+  background: var(--acento);
+  color: #fff;
+  font-size: 18px;
+}
+
+html[data-estilo='infantil'] .btn-primario:hover {
+  background: var(--acento3);
+  color: var(--tinta);
+}
+
+html[data-estilo='infantil'] .titulo-pagina {
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--acento);
+  text-shadow: 3px 3px 0 var(--acento2);
+}
+
+html[data-estilo='infantil'] .catalogo {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+
+html[data-estilo='infantil'] .tarjeta {
+  padding: 10px;
+  border: 3px solid var(--tinta);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--acento);
+  transition: transform 0.2s ease;
+}
+
+html[data-estilo='infantil'] .tarjeta:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+html[data-estilo='infantil'] .tarjeta:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
+html[data-estilo='infantil'] .tarjeta:hover {
+  transform: rotate(0) scale(1.03);
+}
+
+html[data-estilo='infantil'] .tarjeta img {
+  border-radius: 20px;
+  aspect-ratio: 1 / 1;
+}
+
+html[data-estilo='infantil'] .tarjeta h2 {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+html[data-estilo='infantil'] .tarjeta p {
+  font-size: 22px;
+  color: var(--acento);
+}
+
+html[data-estilo='infantil'] .producto {
+  gap: 24px;
+}
+
+html[data-estilo='infantil'] .carrusel-pista img,
+html[data-estilo='infantil'] .diapositiva img {
+  border-radius: 24px;
+  border: 3px solid var(--tinta);
+}
+
+html[data-estilo='infantil'] .detalle {
+  padding: 20px;
+  border: 3px dashed var(--tinta);
+  border-radius: 28px;
+  background: #fff;
+}
+
+html[data-estilo='infantil'] .detalle h1 {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--acento);
+}
+
+html[data-estilo='infantil'] .total {
+  font-size: 28px;
+  color: var(--acento4);
+}
+
+html[data-estilo='infantil'] select,
+html[data-estilo='infantil'] input,
+html[data-estilo='infantil'] textarea {
+  border: 3px solid var(--tinta);
+  border-radius: 14px;
+}
+
+html[data-estilo='infantil'] .titulo-seccion {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--acento4);
+}
+
+html[data-estilo='infantil'] .hero {
+  border-bottom: 6px solid var(--acento2);
+}
+
+html[data-estilo='infantil'] .hero-texto {
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 3px 3px 0 var(--tinta);
+}
+
+html[data-estilo='infantil'] .pie {
+  border-top: 0;
+  background: var(--acento3);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  html[data-estilo='infantil'] .catalogo {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    padding: 32px;
+  }
+
+  html[data-estilo='infantil'] .logo {
+    font-size: 40px;
+  }
+}

@@ -2,6 +2,7 @@
 import labels from '../labels.json';
 import '../styles/global.css';
 import { urlArchivoSitio } from '../lib/configuracion';
+import { temaPorClave } from '../lib/temas';
 import { redesSociales } from '../lib/redes';
 import { enlaceWhatsapp } from '../lib/whatsapp';
 import { serializarJson } from '../lib/seo';
@@ -36,6 +37,10 @@ const {
   hojasExternas = [],
 } = Astro.props;
 
+const tema = temaPorClave(configuracion.tema);
+// Fuentes del tema elegido y las que pida la página; el CSS del tema va después de global.css.
+const hojasPagina = [...tema.hojas, ...hojasExternas];
+
 const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const anio = new Date().getFullYear();
 const redes = redesSociales(configuracion.negocio.redes);
@@ -50,7 +55,7 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
   : null;
 ---
 
-<html lang={configuracion.locale.split('-')[0]}>
+<html lang={configuracion.locale.split('-')[0]} data-estilo={tema.clave}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,7 +63,8 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={urlCanonica} />
-    {hojasExternas.map((href) => <link rel="stylesheet" href={href} />)}
+    {hojasPagina.map((href) => <link rel="stylesheet" href={href} />)}
+    {tema.clave !== 'base' && <link rel="stylesheet" href={`/temas/${tema.clave}.css`} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />

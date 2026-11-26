@@ -127,6 +127,7 @@
     "heroTamano": "Tamaño del texto",
     "heroAyuda": "Sin imagen de fondo, la presentación no se muestra.",
     "heroQuitar": "Quitar imagen de fondo",
+    "tema": "Tema visual del sitio (colores, letras y disposición)",
     "heroTamanoValor": "Tamaño del texto",
     "heroTamanoUnidad": "Unidad",
     "heroTamanoAyuda": "En px el tamaño es fijo; en em se escala con el tamaño base del navegador (1 em = 16 px).",

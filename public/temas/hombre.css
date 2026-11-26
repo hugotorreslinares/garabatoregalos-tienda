@@ -1,0 +1,211 @@
+/* Tema masculino: paleta sobria (negro, arena y verde militar), tipografía condensada en mayúsculas y cuadrícula densa de bordes rectos. */
+
+html[data-estilo='hombre'] {
+  --papel: #f4f1ea;
+  --tinta: #111111;
+  --acento: #3b4a3f;
+  --acento2: #b08d57;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-estilo='hombre']:not([data-tema='claro']) {
+    --papel: #0f1012;
+    --tinta: #e9e4d8;
+    --acento: #6f8a77;
+    --acento2: #c9a66b;
+    color-scheme: dark;
+  }
+}
+
+html[data-estilo='hombre'][data-tema='oscuro'] {
+  --papel: #0f1012;
+  --tinta: #e9e4d8;
+  --acento: #6f8a77;
+  --acento2: #c9a66b;
+  color-scheme: dark;
+}
+
+html[data-estilo='hombre'] body {
+  font-family: 'Barlow', system-ui, sans-serif;
+  font-size: 16px;
+  background: var(--papel);
+}
+
+html[data-estilo='hombre'] .cabecera {
+  padding: 14px 24px;
+  border-bottom: 4px solid var(--acento2);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+html[data-estilo='hombre'] .logo {
+  font-family: 'Oswald', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--papel);
+}
+
+html[data-estilo='hombre'] .btn {
+  border-width: 2px;
+  border-radius: 0;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+html[data-estilo='hombre'] .navegacion .btn {
+  border-color: var(--papel);
+  background: transparent;
+  color: var(--papel);
+}
+
+html[data-estilo='hombre'] .navegacion .btn:hover {
+  background: var(--acento2);
+  border-color: var(--acento2);
+  color: var(--tinta);
+}
+
+html[data-estilo='hombre'] .btn-primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #f4f1ea;
+  font-size: 16px;
+  padding: 14px 16px;
+}
+
+html[data-estilo='hombre'] .btn-primario:hover {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+
+html[data-estilo='hombre'] .titulo-pagina {
+  padding-left: 14px;
+  border-left: 8px solid var(--acento2);
+  font-family: 'Oswald', sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+html[data-estilo='hombre'] .catalogo {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  padding: 0;
+  border-top: 1px solid var(--tinta);
+  border-left: 1px solid var(--tinta);
+}
+
+html[data-estilo='hombre'] .titulo-pagina {
+  grid-column: 1 / -1;
+  margin: 20px 16px;
+}
+
+html[data-estilo='hombre'] .tarjeta {
+  border-right: 1px solid var(--tinta);
+  border-bottom: 1px solid var(--tinta);
+  background: var(--papel);
+}
+
+html[data-estilo='hombre'] .tarjeta img {
+  aspect-ratio: 4 / 5;
+  filter: grayscale(0.25) contrast(1.05);
+  transition: filter 0.3s ease;
+}
+
+html[data-estilo='hombre'] .tarjeta:hover img {
+  filter: grayscale(0);
+}
+
+html[data-estilo='hombre'] .tarjeta h2 {
+  padding: 12px 12px 0;
+  font-family: 'Oswald', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+html[data-estilo='hombre'] .tarjeta p {
+  padding: 4px 12px 14px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  color: var(--acento2);
+}
+
+html[data-estilo='hombre'] .producto {
+  gap: 32px;
+}
+
+html[data-estilo='hombre'] .detalle {
+  align-content: start;
+  padding-top: 8px;
+  border-top: 4px solid var(--acento2);
+}
+
+html[data-estilo='hombre'] .detalle h1 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-estilo='hombre'] .total {
+  font-family: 'Oswald', sans-serif;
+  color: var(--acento);
+}
+
+html[data-estilo='hombre'] select,
+html[data-estilo='hombre'] input,
+html[data-estilo='hombre'] textarea {
+  border-radius: 0;
+  border-width: 1px;
+}
+
+html[data-estilo='hombre'] .titulo-seccion {
+  font-family: 'Oswald', sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+html[data-estilo='hombre'] .hero-texto {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+html[data-estilo='hombre'] .pie {
+  border-top: 4px solid var(--acento2);
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-estilo='hombre'] .pie .enlace {
+  color: var(--papel);
+}
+
+@media (min-width: 768px) {
+  html[data-estilo='hombre'] .catalogo {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: none;
+  }
+
+  html[data-estilo='hombre'] .titulo-pagina {
+    margin: 32px;
+  }
+
+  html[data-estilo='hombre'] .producto {
+    padding: 0;
+  }
+}

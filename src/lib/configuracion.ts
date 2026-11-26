@@ -2,6 +2,7 @@ import { optimizarImagen } from './imagenes';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
 import { FUENTES_HERO } from './tipografia';
+import { CLAVES_TEMA } from './temas';
 
 export type Negocio = {
   readonly nombre: string;
@@ -49,6 +50,8 @@ export type Configuracion = {
   readonly legal: Legal;
   readonly hero: Hero;
   readonly carrusel: readonly Diapositiva[];
+  // Clave de TEMAS en temas.ts.
+  readonly tema: string;
 };
 
 export type Legal = {
@@ -79,6 +82,7 @@ export const CONFIGURACION_BASE: Configuracion = {
     alturaMovil: 320,
   },
   carrusel: [],
+  tema: 'base',
 };
 
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
@@ -134,6 +138,7 @@ function validar(config: Configuracion): void {
   if (!Number.isInteger(config.hero.alturaMovil) || config.hero.alturaMovil < 160 || config.hero.alturaMovil > 700) {
     throw new Error('La altura del hero en móvil debe estar entre 160 y 700 px.');
   }
+  if (!CLAVES_TEMA.includes(config.tema)) throw new Error('El tema seleccionado no existe.');
   if (config.carrusel.length > MAX_DIAPOSITIVAS) {
     throw new Error(`El carrusel admite máximo ${MAX_DIAPOSITIVAS} imágenes.`);
   }
@@ -250,6 +255,7 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       alturaMovil: numeroGuardado(hero.alturaMovil, CONFIGURACION_BASE.hero.alturaMovil),
     },
     carrusel: Array.isArray(carrusel) ? (carrusel as Diapositiva[]) : [],
+    tema: CLAVES_TEMA.includes(texto('tema', CONFIGURACION_BASE.tema)) ? texto('tema', CONFIGURACION_BASE.tema) : CONFIGURACION_BASE.tema,
   };
 }
 
@@ -275,6 +281,7 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'legal', valor: config.legal },
     { clave: 'hero', valor: config.hero },
     { clave: 'carrusel', valor: config.carrusel },
+    { clave: 'tema', valor: config.tema },
   ]);
 
   if (error) throw new Error(`No se pudo guardar la configuración: ${error.message}`);
