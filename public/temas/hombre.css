@@ -94,10 +94,8 @@ html[data-estilo='hombre'] .titulo-pagina {
 
 html[data-estilo='hombre'] .catalogo {
   grid-template-columns: repeat(2, 1fr);
-  gap: 0;
-  padding: 0;
-  border-top: 1px solid var(--tinta);
-  border-left: 1px solid var(--tinta);
+  gap: 16px;
+  padding: 16px;
 }
 
 html[data-estilo='hombre'] .titulo-pagina {
@@ -106,8 +104,7 @@ html[data-estilo='hombre'] .titulo-pagina {
 }
 
 html[data-estilo='hombre'] .tarjeta {
-  border-right: 1px solid var(--tinta);
-  border-bottom: 1px solid var(--tinta);
+  border: 1px solid var(--tinta);
   background: var(--papel);
 }
 
@@ -198,6 +195,8 @@ html[data-estilo='hombre'] .pie .enlace {
 @media (min-width: 768px) {
   html[data-estilo='hombre'] .catalogo {
     grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    padding: 32px;
     max-width: none;
   }
 
