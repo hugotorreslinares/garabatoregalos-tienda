@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import labels from '../labels.json';
 import { formatearPrecio } from '../lib/formato';
 import { obtenerProductos } from '../lib/productos';
 import { CACHE_PUBLICA } from '../lib/cache';
@@ -13,7 +12,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
 <Base
-  descripcion={labels.seo.inicioDescripcion}
+  descripcion={configuracion.descripcionInicio}
   jsonLd={[
     organizacionJsonLd(configuracion, base),
     webSiteJsonLd(configuracion, base),
@@ -21,7 +20,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
   ]}
 >
   <main class="catalogo">
-    <h1 class="titulo-pagina">{labels.seo.catalogo}</h1>
+    <h1 class="titulo-pagina">{configuracion.tituloCatalogo}</h1>
     {
       productos.map((producto, indice) => (
         <a class="tarjeta" href={`/producto/${producto.slug}`}>

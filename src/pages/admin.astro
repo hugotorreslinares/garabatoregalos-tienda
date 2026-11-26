@@ -29,6 +29,18 @@ const { configuracion } = Astro.locals;
           {labels.admin.titulo_tienda}
           <input name="titulo" value={configuracion.titulo} maxlength="60" required />
         </label>
+        <label class="campo">
+          {labels.admin.tituloCatalogo}
+          <input name="tituloCatalogo" value={configuracion.tituloCatalogo} maxlength="60" required />
+        </label>
+        <label class="campo">
+          {labels.admin.descripcionInicio}
+          <textarea name="descripcionInicio" rows="2" maxlength="160">{configuracion.descripcionInicio}</textarea>
+        </label>
+        <label class="campo">
+          {labels.admin.creditos}
+          <input name="creditos" value={configuracion.creditos} maxlength="120" />
+        </label>
         <div class="campo">
           <span>{labels.admin.logo}</span>
           {configuracion.logo && <img class="logo-preview" src={urlLogo(configuracion.logo)} alt="" />}
@@ -348,6 +360,9 @@ const { configuracion } = Astro.locals;
 
     const config: Configuracion = {
       titulo: campo<HTMLInputElement>(formularioConfiguracion, 'titulo').value.trim(),
+      tituloCatalogo: campo<HTMLInputElement>(formularioConfiguracion, 'tituloCatalogo').value.trim(),
+      descripcionInicio: campo<HTMLTextAreaElement>(formularioConfiguracion, 'descripcionInicio').value.trim(),
+      creditos: campo<HTMLInputElement>(formularioConfiguracion, 'creditos').value.trim(),
       logo,
       cssAdicional: campo<HTMLTextAreaElement>(formularioConfiguracion, 'cssAdicional').value,
       moneda: campo<HTMLInputElement>(formularioConfiguracion, 'moneda').value.trim().toUpperCase(),

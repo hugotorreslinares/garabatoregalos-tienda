@@ -20,7 +20,7 @@ interface Props {
 const { configuracion } = Astro.locals;
 const {
   titulo = configuracion.titulo,
-  descripcion = labels.seo.inicioDescripcion,
+  descripcion = configuracion.descripcionInicio,
   imagen,
   imagenAlt,
   tipo = 'website',
@@ -125,7 +125,7 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
           </select>
         </label>
       </p>
-      <p>{anio} · {labels.pie.creado}</p>
+      <p>{anio}{configuracion.creditos && ` · ${configuracion.creditos}`}</p>
     </footer>
     <script>
       import { actualizarBadge } from '../lib/carrito';
@@ -153,7 +153,7 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
         aplicarTema(selectorTema.value);
       });
 
-      // Firebase pesa: solo se carga si hubo sesión en este navegador.
+      // Supabase Auth pesa: solo se carga si hubo sesión en este navegador.
       if (hayPistaDeSesion()) {
         void import('../lib/sesion').then(({ observarSesion }) =>
           observarSesion((usuario) => {

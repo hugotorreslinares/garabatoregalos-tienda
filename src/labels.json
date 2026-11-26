@@ -1,9 +1,5 @@
 {
-  "marca": "Garabato Regalos",
   "error": "Ocurrió un error. Intenta de nuevo.",
-  "pie": {
-    "creado": "Creado por htorres"
-  },
   "tema": {
     "etiqueta": "Tema",
     "sistema": "Sistema",
@@ -11,8 +7,6 @@
     "oscuro": "Oscuro"
   },
   "seo": {
-    "inicioDescripcion": "Catálogo de objetos de diseño seleccionados: lámparas, sillas, vasos y mobiliario con acabados minimalistas.",
-    "catalogo": "Objetos de diseño",
     "inicio": "Inicio",
     "faq": "Preguntas frecuentes",
     "faqDescripcion": "Respuestas a las preguntas más comunes sobre envíos, devoluciones y compras.",
@@ -123,6 +117,9 @@
     "negocioTelefono": "Teléfono",
     "redes": "Redes sociales (una URL por línea)",
     "titulo_tienda": "Título de la tienda",
+    "tituloCatalogo": "Título del catálogo (inicio)",
+    "descripcionInicio": "Descripción para buscadores (inicio, máx. 160 caracteres)",
+    "creditos": "Texto del pie de página (vacío para ocultarlo)",
     "logo": "Logo (se muestra a la izquierda del título)",
     "quitarLogo": "Quitar logo",
     "cssAdicional": "CSS adicional",

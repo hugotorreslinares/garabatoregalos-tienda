@@ -1,5 +1,5 @@
-// Verifica en el servidor el token de Firebase del cliente (accounts:lookup de Identity Toolkit).
-// Solo para código de servidor.
+// Verifica en el servidor el token de acceso de Supabase Auth del cliente. Solo para código de servidor.
+import { supabaseServidor } from './servidor-db';
 
 export type Identidad = { readonly uid: string; readonly correo: string };
 
@@ -15,18 +15,7 @@ export async function identidadDesdeAuthorization(encabezado: string | null): Pr
     return correo ? { uid: token, correo } : null;
   }
 
-  const apiKey = import.meta.env.PUBLIC_FIREBASE_API_KEY;
-  const respuesta = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken: token }),
-    },
-  );
-  if (!respuesta.ok) return null;
-
-  const datos = (await respuesta.json()) as { users?: { localId: string; email?: string }[] };
-  const usuario = datos.users?.[0];
-  return usuario?.email ? { uid: usuario.localId, correo: usuario.email } : null;
+  const { data, error } = await supabaseServidor().auth.getUser(token);
+  if (error || !data.user?.email) return null;
+  return { uid: data.user.id, correo: data.user.email };
 }

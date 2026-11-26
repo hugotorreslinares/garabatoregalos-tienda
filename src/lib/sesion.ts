@@ -1,5 +1,4 @@
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { auth } from './firebase';
+import { supabase } from './supabase';
 import { marcarSesion } from './pista-sesion';
 
 export type Usuario = {
@@ -11,11 +10,13 @@ export type Usuario = {
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
 const CLAVE_PRUEBA = 'sesion-prueba';
 const EVENTO_PRUEBA = 'sesion-prueba-cambio';
+
 function leerSesionPrueba(): Usuario | null {
   const correo = localStorage.getItem(CLAVE_PRUEBA);
   return correo ? { uid: `prueba:${correo}`, correo, esAdmin: correo.startsWith('admin') } : null;
 }
 
+// El rol 'admin' vive en app_metadata; el hook de acceso lo copia al claim 'rol' del token (ver supabase/migracion-auth.sql).
 export function observarSesion(callback: (usuario: Usuario | null) => void): () => void {
   if (MODO_PRUEBA) {
     const notificar = () => {
@@ -28,18 +29,21 @@ export function observarSesion(callback: (usuario: Usuario | null) => void): () 
     return () => window.removeEventListener(EVENTO_PRUEBA, notificar);
   }
 
-  // El claim 'rol' lo asigna scripts/asignar-admin.mjs; se aplica al renovar el token.
-  return onAuthStateChanged(auth, async (usuario) => {
+  const { data } = supabase.auth.onAuthStateChange((_evento, sesion) => {
+    const usuario = sesion?.user;
+    marcarSesion(usuario !== undefined);
     if (!usuario?.email) {
-      marcarSesion(false);
       callback(null);
       return;
     }
-
-    const { claims } = await usuario.getIdTokenResult();
-    marcarSesion(true);
-    callback({ uid: usuario.uid, correo: usuario.email, esAdmin: claims.rol === 'admin' });
+    callback({
+      uid: usuario.id,
+      correo: usuario.email,
+      esAdmin: usuario.app_metadata?.rol === 'admin',
+    });
   });
+
+  return () => data.subscription.unsubscribe();
 }
 
 export async function iniciarSesion(correo: string, clave: string): Promise<void> {
@@ -49,7 +53,8 @@ export async function iniciarSesion(correo: string, clave: string): Promise<void
     return;
   }
 
-  await signInWithEmailAndPassword(auth, correo, clave);
+  const { error } = await supabase.auth.signInWithPassword({ email: correo, password: clave });
+  if (error) throw new Error(`No se pudo iniciar sesión: ${error.message}`);
 }
 
 // Token que el servidor verifica en /api/checkout (ver src/lib/identidad.ts).
@@ -59,7 +64,8 @@ export async function obtenerTokenSesion(): Promise<string | null> {
     return correo ? `prueba:${correo}` : null;
   }
 
-  return (await auth.currentUser?.getIdToken()) ?? null;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
 }
 
 export async function cerrarSesion(): Promise<void> {
@@ -69,5 +75,6 @@ export async function cerrarSesion(): Promise<void> {
     return;
   }
 
-  await signOut(auth);
+  const { error } = await supabase.auth.signOut();
+  if (error) throw new Error(`No se pudo cerrar sesión: ${error.message}`);
 }

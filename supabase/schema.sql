@@ -24,7 +24,7 @@ create policy "Productos visibles para todos"
   to anon, authenticated
   using (true);
 
--- Administradores: el claim 'rol' = 'admin' viene del token de Firebase (ver docs/CONFIGURACION.md).
+-- Administradores: el claim 'rol' = 'admin' viene de app_metadata vía hook de acceso (ver supabase/migracion-auth.sql).
 create policy "Admin crea productos"
   on productos for insert
   to authenticated
@@ -128,7 +128,7 @@ insert into configuracion (clave, valor) values
   ('moneda', '"COP"'),
   ('locale', '"es-CO"'),
   ('resenas_activas', 'false'),
-  ('negocio', '{"nombre": "Garabato Regalos", "ciudad": "", "correo": "", "telefono": "", "redes": []}');
+  ('negocio', '{"nombre": "Mi tienda", "ciudad": "", "correo": "", "telefono": "", "redes": []}');
 
 -- Bucket público de lectura para imágenes de producto. Solo admin escribe.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -155,7 +155,7 @@ create policy "Admin elimina imágenes de productos"
   to authenticated
   using (bucket_id = 'productos' and (auth.jwt() ->> 'rol') = 'admin');
 
--- Favoritos: user_id es el uid de Firebase (claim 'sub' del token).
+-- Favoritos: user_id es el id de Supabase Auth (claim sub del token).
 create table favoritos (
   user_id text not null,
   producto_id bigint not null references productos (id) on delete cascade,

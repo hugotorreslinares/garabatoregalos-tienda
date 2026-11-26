@@ -19,16 +19,23 @@ export type Configuracion = {
   // Ruta en el bucket 'sitio' (en modo prueba, data URL) o null si no hay logo.
   readonly logo: string | null;
   readonly cssAdicional: string;
+  // Texto del pie de página (vacío = no se muestra).
+  readonly creditos: string;
+  readonly tituloCatalogo: string;
+  readonly descripcionInicio: string;
 };
 
 export const CONFIGURACION_BASE: Configuracion = {
   moneda: 'COP',
   locale: 'es-CO',
   resenasActivas: false,
-  negocio: { nombre: 'Garabato Regalos', ciudad: '', correo: '', telefono: '', redes: [] },
-  titulo: 'Garabato Regalos',
+  negocio: { nombre: 'Mi tienda', ciudad: '', correo: '', telefono: '', redes: [] },
+  titulo: 'Mi tienda',
   logo: null,
   cssAdicional: '',
+  creditos: '',
+  tituloCatalogo: 'Catálogo',
+  descripcionInicio: '',
 };
 
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
@@ -58,6 +65,11 @@ function validar(config: Configuracion): void {
     throw new Error('El título de la tienda debe tener entre 1 y 60 caracteres.');
   }
   if (config.cssAdicional.length > 20000) throw new Error('El CSS adicional supera 20000 caracteres.');
+  if (config.creditos.length > 120) throw new Error('El texto del pie supera 120 caracteres.');
+  if (!config.tituloCatalogo.trim() || config.tituloCatalogo.length > 60) {
+    throw new Error('El título del catálogo debe tener entre 1 y 60 caracteres.');
+  }
+  if (config.descripcionInicio.length > 160) throw new Error('La descripción de inicio supera 160 caracteres.');
   config.negocio.redes.forEach((red) => {
     if (!/^https?:\/\/[^\s/]+/.test(red)) throw new Error(`La red social debe ser una URL completa: ${red}`);
   });
@@ -135,6 +147,9 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
     titulo: texto('titulo', CONFIGURACION_BASE.titulo),
     logo: typeof logo === 'string' ? logo : null,
     cssAdicional: texto('css_adicional', CONFIGURACION_BASE.cssAdicional),
+    creditos: texto('creditos', CONFIGURACION_BASE.creditos),
+    tituloCatalogo: texto('titulo_catalogo', CONFIGURACION_BASE.tituloCatalogo),
+    descripcionInicio: texto('descripcion_inicio', CONFIGURACION_BASE.descripcionInicio),
   };
 }
 
@@ -154,6 +169,9 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'titulo', valor: config.titulo },
     { clave: 'logo', valor: config.logo },
     { clave: 'css_adicional', valor: config.cssAdicional },
+    { clave: 'creditos', valor: config.creditos },
+    { clave: 'titulo_catalogo', valor: config.tituloCatalogo },
+    { clave: 'descripcion_inicio', valor: config.descripcionInicio },
   ]);
 
   if (error) throw new Error(`No se pudo guardar la configuración: ${error.message}`);
