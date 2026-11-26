@@ -257,7 +257,7 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       redes: negocio.redes ?? [],
     },
     titulo: texto('titulo', CONFIGURACION_BASE.titulo),
-    logo: typeof logo === 'string' ? logo : null,
+    logo: typeof logo === 'string' && logo !== '' ? logo : null,
     cssAdicional: texto('css_adicional', CONFIGURACION_BASE.cssAdicional),
     creditos: texto('creditos', CONFIGURACION_BASE.creditos),
     tituloCatalogo: texto('titulo_catalogo', CONFIGURACION_BASE.tituloCatalogo),
@@ -302,7 +302,8 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'resenas_activas', valor: config.resenasActivas },
     { clave: 'negocio', valor: config.negocio },
     { clave: 'titulo', valor: config.titulo },
-    { clave: 'logo', valor: config.logo },
+    // La columna 'valor' no admite null: sin logo se guarda cadena vacía.
+    { clave: 'logo', valor: config.logo ?? '' },
     { clave: 'css_adicional', valor: config.cssAdicional },
     { clave: 'creditos', valor: config.creditos },
     { clave: 'titulo_catalogo', valor: config.tituloCatalogo },

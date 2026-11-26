@@ -223,6 +223,7 @@
     "pestanaCategorias": "Categorías",
     "aceptar": "Aceptar",
     "carruselEnlace": "Enlace al tocar la imagen (opcional)",
-    "carruselTexto": "Texto sobre la imagen (opcional)"
+    "carruselTexto": "Texto sobre la imagen (opcional)",
+    "camposObligatorios": "Los campos marcados con * son obligatorios."
   }
 }

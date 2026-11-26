@@ -743,6 +743,11 @@ input {
   padding: 16px;
 }
 
+.obligatorio {
+  color: #c00;
+  font-weight: 700;
+}
+
 /* Secciones plegables de la configuración */
 .seccion {
   border: 1px solid var(--tinta);

@@ -33,12 +33,13 @@ const { configuracion } = Astro.locals;
       <div data-panel="configuracion">
       <h2>{labels.admin.configuracion}</h2>
       <form class="formulario-producto" data-formulario-configuracion>
+        <p class="ayuda">{labels.admin.camposObligatorios}</p>
         <label class="campo">
-          {labels.admin.titulo_tienda}
+          {labels.admin.titulo_tienda} <span class="obligatorio" aria-hidden="true">*</span>
           <input name="titulo" value={configuracion.titulo} maxlength="60" required />
         </label>
         <label class="campo">
-          {labels.admin.tituloCatalogo}
+          {labels.admin.tituloCatalogo} <span class="obligatorio" aria-hidden="true">*</span>
           <input name="tituloCatalogo" value={configuracion.tituloCatalogo} maxlength="60" required />
         </label>
         <label class="campo">
@@ -82,7 +83,7 @@ const { configuracion } = Astro.locals;
           </label>
           <div class="campo-doble">
             <label class="campo">
-              {labels.admin.heroTamanoValor}
+              {labels.admin.heroTamanoValor} <span class="obligatorio" aria-hidden="true">*</span>
               <input name="heroTamanoValor" type="number" min="0.5" max="200" step="0.5" value={configuracion.hero.tamano.valor} required />
             </label>
             <label class="campo">
@@ -96,11 +97,11 @@ const { configuracion } = Astro.locals;
           <span class="ayuda">{labels.admin.heroTamanoAyuda}</span>
           <div class="campo-doble">
             <label class="campo">
-              {labels.admin.heroAlturaEscritorio}
+              {labels.admin.heroAlturaEscritorio} <span class="obligatorio" aria-hidden="true">*</span>
               <input name="heroAlturaEscritorio" type="number" min="200" max="900" step="1" value={configuracion.hero.alturaEscritorio} required />
             </label>
             <label class="campo">
-              {labels.admin.heroAlturaMovil}
+              {labels.admin.heroAlturaMovil} <span class="obligatorio" aria-hidden="true">*</span>
               <input name="heroAlturaMovil" type="number" min="160" max="700" step="1" value={configuracion.hero.alturaMovil} required />
             </label>
           </div>
@@ -131,11 +132,11 @@ const { configuracion } = Astro.locals;
           <span class="ayuda">{TEMAS.find((tema) => tema.clave === configuracion.tema)?.descripcion}</span>
         </label>
         <label class="campo">
-          {labels.admin.moneda}
+          {labels.admin.moneda} <span class="obligatorio" aria-hidden="true">*</span>
           <input name="moneda" value={configuracion.moneda} maxlength="3" required />
         </label>
         <label class="campo">
-          {labels.admin.locale}
+          {labels.admin.locale} <span class="obligatorio" aria-hidden="true">*</span>
           <input name="locale" value={configuracion.locale} required />
         </label>
         <label class="casilla">
@@ -143,7 +144,7 @@ const { configuracion } = Astro.locals;
           {labels.admin.resenas}
         </label>
         <label class="campo">
-          {labels.admin.negocioNombre}
+          {labels.admin.negocioNombre} <span class="obligatorio" aria-hidden="true">*</span>
           <input name="negocioNombre" value={configuracion.negocio.nombre} required />
         </label>
         <label class="campo">
@@ -213,8 +214,9 @@ const { configuracion } = Astro.locals;
       <div class="formulario-contenedor" data-contenedor-formulario hidden>
       <h2 data-titulo-formulario>{labels.admin.nuevoProducto}</h2>
       <form class="formulario-producto" data-formulario>
+        <p class="ayuda">{labels.admin.camposObligatorios}</p>
         <fieldset class="paso">
-          <legend>{labels.admin.paso1}</legend>
+          <legend>{labels.admin.paso1} <span class="obligatorio" aria-hidden="true">*</span></legend>
           <label class="zona-fotos">
             <span class="btn">{labels.admin.elegirFotos}</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-archivos hidden />
@@ -233,15 +235,15 @@ const { configuracion } = Astro.locals;
             </select>
           </label>
           <label class="campo">
-            {labels.admin.nombre}
+            {labels.admin.nombre} <span class="obligatorio" aria-hidden="true">*</span>
             <input name="nombre" required />
           </label>
           <label class="campo">
-            {labels.admin.precio}
+            {labels.admin.precio} <span class="obligatorio" aria-hidden="true">*</span>
             <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required />
           </label>
           <label class="campo">
-            {labels.admin.descripcion}
+            {labels.admin.descripcion} <span class="obligatorio" aria-hidden="true">*</span>
             <textarea name="descripcion" rows="4" required></textarea>
             <span class="ayuda">{labels.admin.descripcionAyuda}</span>
           </label>
@@ -278,7 +280,7 @@ const { configuracion } = Astro.locals;
           <summary>{labels.admin.seoOpcional}</summary>
           <p class="ayuda">{labels.admin.seoAyuda}</p>
           <label class="campo">
-            {labels.admin.slug}
+            {labels.admin.slug} <span class="obligatorio" aria-hidden="true">*</span>
             <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required data-auto="true" />
           </label>
           <label class="campo">
@@ -717,6 +719,7 @@ const { configuracion } = Astro.locals;
         const alt = document.createElement('input');
         alt.value = item.alt;
         alt.maxLength = 150;
+        alt.required = true;
         alt.placeholder = labels.admin.carruselAlt;
         alt.setAttribute('aria-label', labels.admin.carruselAlt);
         alt.addEventListener('input', () => {
