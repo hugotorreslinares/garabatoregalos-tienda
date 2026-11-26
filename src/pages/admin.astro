@@ -346,6 +346,7 @@ const { configuracion } = Astro.locals;
   } from '../lib/productos';
   import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
   import { crearCategoria, eliminarCategoria, obtenerCategorias, slugify, type Categoria } from '../lib/categorias';
+  import { asignarCategoria } from '../lib/productos';
   import { observarSesion } from '../lib/sesion';
 
   type Imagen = { readonly url: string; readonly ruta?: string; readonly archivo?: File; alt: string };
@@ -402,6 +403,12 @@ const { configuracion } = Astro.locals;
         quitar.type = 'button';
         quitar.className = 'enlace';
         quitar.textContent = labels.admin.eliminar;
+        const asignar = document.createElement('button');
+        asignar.type = 'button';
+        asignar.className = 'enlace';
+        asignar.textContent = labels.admin.asignarProductos;
+        asignar.addEventListener('click', () => abrirAsignacion(categoria, fila));
+
         quitar.addEventListener('click', () => {
           if (!confirm(labels.admin.confirmarEliminarCategoria)) return;
           void intentar(async () => {
@@ -411,10 +418,63 @@ const { configuracion } = Astro.locals;
           }, () => mostrarMensaje(labels.error));
         });
 
-        fila.append(nombre, quitar);
+        fila.append(nombre, asignar, quitar);
         return fila;
       }),
     );
+  }
+
+  function nombreCategoria(id: number | null): string {
+    return categorias.find((categoria) => categoria.id === id)?.nombre ?? labels.admin.sinCategoria;
+  }
+
+  // Marca los productos de la categoría; los desmarcados que estaban en ella quedan sin categoría.
+  function abrirAsignacion(categoria: Categoria, fila: HTMLElement): void {
+    fila.querySelector('[data-asignacion]')?.remove();
+    const formulario = document.createElement('form');
+    formulario.dataset.asignacion = '';
+    formulario.className = 'asignacion';
+
+    if (productos.length === 0) {
+      formulario.textContent = labels.admin.sinProductos;
+    }
+    productos.forEach((producto) => {
+      const etiqueta = document.createElement('label');
+      etiqueta.className = 'casilla';
+      const casilla = document.createElement('input');
+      casilla.type = 'checkbox';
+      casilla.value = String(producto.id);
+      casilla.checked = producto.categoriaId === categoria.id;
+      etiqueta.append(casilla, ` ${producto.nombre}`);
+      formulario.append(etiqueta);
+    });
+
+    const guardar = document.createElement('button');
+    guardar.type = 'submit';
+    guardar.className = 'btn';
+    guardar.textContent = labels.admin.guardarAsignacion;
+    if (productos.length > 0) formulario.append(guardar);
+
+    formulario.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const marcados = [...formulario.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
+        .filter((casilla) => casilla.checked)
+        .map((casilla) => Number(casilla.value));
+      const quitados = productos
+        .filter((producto) => producto.categoriaId === categoria.id && !marcados.includes(producto.id))
+        .map((producto) => producto.id);
+
+      void intentar(async () => {
+        await asignarCategoria(marcados, categoria.id);
+        await asignarCategoria(quitados, null);
+        productos = await obtenerProductos();
+        renderizarLista();
+        renderizarCategorias();
+        mostrarMensaje(labels.admin.guardado);
+      }, () => mostrarMensaje(labels.error));
+    });
+
+    fila.append(formulario);
   }
 
   formCategoria.addEventListener('submit', (evento) => {
@@ -491,7 +551,7 @@ const { configuracion } = Astro.locals;
       .map(
         (producto) => `
           <li class="fila-admin">
-            <p>${escapar(producto.nombre)} · ${formatearPrecio(producto.precio, regional)} · ${producto.disponibilidad}</p>
+            <p>${escapar(producto.nombre)} · ${formatearPrecio(producto.precio, regional)} · ${producto.disponibilidad} · ${escapar(nombreCategoria(producto.categoriaId))}</p>
             <p>
               <button class="enlace" data-editar="${producto.id}">${labels.admin.editar}</button>
               <button class="enlace" data-eliminar="${producto.id}">${labels.admin.eliminar}</button>

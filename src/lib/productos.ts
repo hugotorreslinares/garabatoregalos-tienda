@@ -354,6 +354,21 @@ export async function actualizarProducto(
   requerir(data[0], `producto ${id} actualizado`);
 }
 
+// Asigna una categoría a varios productos (null = quitarla).
+export async function asignarCategoria(ids: readonly number[], categoriaId: number | null): Promise<void> {
+  if (ids.length === 0) return;
+
+  if (MODO_PRUEBA) {
+    guardarFilasPrueba(
+      filasPrueba().map((fila) => (ids.includes(fila.id) ? { ...fila, categoria_id: categoriaId } : fila)),
+    );
+    return;
+  }
+
+  const { error } = await supabase.from('productos').update({ categoria_id: categoriaId }).in('id', [...ids]);
+  if (error) throw new Error(`No se pudo asignar la categoría: ${error.message}`);
+}
+
 export async function eliminarProducto(producto: Producto): Promise<void> {
   if (MODO_PRUEBA) {
     guardarFilasPrueba(filasPrueba().filter((fila) => fila.id !== producto.id));
