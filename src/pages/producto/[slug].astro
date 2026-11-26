@@ -28,6 +28,11 @@ const url = new URL(`/producto/${producto.slug}`, base).toString();
 const whatsapp = enlaceWhatsapp(configuracion.negocio.telefono, `Hola, me interesa "${producto.nombre}" (${url}).`);
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 const cantidades = Array.from({ length: 10 }, (_, indice) => indice + 1);
+// Sin variantes el límite es el stock; con variantes, el script lo ajusta al elegir una.
+const stockInicial = producto.variantes.length > 0
+  ? (producto.variantes.find((variante) => variante.stock !== 0)?.stock ?? null)
+  : producto.stock;
+const cantidadesDisponibles = cantidades.filter((cantidad) => stockInicial === null || cantidad <= Math.max(stockInicial, 1));
 
 const jsonLd = [
   productoJsonLd(producto, configuracion, url, resenas),
@@ -48,7 +53,7 @@ const jsonLd = [
   tipo="product"
   jsonLd={jsonLd}
 >
-  <main class="producto" data-producto={producto.id} data-precio={producto.precio} data-agotado={agotado ? 'true' : 'false'}>
+  <main class="producto" data-producto={producto.id} data-precio={producto.precio} data-agotado={agotado ? 'true' : 'false'} data-stock={producto.stock ?? ''}>
     <section class="carrusel">
       <div class="carrusel-pista" data-pista>
         {
@@ -91,7 +96,9 @@ const jsonLd = [
             <select data-variante>
               {producto.variantes
                 .filter((variante) => variante.stock !== 0)
-                .map((variante) => <option value={variante.nombre}>{variante.nombre}</option>)}
+                .map((variante) => (
+                  <option value={variante.nombre} data-stock={variante.stock ?? ''}>{variante.nombre}</option>
+                ))}
             </select>
           </label>
         )
@@ -99,7 +106,7 @@ const jsonLd = [
       <label class="campo">
         {labels.producto.cantidad}
         <select data-cantidad>
-          {cantidades.map((cantidad) => <option value={cantidad}>{cantidad}</option>)}
+          {cantidadesDisponibles.map((cantidad) => <option value={cantidad}>{cantidad}</option>)}
         </select>
       </label>
       <p class="total">{labels.producto.total} <span data-total></span></p>
@@ -203,6 +210,23 @@ const jsonLd = [
     mostrarImagen(indice + 1),
   );
 
+  // El máximo de cantidad es el stock de la variante elegida (o del producto); nunca más de 10.
+  const selectVariante = document.querySelector<HTMLSelectElement>('[data-variante]');
+  function stockDeSeleccion(): number | null {
+    const valor = selectVariante ? selectVariante.selectedOptions[0]?.dataset.stock : contenedor.dataset.stock;
+    return valor === undefined || valor === '' ? null : Number(valor);
+  }
+
+  function ajustarCantidades(): void {
+    const maximo = Math.max(Math.min(10, stockDeSeleccion() ?? 10), 1);
+    const previo = Number(cantidad.value);
+    cantidad.replaceChildren(...Array.from({ length: maximo }, (_, indice) => new Option(String(indice + 1), String(indice + 1))));
+    cantidad.value = String(Math.min(previo, maximo));
+    actualizarTotal();
+  }
+
+  selectVariante?.addEventListener('change', ajustarCantidades);
+  ajustarCantidades();
   cantidad.addEventListener('change', actualizarTotal);
 
   boton.addEventListener('click', () => {
