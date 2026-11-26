@@ -26,7 +26,7 @@ Nunca subir `.env` (ya está en `.gitignore`). Las claves `PUBLIC_*` son públic
 
 - Instalaciones nuevas: `schema.sql` basta; después de crear las tablas, ejecutar `supabase/migracion-auth.sql` (hook de acceso y claves de configuración).
 - Bases anteriores: ejecutar las migraciones que falten en este orden: `migracion-admin.sql`, `migracion-seo.sql`, `migracion-faqs-globales.sql`, `migracion-sitio.sql`, `migracion-pagos.sql`, `migracion-auth.sql`. Revisar cada una antes de ejecutarla.
-- Funciones nuevas (ejecutar en este orden, después de las anteriores): `migracion-variantes.sql`, `migracion-inventario.sql`, `migracion-favoritos-variante.sql`, `migracion-metricas.sql`, `migracion-pedidos-invitados.sql` (compra sin cuenta; reemplaza `crear_pedido`). Sin `migracion-inventario.sql` fallan los pedidos y los pagos, porque el checkout llama a `crear_pedido` y el webhook a `registrar_pago`.
+- Funciones nuevas (ejecutar en este orden, después de las anteriores): `migracion-variantes.sql`, `migracion-inventario.sql`, `migracion-favoritos-variante.sql`, `migracion-metricas.sql`, `migracion-pedidos-invitados.sql` (compra sin cuenta; reemplaza `crear_pedido`). Después: `migracion-destacados.sql`, `demo-productos.sql` (opcional, 4 productos de prueba que se borran desde el admin) y `migracion-categorias.sql`. Sin `migracion-inventario.sql` fallan los pedidos y los pagos, porque el checkout llama a `crear_pedido` y el webhook a `registrar_pago`.
 
 ## 4. Verificar
 

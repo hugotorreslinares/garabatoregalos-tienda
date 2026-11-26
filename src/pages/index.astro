@@ -5,6 +5,8 @@ import { obtenerDestacados, obtenerProductos } from '../lib/productos';
 import { CACHE_PUBLICA } from '../lib/cache';
 import { listaProductosJsonLd, organizacionJsonLd, webSiteJsonLd } from '../lib/seo';
 import { urlArchivoSitio } from '../lib/configuracion';
+import { obtenerCategorias } from '../lib/categorias';
+import NavegacionCategorias from '../components/NavegacionCategorias.astro';
 import { fuenteHero, hojaGoogleFuente } from '../lib/tipografia';
 import labels from '../labels.json';
 
@@ -12,6 +14,7 @@ const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
 const productos = await obtenerProductos();
 const destacados = await obtenerDestacados(8);
+const categorias = await obtenerCategorias();
 const { hero, carrusel } = configuracion;
 const imagenHero = hero.imagen ? urlArchivoSitio(hero.imagen) : undefined;
 // Solo se pide la fuente de Google que usa el hero; las del sistema no cargan nada.
@@ -73,6 +76,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
   }
   <main class="catalogo">
     <h1 class="titulo-pagina">{configuracion.tituloCatalogo}</h1>
+    <NavegacionCategorias categorias={categorias} />
     {
       productos.map((producto, indice) => (
         <a class="tarjeta" href={`/producto/${producto.slug}`}>

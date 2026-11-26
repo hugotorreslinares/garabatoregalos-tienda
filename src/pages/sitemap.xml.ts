@@ -1,16 +1,18 @@
 import type { APIRoute } from 'astro';
 import { CACHE_PUBLICA } from '../lib/cache';
+import { obtenerCategorias } from '../lib/categorias';
 import { obtenerProductos } from '../lib/productos';
 import { escapar } from '../lib/requerir';
 
 export const GET: APIRoute = async ({ site, url }) => {
   const base = site ?? url;
-  const productos = await obtenerProductos();
+  const [productos, categorias] = await Promise.all([obtenerProductos(), obtenerCategorias()]);
   const rutas = [
     '/',
     '/preguntas-frecuentes',
     '/legal/terminos',
     '/legal/privacidad',
+    ...categorias.map((categoria) => `/categoria/${categoria.slug}`),
     ...productos.map((producto) => `/producto/${producto.slug}`),
   ];
 

@@ -9,7 +9,7 @@ const MAX_LADO_IMAGEN = 1600;
 const BUCKET = 'productos';
 const CLAVE_PRUEBA = 'productos-prueba';
 const COLUMNAS =
-  'id, nombre, precio, descripcion, slug, titulo_seo, descripcion_seo, sku, disponibilidad, stock, variantes, destacado, imagenes, imagenes_alt';
+  'id, nombre, precio, descripcion, slug, titulo_seo, descripcion_seo, sku, disponibilidad, stock, variantes, destacado, categoria_id, imagenes, imagenes_alt';
 const EXTENSIONES: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -35,6 +35,7 @@ export type FilaProducto = {
   sku: string | null;
   disponibilidad: Disponibilidad;
   destacado?: boolean;
+  categoria_id?: number | null;
   // null = no se controla inventario.
   stock?: number | null;
   variantes?: Variante[];
@@ -54,6 +55,7 @@ export type Producto = {
   readonly sku: string | null;
   readonly disponibilidad: Disponibilidad;
   readonly destacado: boolean;
+  readonly categoriaId: number | null;
   readonly stock: number | null;
   readonly variantes: readonly Variante[];
   readonly rutas: readonly string[];
@@ -71,6 +73,7 @@ export type DatosProducto = {
   readonly sku: string | null;
   readonly disponibilidad: Disponibilidad;
   readonly destacado: boolean;
+  readonly categoriaId: number | null;
   readonly stock: number | null;
   readonly variantes: readonly Variante[];
   readonly imagenesAlt: readonly string[];
@@ -93,6 +96,7 @@ function aProducto(fila: FilaProducto): Producto {
     sku: fila.sku,
     disponibilidad: fila.disponibilidad,
     destacado: fila.destacado ?? false,
+    categoriaId: fila.categoria_id ?? null,
     stock: fila.stock ?? null,
     variantes: fila.variantes ?? [],
     rutas: fila.imagenes,
@@ -113,6 +117,7 @@ function filaDesdeDatos(id: number, datos: DatosProducto, rutas: readonly string
     sku: datos.sku,
     disponibilidad: datos.disponibilidad,
     destacado: datos.destacado,
+    categoria_id: datos.categoriaId,
     stock: datos.stock,
     variantes: [...datos.variantes],
     imagenes: [...rutas],
@@ -131,6 +136,7 @@ function columnasDesdeDatos(datos: DatosProducto, rutas: readonly string[]) {
     sku: datos.sku,
     disponibilidad: datos.disponibilidad,
     destacado: datos.destacado,
+    categoria_id: datos.categoriaId,
     stock: datos.stock,
     variantes: [...datos.variantes],
     imagenes: [...rutas],
@@ -229,6 +235,11 @@ export async function obtenerProductos(): Promise<Producto[]> {
 
   if (error) throw new Error(`No se pudieron cargar los productos: ${error.message}`);
   return data.map(aProducto);
+}
+
+export async function obtenerProductosPorCategoria(categoriaId: number): Promise<Producto[]> {
+  const productos = await obtenerProductos();
+  return productos.filter((producto) => producto.categoriaId === categoriaId);
 }
 
 // Productos marcados como destacados, sin el indicado (por ejemplo, el que se está viendo).

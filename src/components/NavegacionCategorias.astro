@@ -1,0 +1,25 @@
+---
+import labels from '../labels.json';
+import type { Categoria } from '../lib/categorias';
+
+interface Props {
+  categorias: readonly Categoria[];
+  // Slug de la categoría que se está viendo; undefined = portada.
+  activa?: string;
+}
+
+const { categorias, activa } = Astro.props;
+---
+
+{
+  categorias.length > 0 && (
+    <nav class="categorias" aria-label={labels.inicio.categorias}>
+      <a class="chip" href="/" aria-current={activa === undefined ? 'page' : undefined}>{labels.inicio.todasCategorias}</a>
+      {categorias.map((categoria) => (
+        <a class="chip" href={`/categoria/${categoria.slug}`} aria-current={activa === categoria.slug ? 'page' : undefined}>
+          {categoria.nombre}
+        </a>
+      ))}
+    </nav>
+  )
+}

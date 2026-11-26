@@ -255,6 +255,31 @@ img {
   outline-offset: 2px;
 }
 
+/* Categorías */
+
+.categorias {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  border: 1px solid var(--tinta);
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.chip:hover,
+.chip[aria-current='page'] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.categoria-vacia {
+  grid-column: 1 / -1;
+}
+
 /* Productos destacados (portada y detalle) */
 
 .destacados {

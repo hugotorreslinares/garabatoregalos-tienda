@@ -48,7 +48,10 @@
   },
   "inicio": {
     "destacados": "Destacados",
-    "productosDestacados": "Productos destacados"
+    "productosDestacados": "Productos destacados",
+    "categorias": "Categorías",
+    "todasCategorias": "Todas",
+    "categoriaVacia": "Aún no hay productos en esta categoría."
   },
   "carrito": {
     "titulo": "Carrito",
@@ -203,6 +206,13 @@
     "destacado": "Destacar este producto",
     "destacadoAyuda": "Los productos destacados aparecen al final de la portada y en el detalle de otros productos.",
     "heroEnlace": "Enlace del texto (opcional)",
-    "heroEnlaceAyuda": "Ruta interna como /carrito o una dirección completa https://. Vacío = el texto no es un enlace."
+    "heroEnlaceAyuda": "Ruta interna como /carrito o una dirección completa https://. Vacío = el texto no es un enlace.",
+    "categorias": "Categorías",
+    "categoriasAyuda": "Agrupan los productos en la tienda (por ejemplo: Niños, Hombre, Mujer). Un producto tiene como máximo una categoría.",
+    "categoriaNombre": "Nombre de la categoría",
+    "agregarCategoria": "Agregar categoría",
+    "categoria": "Categoría",
+    "sinCategoria": "Sin categoría",
+    "confirmarEliminarCategoria": "¿Eliminar esta categoría? Sus productos quedarán sin categoría."
   }
 }

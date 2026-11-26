@@ -203,6 +203,16 @@ const { configuracion } = Astro.locals;
       </div>
 
       <div data-panel="productos">
+      <section class="paso" data-categorias>
+        <h2>{labels.admin.categorias}</h2>
+        <p class="ayuda">{labels.admin.categoriasAyuda}</p>
+        <ul class="lista" data-lista-categorias></ul>
+        <form class="acciones" data-form-categoria>
+          <input name="categoriaNombre" maxlength="60" placeholder={labels.admin.categoriaNombre} aria-label={labels.admin.categoriaNombre} />
+          <button class="btn" type="submit">{labels.admin.agregarCategoria}</button>
+        </form>
+        <p class="ayuda" data-error-categoria role="alert" hidden></p>
+      </section>
       <h2 data-titulo-formulario>{labels.admin.nuevoProducto}</h2>
       <form class="formulario-producto" data-formulario>
         <fieldset class="paso">
@@ -276,6 +286,12 @@ const { configuracion } = Astro.locals;
             <textarea name="descripcionSeo" minlength="50" maxlength="160" rows="3"></textarea>
           </label>
           <label class="campo">
+            {labels.admin.categoria}
+            <select name="categoria">
+              <option value="">{labels.admin.sinCategoria}</option>
+            </select>
+          </label>
+          <label class="campo">
             {labels.admin.sku}
             <input name="sku" />
           </label>
@@ -329,6 +345,7 @@ const { configuracion } = Astro.locals;
     textoVariantes,
   } from '../lib/productos';
   import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
+  import { crearCategoria, eliminarCategoria, obtenerCategorias, slugify, type Categoria } from '../lib/categorias';
   import { observarSesion } from '../lib/sesion';
 
   type Imagen = { readonly url: string; readonly ruta?: string; readonly archivo?: File; alt: string };
@@ -358,14 +375,65 @@ const { configuracion } = Astro.locals;
     return requerir(raiz.querySelector<T>(`[name="${nombre}"]`), nombre);
   }
 
-  function slugify(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+  // Categorías: lista de administración y opciones del selector de cada producto.
+  let categorias: Categoria[] = [];
+  const listaCategorias = seleccionar<HTMLUListElement>('[data-lista-categorias]');
+  const formCategoria = seleccionar<HTMLFormElement>('[data-form-categoria]');
+  const errorCategoria = seleccionar<HTMLElement>('[data-error-categoria]');
+
+  function renderizarCategorias(): void {
+    const selector = campo<HTMLSelectElement>(formulario, 'categoria');
+    const valorPrevio = selector.value;
+    selector.replaceChildren(
+      new Option(labels.admin.sinCategoria, ''),
+      ...categorias.map((categoria) => new Option(categoria.nombre, String(categoria.id))),
+    );
+    selector.value = valorPrevio;
+
+    listaCategorias.replaceChildren(
+      ...categorias.map((categoria) => {
+        const fila = document.createElement('li');
+        fila.className = 'fila-admin';
+
+        const nombre = document.createElement('span');
+        nombre.textContent = categoria.nombre;
+
+        const quitar = document.createElement('button');
+        quitar.type = 'button';
+        quitar.className = 'enlace';
+        quitar.textContent = labels.admin.eliminar;
+        quitar.addEventListener('click', () => {
+          if (!confirm(labels.admin.confirmarEliminarCategoria)) return;
+          void intentar(async () => {
+            await eliminarCategoria(categoria.id);
+            categorias = await obtenerCategorias();
+            renderizarCategorias();
+          }, () => mostrarMensaje(labels.error));
+        });
+
+        fila.append(nombre, quitar);
+        return fila;
+      }),
+    );
   }
+
+  formCategoria.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const entrada = campo<HTMLInputElement>(formCategoria, 'categoriaNombre');
+    errorCategoria.hidden = true;
+    void intentar(
+      async () => {
+        await crearCategoria(entrada.value);
+        entrada.value = '';
+        categorias = await obtenerCategorias();
+        renderizarCategorias();
+      },
+      (error) => {
+        errorCategoria.textContent = error instanceof Error ? error.message : labels.error;
+        errorCategoria.hidden = false;
+      },
+    );
+  });
 
   function mostrarMensaje(texto: string): void {
     mensaje.textContent = texto;
@@ -465,6 +533,7 @@ const { configuracion } = Astro.locals;
     campo<HTMLInputElement>(formulario, 'tituloSeo').value = producto.tituloSeo;
     campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value = producto.descripcionSeo;
     campo<HTMLInputElement>(formulario, 'sku').value = producto.sku ?? '';
+    campo<HTMLSelectElement>(formulario, 'categoria').value = producto.categoriaId === null ? '' : String(producto.categoriaId);
     requerir(
       formulario.querySelector<HTMLInputElement>(`input[name="disponibilidad"][value="${producto.disponibilidad}"]`),
       'disponibilidad',
@@ -497,6 +566,7 @@ const { configuracion } = Astro.locals;
       tituloSeo: campo<HTMLInputElement>(formulario, 'tituloSeo').value.trim() || nombre.slice(0, 60),
       descripcionSeo: campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value.trim() || descripcion.slice(0, 160),
       sku: campo<HTMLInputElement>(formulario, 'sku').value.trim() || null,
+      categoriaId: Number(campo<HTMLSelectElement>(formulario, 'categoria').value) || null,
       disponibilidad: leerDisponibilidad(),
       destacado: campo<HTMLInputElement>(formulario, 'destacado').checked,
       stock,
@@ -821,6 +891,8 @@ const { configuracion } = Astro.locals;
       );
 
       void intentar(async () => {
+        categorias = await obtenerCategorias();
+        renderizarCategorias();
         productos = await obtenerProductos();
         renderizarLista();
         const faqs = await obtenerFaqs();
