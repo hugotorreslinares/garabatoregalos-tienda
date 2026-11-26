@@ -12,6 +12,10 @@ Resultado final: `https://<tu-dominio>` sirve la tienda, `/admin` permite admini
 - Cuenta de Wompi (opcional si solo vas a probar sin pagos).
 - Node.js 20 o superior y npm, para probar en local y para el comando de administrador.
 
+## Atajo: asistente de instalación
+
+`npm run instalar` pregunta las llaves de los pasos 2 y 5, valida el formato, prueba la conexión con Supabase y escribe `.env`. Los pasos 1, 3, 6 y 8 siguen siendo manuales (crear proyectos, ejecutar SQL, variables en Vercel y Wompi).
+
 ## Paso 1. Crear el proyecto en Supabase
 
 1. En supabase.com, **New project**. Guarda la contraseña de la base de datos en tu gestor de contraseñas.

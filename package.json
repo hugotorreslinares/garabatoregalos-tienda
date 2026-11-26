@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "admin:asignar": "node scripts/asignar-admin.mjs"
+    "admin:asignar": "node scripts/asignar-admin.mjs",
+    "instalar": "node scripts/instalar.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.20",
