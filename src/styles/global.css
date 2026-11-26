@@ -258,6 +258,10 @@ img {
   border: 2px solid var(--tinta);
   background: var(--papel);
   color: var(--tinta);
+}
+
+/* Solo visible cuando está abierto: no sobrescribir display del dialog cerrado. */
+.modal[open] {
   display: grid;
   gap: 16px;
 }
@@ -371,21 +375,25 @@ img {
   padding: 16px;
 }
 
+/* Marco fijo 4:5: cada foto ocupa exactamente el marco y se ve completa. */
 .carrusel {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--papel);
 }
 
 .carrusel-pista {
   display: flex;
+  height: 100%;
   transition: transform 0.4s ease;
 }
 
 .carrusel-pista img {
   flex: 0 0 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .carrusel-control {
