@@ -1,7 +1,7 @@
 ---
 import labels from '../labels.json';
 import '../styles/global.css';
-import { urlLogo } from '../lib/configuracion';
+import { urlArchivoSitio } from '../lib/configuracion';
 import { redesSociales } from '../lib/redes';
 import { enlaceWhatsapp } from '../lib/whatsapp';
 import { serializarJson } from '../lib/seo';
@@ -21,7 +21,9 @@ interface Props {
 const { configuracion } = Astro.locals;
 const {
   titulo = configuracion.titulo,
-  descripcion = configuracion.descripcionInicio,
+  // Sin descripción configurada, los buscadores muestran una frase generada en vez de nada.
+  descripcion = configuracion.descripcionInicio ||
+    `${configuracion.titulo}${configuracion.negocio.ciudad ? ` en ${configuracion.negocio.ciudad}` : ''}: tienda en línea.`,
   imagen,
   imagenAlt,
   tipo = 'website',
@@ -35,7 +37,7 @@ const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toStrin
 const anio = new Date().getFullYear();
 const redes = redesSociales(configuracion.negocio.redes);
 const whatsapp = enlaceWhatsapp(configuracion.negocio.telefono);
-const logo = configuracion.logo ? urlLogo(configuracion.logo) : null;
+const logo = configuracion.logo ? urlArchivoSitio(configuracion.logo) : null;
 // Las redes sociales necesitan una URL absoluta; las data URL (modo prueba) no sirven.
 const imagenCompartir = imagen ?? (logo && !logo.startsWith('data:') ? logo : undefined);
 // Evita que el CSS cierre la etiqueta <style> donde se incrusta.

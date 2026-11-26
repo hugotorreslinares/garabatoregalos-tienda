@@ -4,21 +4,57 @@ import { formatearPrecio } from '../lib/formato';
 import { obtenerProductos } from '../lib/productos';
 import { CACHE_PUBLICA } from '../lib/cache';
 import { listaProductosJsonLd, organizacionJsonLd, webSiteJsonLd } from '../lib/seo';
+import { urlArchivoSitio } from '../lib/configuracion';
+import labels from '../labels.json';
 
 const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
 const productos = await obtenerProductos();
+const { hero, carrusel } = configuracion;
+const imagenHero = hero.imagen ? urlArchivoSitio(hero.imagen) : undefined;
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
 <Base
-  descripcion={configuracion.descripcionInicio}
+  imagen={imagenHero}
+  imagenAlt={hero.texto || configuracion.titulo}
   jsonLd={[
     organizacionJsonLd(configuracion, base),
     webSiteJsonLd(configuracion, base),
     listaProductosJsonLd(productos, base),
   ]}
 >
+  {
+    imagenHero && (
+      <section class="hero" aria-label={configuracion.titulo}>
+        <img class="hero-imagen" src={imagenHero} alt="" width="1920" height="800" fetchpriority="high" decoding="async" />
+        {hero.texto && (
+          <p class={`hero-texto fuente-${hero.fuente} tamano-${hero.tamano}`}>{hero.texto}</p>
+        )}
+      </section>
+    )
+  }
+  {
+    carrusel.length > 0 && (
+      <section class="carrusel-inicio" aria-labelledby="titulo-carrusel">
+        <h2 id="titulo-carrusel" class="titulo-seccion">{labels.inicio.destacados}</h2>
+        <ul class="carrusel-diapositivas" tabindex="0" aria-label={labels.inicio.destacados}>
+          {carrusel.map((diapositiva, indice) => (
+            <li class="diapositiva">
+              <img
+                src={urlArchivoSitio(diapositiva.ruta)}
+                alt={diapositiva.alt}
+                width="1600"
+                height="900"
+                loading={indice === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
   <main class="catalogo">
     <h1 class="titulo-pagina">{configuracion.tituloCatalogo}</h1>
     {

@@ -10,6 +10,26 @@ export type Negocio = {
   readonly redes: readonly string[];
 };
 
+export const FUENTES_HERO = ['sans', 'serif', 'mono', 'cursiva'] as const;
+export const TAMANOS_HERO = ['pequeno', 'mediano', 'grande'] as const;
+export type FuenteHero = (typeof FUENTES_HERO)[number];
+export type TamanoHero = (typeof TAMANOS_HERO)[number];
+
+// Sección de presentación de la portada: imagen de fondo y texto superpuesto.
+export type Hero = {
+  // Ruta en el bucket 'sitio' (en modo prueba, data URL) o null: sin imagen no se muestra.
+  readonly imagen: string | null;
+  readonly texto: string;
+  readonly fuente: FuenteHero;
+  readonly tamano: TamanoHero;
+};
+
+// Imagen del carrusel de la portada. El carrusel solo se muestra si hay diapositivas.
+export type Diapositiva = {
+  readonly ruta: string;
+  readonly alt: string;
+};
+
 export type Configuracion = {
   readonly moneda: string;
   readonly locale: string;
@@ -25,12 +45,16 @@ export type Configuracion = {
   readonly descripcionInicio: string;
   // Textos legales en HTML plano (vacío = la página no se muestra).
   readonly legal: Legal;
+  readonly hero: Hero;
+  readonly carrusel: readonly Diapositiva[];
 };
 
 export type Legal = {
   readonly terminos: string;
   readonly privacidad: string;
 };
+
+export const MAX_DIAPOSITIVAS = 10;
 
 export const CONFIGURACION_BASE: Configuracion = {
   moneda: 'COP',
@@ -44,18 +68,20 @@ export const CONFIGURACION_BASE: Configuracion = {
   tituloCatalogo: 'Catálogo',
   descripcionInicio: '',
   legal: { terminos: '', privacidad: '' },
+  hero: { imagen: null, texto: '', fuente: 'sans', tamano: 'mediano' },
+  carrusel: [],
 };
 
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
 const CLAVE_PRUEBA = 'configuracion-prueba';
 const BUCKET_SITIO = 'sitio';
-const MAX_LADO_LOGO = 512;
-const TIPOS_LOGO: Readonly<Record<string, string>> = {
+const TIPOS_IMAGEN: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
   'image/svg+xml': 'svg',
 };
+const TIPOS_RASTER = ['image/jpeg', 'image/png', 'image/webp'];
 
 function leerPrueba(): Configuracion {
   // En el servidor no hay localStorage: se usa la configuración base.
@@ -84,10 +110,20 @@ function validar(config: Configuracion): void {
   config.negocio.redes.forEach((red) => {
     if (!/^https?:\/\/[^\s/]+/.test(red)) throw new Error(`La red social debe ser una URL completa: ${red}`);
   });
+  if (config.hero.texto.length > 120) throw new Error('El texto del hero supera 120 caracteres.');
+  if (!FUENTES_HERO.includes(config.hero.fuente) || !TAMANOS_HERO.includes(config.hero.tamano)) {
+    throw new Error('La fuente o el tamaño del hero no son válidos.');
+  }
+  if (config.carrusel.length > MAX_DIAPOSITIVAS) {
+    throw new Error(`El carrusel admite máximo ${MAX_DIAPOSITIVAS} imágenes.`);
+  }
+  if (config.carrusel.some((diapositiva) => !diapositiva.alt.trim() || diapositiva.alt.length > 150)) {
+    throw new Error('Cada imagen del carrusel necesita un texto alternativo de 1 a 150 caracteres.');
+  }
 }
 
 // URL pública de un archivo del bucket 'sitio' (o la propia data URL en modo prueba).
-export function urlLogo(ruta: string): string {
+export function urlArchivoSitio(ruta: string): string {
   if (ruta.startsWith('http') || ruta.startsWith('data:')) return ruta;
   return supabase.storage.from(BUCKET_SITIO).getPublicUrl(ruta).data.publicUrl;
 }
@@ -101,30 +137,45 @@ function leerComoDataUrl(archivo: File): Promise<string> {
   });
 }
 
-// Devuelve la ruta (o data URL en modo prueba) que se guarda en la configuración.
-export async function subirLogo(archivo: File): Promise<string> {
-  const extension = TIPOS_LOGO[archivo.type];
-  if (!extension) throw new Error(`Formato de logo no permitido: ${archivo.type}`);
+// Sube una imagen al bucket 'sitio' con el prefijo indicado. Devuelve la ruta (o data URL en modo prueba).
+async function subirArchivoSitio(archivo: File, prefijo: string, maxLado: number): Promise<string> {
+  if (!TIPOS_IMAGEN[archivo.type]) throw new Error(`Formato no permitido: ${archivo.type}`);
   if (MODO_PRUEBA) return leerComoDataUrl(archivo);
 
-  const optimizado = await optimizarImagen(archivo, MAX_LADO_LOGO);
-  const ruta = `logo-${crypto.randomUUID()}.${archivo.type === 'image/svg+xml' ? 'svg' : 'webp'}`;
-  const { error } = await supabase.storage
-    .from(BUCKET_SITIO)
-    .upload(ruta, optimizado, {
-      contentType: archivo.type === 'image/svg+xml' ? 'image/svg+xml' : 'image/webp',
-    });
+  const esSvg = archivo.type === 'image/svg+xml';
+  const optimizado = await optimizarImagen(archivo, maxLado);
+  const ruta = `${prefijo}-${crypto.randomUUID()}.${esSvg ? 'svg' : 'webp'}`;
+  const { error } = await supabase.storage.from(BUCKET_SITIO).upload(ruta, optimizado, {
+    contentType: esSvg ? 'image/svg+xml' : 'image/webp',
+  });
 
-  if (error) throw new Error(`No se pudo subir el logo: ${error.message}`);
+  if (error) throw new Error(`No se pudo subir la imagen: ${error.message}`);
   return ruta;
 }
 
-export async function eliminarLogo(ruta: string): Promise<void> {
+export const subirLogo = (archivo: File): Promise<string> => subirArchivoSitio(archivo, 'logo', 512);
+
+export const subirImagenHero = (archivo: File): Promise<string> => {
+  if (!TIPOS_RASTER.includes(archivo.type)) throw new Error('La imagen de fondo debe ser JPG, PNG o WebP.');
+  return subirArchivoSitio(archivo, 'hero', 1920);
+};
+
+export const subirDiapositiva = (archivo: File): Promise<string> => {
+  if (!TIPOS_RASTER.includes(archivo.type)) throw new Error('Las imágenes del carrusel deben ser JPG, PNG o WebP.');
+  return subirArchivoSitio(archivo, 'carrusel', 1600);
+};
+
+export async function eliminarArchivoSitio(ruta: string): Promise<void> {
   if (MODO_PRUEBA || ruta.startsWith('data:')) return;
 
   const { error } = await supabase.storage.from(BUCKET_SITIO).remove([ruta]);
-  if (error) throw new Error(`No se pudo eliminar el logo anterior: ${error.message}`);
+  if (error) throw new Error(`No se pudo eliminar un archivo anterior: ${error.message}`);
 }
+
+const esFuenteHero = (valor: unknown): valor is FuenteHero =>
+  FUENTES_HERO.includes(valor as FuenteHero);
+const esTamanoHero = (valor: unknown): valor is TamanoHero =>
+  TAMANOS_HERO.includes(valor as TamanoHero);
 
 export async function obtenerConfiguracion(): Promise<Configuracion> {
   if (MODO_PRUEBA) return leerPrueba();
@@ -143,6 +194,8 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
   };
   const negocio = (valores.get('negocio') ?? {}) as Partial<Negocio>;
   const logo = valores.get('logo');
+  const hero = (valores.get('hero') ?? {}) as Partial<Record<keyof Hero, unknown>>;
+  const carrusel = valores.get('carrusel');
 
   return {
     moneda: texto('moneda', CONFIGURACION_BASE.moneda),
@@ -165,6 +218,13 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       terminos: (valores.get('legal') as Partial<Legal> | undefined)?.terminos ?? '',
       privacidad: (valores.get('legal') as Partial<Legal> | undefined)?.privacidad ?? '',
     },
+    hero: {
+      imagen: typeof hero.imagen === 'string' ? hero.imagen : null,
+      texto: typeof hero.texto === 'string' ? hero.texto : '',
+      fuente: esFuenteHero(hero.fuente) ? hero.fuente : CONFIGURACION_BASE.hero.fuente,
+      tamano: esTamanoHero(hero.tamano) ? hero.tamano : CONFIGURACION_BASE.hero.tamano,
+    },
+    carrusel: Array.isArray(carrusel) ? (carrusel as Diapositiva[]) : [],
   };
 }
 
@@ -188,6 +248,8 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'titulo_catalogo', valor: config.tituloCatalogo },
     { clave: 'descripcion_inicio', valor: config.descripcionInicio },
     { clave: 'legal', valor: config.legal },
+    { clave: 'hero', valor: config.hero },
+    { clave: 'carrusel', valor: config.carrusel },
   ]);
 
   if (error) throw new Error(`No se pudo guardar la configuración: ${error.message}`);

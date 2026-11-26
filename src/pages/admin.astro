@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
-import { urlLogo } from '../lib/configuracion';
+import { urlArchivoSitio } from '../lib/configuracion';
 
 const { configuracion } = Astro.locals;
 ---
@@ -46,13 +46,51 @@ const { configuracion } = Astro.locals;
         </label>
         <div class="campo">
           <span>{labels.admin.logo}</span>
-          {configuracion.logo && <img class="logo-preview" src={urlLogo(configuracion.logo)} alt="" />}
+          {configuracion.logo && <img class="logo-preview" src={urlArchivoSitio(configuracion.logo)} alt="" />}
           <input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/svg+xml" />
           <label class="casilla">
             <input name="quitarLogo" type="checkbox" />
             {labels.admin.quitarLogo}
           </label>
         </div>
+        <fieldset class="paso">
+          <legend>{labels.admin.heroTitulo}</legend>
+          <span class="ayuda">{labels.admin.heroAyuda}</span>
+          {configuracion.hero.imagen && <img class="logo-preview" src={urlArchivoSitio(configuracion.hero.imagen)} alt="" />}
+          <input type="file" name="heroImagen" accept="image/jpeg,image/png,image/webp" />
+          <label class="casilla">
+            <input name="quitarHero" type="checkbox" />
+            {labels.admin.heroQuitar}
+          </label>
+          <label class="campo">
+            {labels.admin.heroTexto}
+            <input name="heroTexto" value={configuracion.hero.texto} maxlength="120" />
+          </label>
+          <label class="campo">
+            {labels.admin.heroFuente}
+            <select name="heroFuente">
+              <option value="sans" selected={configuracion.hero.fuente === 'sans'}>{labels.admin.fuenteSans}</option>
+              <option value="serif" selected={configuracion.hero.fuente === 'serif'}>{labels.admin.fuenteSerif}</option>
+              <option value="mono" selected={configuracion.hero.fuente === 'mono'}>{labels.admin.fuenteMono}</option>
+              <option value="cursiva" selected={configuracion.hero.fuente === 'cursiva'}>{labels.admin.fuenteCursiva}</option>
+            </select>
+          </label>
+          <label class="campo">
+            {labels.admin.heroTamano}
+            <select name="heroTamano">
+              <option value="pequeno" selected={configuracion.hero.tamano === 'pequeno'}>{labels.admin.tamanoPequeno}</option>
+              <option value="mediano" selected={configuracion.hero.tamano === 'mediano'}>{labels.admin.tamanoMediano}</option>
+              <option value="grande" selected={configuracion.hero.tamano === 'grande'}>{labels.admin.tamanoGrande}</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset class="paso">
+          <legend>{labels.admin.carruselTitulo}</legend>
+          <span class="ayuda">{labels.admin.carruselAyuda}</span>
+          <ul class="lista" data-carrusel-lista></ul>
+          <input type="file" name="carrusel" accept="image/jpeg,image/png,image/webp" multiple />
+          <span class="ayuda">{labels.admin.carruselLimite}</span>
+        </fieldset>
         <label class="campo">
           {labels.admin.moneda}
           <input name="moneda" value={configuracion.moneda} maxlength="3" required />
@@ -223,11 +261,17 @@ const { configuracion } = Astro.locals;
 <script>
   import labels from '../labels.json';
   import {
-    eliminarLogo,
+    MAX_DIAPOSITIVAS,
+    eliminarArchivoSitio,
     guardarConfiguracion,
     leerConfiguracionEnPagina,
+    subirDiapositiva,
+    subirImagenHero,
     subirLogo,
+    urlArchivoSitio,
     type Configuracion,
+    type Diapositiva,
+    type Hero,
   } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
   import { obtenerMetricas, type Metricas } from '../lib/metricas';
@@ -444,13 +488,115 @@ const { configuracion } = Astro.locals;
     mostrarMensaje(labels.admin.guardado);
   }
 
+  // Carrusel: lista de imágenes ya subidas (existente) y nuevas pendientes de subir al guardar.
+  type ItemCarrusel =
+    | { readonly tipo: 'existente'; readonly ruta: string; alt: string }
+    | { readonly tipo: 'nueva'; readonly archivo: File; readonly url: string; alt: string };
+
+  const listaCarrusel = seleccionar<HTMLUListElement>('[data-carrusel-lista]');
+  const archivosCarrusel = campo<HTMLInputElement>(formularioConfiguracion, 'carrusel');
+  let itemsCarrusel: ItemCarrusel[] = regional.carrusel.map((diapositiva) => ({
+    tipo: 'existente',
+    ruta: diapositiva.ruta,
+    alt: diapositiva.alt,
+  }));
+
+  function quitarItemCarrusel(indice: number): void {
+    const [quitado] = itemsCarrusel.splice(indice, 1);
+    if (quitado?.tipo === 'nueva') URL.revokeObjectURL(quitado.url);
+    renderizarCarrusel();
+  }
+
+  function renderizarCarrusel(): void {
+    listaCarrusel.replaceChildren(
+      ...itemsCarrusel.map((item, indice) => {
+        const fila = document.createElement('li');
+        fila.className = 'fila-cuenta';
+
+        const miniatura = document.createElement('img');
+        miniatura.src = item.tipo === 'existente' ? urlArchivoSitio(item.ruta) : item.url;
+        miniatura.alt = '';
+        miniatura.width = 96;
+        miniatura.height = 54;
+
+        const alt = document.createElement('input');
+        alt.value = item.alt;
+        alt.maxLength = 150;
+        alt.placeholder = labels.admin.carruselAlt;
+        alt.setAttribute('aria-label', labels.admin.carruselAlt);
+        alt.addEventListener('input', () => {
+          item.alt = alt.value;
+        });
+
+        const quitar = document.createElement('button');
+        quitar.type = 'button';
+        quitar.className = 'enlace';
+        quitar.textContent = labels.admin.carruselQuitar;
+        quitar.addEventListener('click', () => quitarItemCarrusel(indice));
+
+        fila.append(miniatura, alt, quitar);
+        return fila;
+      }),
+    );
+  }
+
+  archivosCarrusel.addEventListener('change', () => {
+    const nuevos = Array.from(archivosCarrusel.files ?? []);
+    const espacio = Math.max(MAX_DIAPOSITIVAS - itemsCarrusel.length, 0);
+    itemsCarrusel = [
+      ...itemsCarrusel,
+      ...nuevos.slice(0, espacio).map((archivo): ItemCarrusel => ({
+        tipo: 'nueva',
+        archivo,
+        url: URL.createObjectURL(archivo),
+        alt: '',
+      })),
+    ];
+    archivosCarrusel.value = '';
+    renderizarCarrusel();
+    if (nuevos.length > espacio) mostrarMensaje(labels.admin.carruselLimite);
+  });
+
+  renderizarCarrusel();
+
+  async function guardarCarrusel(): Promise<Diapositiva[]> {
+    if (itemsCarrusel.some((item) => !item.alt.trim())) {
+      throw new Error('Cada imagen del carrusel necesita un texto alternativo.');
+    }
+
+    const diapositivas: Diapositiva[] = [];
+    for (const item of itemsCarrusel) {
+      const ruta = item.tipo === 'existente' ? item.ruta : await subirDiapositiva(item.archivo);
+      diapositivas.push({ ruta, alt: item.alt.trim() });
+    }
+    return diapositivas;
+  }
+
   async function guardarConfiguracionFormulario(): Promise<void> {
     const archivoLogo = campo<HTMLInputElement>(formularioConfiguracion, 'logo').files?.[0];
     const quitarLogo = campo<HTMLInputElement>(formularioConfiguracion, 'quitarLogo').checked;
     const logoAnterior = regional.logo;
     const logo = archivoLogo ? await subirLogo(archivoLogo) : quitarLogo ? null : logoAnterior;
 
+    const archivoHero = campo<HTMLInputElement>(formularioConfiguracion, 'heroImagen').files?.[0];
+    const quitarHero = campo<HTMLInputElement>(formularioConfiguracion, 'quitarHero').checked;
+    const heroAnterior = regional.hero.imagen;
+    const heroImagen = archivoHero ? await subirImagenHero(archivoHero) : quitarHero ? null : heroAnterior;
+
+    const carrusel = await guardarCarrusel();
+    const rutasFinales = new Set(carrusel.map((diapositiva) => diapositiva.ruta));
+    const carruselQuitado = regional.carrusel.filter((diapositiva) => !rutasFinales.has(diapositiva.ruta));
+
+    const hero: Hero = {
+      imagen: heroImagen,
+      texto: campo<HTMLInputElement>(formularioConfiguracion, 'heroTexto').value.trim(),
+      fuente: campo<HTMLSelectElement>(formularioConfiguracion, 'heroFuente').value as Hero['fuente'],
+      tamano: campo<HTMLSelectElement>(formularioConfiguracion, 'heroTamano').value as Hero['tamano'],
+    };
+
     const config: Configuracion = {
+      hero,
+      carrusel,
       titulo: campo<HTMLInputElement>(formularioConfiguracion, 'titulo').value.trim(),
       tituloCatalogo: campo<HTMLInputElement>(formularioConfiguracion, 'tituloCatalogo').value.trim(),
       descripcionInicio: campo<HTMLTextAreaElement>(formularioConfiguracion, 'descripcionInicio').value.trim(),
@@ -479,7 +625,9 @@ const { configuracion } = Astro.locals;
     const faqs = leerFaqs();
     await guardarConfiguracion(config);
     await guardarFaqs(faqs);
-    if (logoAnterior && logoAnterior !== logo) await eliminarLogo(logoAnterior);
+    if (logoAnterior && logoAnterior !== logo) await eliminarArchivoSitio(logoAnterior);
+    if (heroAnterior && heroAnterior !== heroImagen) await eliminarArchivoSitio(heroAnterior);
+    for (const diapositiva of carruselQuitado) await eliminarArchivoSitio(diapositiva.ruta);
     location.reload();
   }
 

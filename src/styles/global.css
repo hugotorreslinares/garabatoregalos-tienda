@@ -165,6 +165,121 @@ img {
   }
 }
 
+/* Portada: hero y carrusel */
+
+.hero {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  min-height: 280px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.hero-imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Capa oscura para que el texto se lea sobre cualquier foto. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.hero-texto {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.fuente-sans {
+  font-family: system-ui, sans-serif;
+}
+
+.fuente-serif {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.fuente-mono {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.fuente-cursiva {
+  font-family: 'Brush Script MT', 'Segoe Script', cursive;
+}
+
+.tamano-pequeno {
+  font-size: clamp(1.25rem, 4vw, 2rem);
+}
+
+.tamano-mediano {
+  font-size: clamp(1.75rem, 6vw, 3rem);
+}
+
+.tamano-grande {
+  font-size: clamp(2.25rem, 9vw, 4.5rem);
+}
+
+.carrusel-inicio {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.titulo-seccion {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.carrusel-diapositivas {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+
+.diapositiva {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+
+.diapositiva img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    aspect-ratio: 16 / 6;
+  }
+
+  .diapositiva {
+    flex-basis: 80%;
+  }
+}
+
+/* Foco visible para teclado (no existía). */
+:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+}
+
 /* Catalogo */
 
 .catalogo {
