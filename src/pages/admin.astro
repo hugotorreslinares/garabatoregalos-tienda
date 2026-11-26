@@ -100,6 +100,11 @@ const { configuracion } = Astro.locals;
               <input name="heroAlturaMovil" type="number" min="160" max="700" step="1" value={configuracion.hero.alturaMovil} required />
             </label>
           </div>
+          <label class="campo">
+            {labels.admin.heroEnlace}
+            <input name="heroEnlace" value={configuracion.hero.enlace} maxlength="300" />
+            <span class="ayuda">{labels.admin.heroEnlaceAyuda}</span>
+          </label>
           <span class="ayuda">{labels.admin.heroImagenIdeal}</span>
         </fieldset>
         <fieldset class="paso">
@@ -248,6 +253,11 @@ const { configuracion } = Astro.locals;
             <input name="variantes" />
             <span class="ayuda">{labels.admin.variantesAyuda}</span>
           </label>
+          <label class="casilla">
+            <input name="destacado" type="checkbox" />
+            {labels.admin.destacado}
+          </label>
+          <span class="ayuda">{labels.admin.destacadoAyuda}</span>
         </fieldset>
 
         <details class="seo">
@@ -461,6 +471,7 @@ const { configuracion } = Astro.locals;
     ).checked = true;
     campo<HTMLInputElement>(formulario, 'stock').value = producto.stock === null ? '' : String(producto.stock);
     campo<HTMLInputElement>(formulario, 'variantes').value = textoVariantes(producto.variantes);
+    campo<HTMLInputElement>(formulario, 'destacado').checked = producto.destacado;
 
     renderizarMiniaturas();
     cancelar.hidden = false;
@@ -487,6 +498,7 @@ const { configuracion } = Astro.locals;
       descripcionSeo: campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value.trim() || descripcion.slice(0, 160),
       sku: campo<HTMLInputElement>(formulario, 'sku').value.trim() || null,
       disponibilidad: leerDisponibilidad(),
+      destacado: campo<HTMLInputElement>(formulario, 'destacado').checked,
       stock,
       variantes,
       imagenesAlt: imagenes.map((imagen) => imagen.alt.trim() || nombre),
@@ -624,6 +636,7 @@ const { configuracion } = Astro.locals;
       },
       alturaEscritorio: Number(campo<HTMLInputElement>(formularioConfiguracion, 'heroAlturaEscritorio').value),
       alturaMovil: Number(campo<HTMLInputElement>(formularioConfiguracion, 'heroAlturaMovil').value),
+      enlace: campo<HTMLInputElement>(formularioConfiguracion, 'heroEnlace').value.trim(),
     };
 
     const config: Configuracion = {

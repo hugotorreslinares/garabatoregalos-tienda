@@ -34,7 +34,8 @@
     "noEncontrado": "Producto no encontrado.",
     "preguntarWhatsapp": "Preguntar por WhatsApp",
     "quedan": "Quedan {n} disponibles",
-    "variante": "Variante"
+    "variante": "Variante",
+    "masProductos": "Otros productos que te pueden interesar"
   },
   "pedido": {
     "titulo": "Tu pedido",
@@ -46,7 +47,8 @@
     "volver": "Volver a la tienda"
   },
   "inicio": {
-    "destacados": "Destacados"
+    "destacados": "Destacados",
+    "productosDestacados": "Productos destacados"
   },
   "carrito": {
     "titulo": "Carrito",
@@ -191,6 +193,10 @@
     "cssAdicional": "CSS adicional",
     "cssAyuda": "Se aplica a todo el sitio, en modo claro y oscuro. Solo administradores.",
     "guardarConfiguracion": "Guardar configuración",
-    "configuracionGuardada": "Configuración guardada."
+    "configuracionGuardada": "Configuración guardada.",
+    "destacado": "Destacar este producto",
+    "destacadoAyuda": "Los productos destacados aparecen al final de la portada y en el detalle de otros productos.",
+    "heroEnlace": "Enlace del texto (opcional)",
+    "heroEnlaceAyuda": "Ruta interna como /carrito o una dirección completa https://. Vacío = el texto no es un enlace."
   }
 }

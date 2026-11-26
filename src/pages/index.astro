@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { formatearPrecio } from '../lib/formato';
-import { obtenerProductos } from '../lib/productos';
+import { obtenerDestacados, obtenerProductos } from '../lib/productos';
 import { CACHE_PUBLICA } from '../lib/cache';
 import { listaProductosJsonLd, organizacionJsonLd, webSiteJsonLd } from '../lib/seo';
 import { urlArchivoSitio } from '../lib/configuracion';
@@ -11,6 +11,7 @@ import labels from '../labels.json';
 const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
 const productos = await obtenerProductos();
+const destacados = await obtenerDestacados(8);
 const { hero, carrusel } = configuracion;
 const imagenHero = hero.imagen ? urlArchivoSitio(hero.imagen) : undefined;
 // Solo se pide la fuente de Google que usa el hero; las del sistema no cargan nada.
@@ -39,7 +40,13 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
     imagenHero && (
       <section class="hero" style={estiloHero} aria-label={configuracion.titulo}>
         <img class="hero-imagen" src={imagenHero} alt="" width="1920" height="800" fetchpriority="high" decoding="async" />
-        {hero.texto && <p class="hero-texto">{hero.texto}</p>}
+        {hero.texto && (
+          hero.enlace ? (
+            <a class="hero-texto" href={hero.enlace}>{hero.texto}</a>
+          ) : (
+            <p class="hero-texto">{hero.texto}</p>
+          )
+        )}
       </section>
     )
   }
@@ -83,4 +90,27 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
       ))
     }
   </main>
+  {
+    destacados.length > 0 && (
+      <section class="destacados" aria-labelledby="titulo-destacados">
+        <h2 id="titulo-destacados" class="titulo-seccion">{labels.inicio.productosDestacados}</h2>
+        <div class="rejilla">
+          {destacados.map((producto) => (
+            <a class="tarjeta" href={`/producto/${producto.slug}`}>
+              <img
+                src={producto.imagenes[0]}
+                alt={producto.imagenesAlt[0] ?? producto.nombre}
+                width="800"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+              />
+              <h3>{producto.nombre}</h3>
+              <p>{formatearPrecio(producto.precio, configuracion)}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
 </Base>

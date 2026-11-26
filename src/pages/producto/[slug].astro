@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
 import { formatearFecha, formatearPrecio } from '../../lib/formato';
-import { estaAgotado, obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
+import { estaAgotado, obtenerDestacados, obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
 import { obtenerResenas } from '../../lib/resenas';
 import { CACHE_PUBLICA } from '../../lib/cache';
 import { breadcrumbJsonLd, productoJsonLd } from '../../lib/seo';
@@ -22,6 +22,7 @@ if (!producto) {
 }
 
 const agotado = estaAgotado(producto);
+const relacionados = await obtenerDestacados(4, producto.id);
 const resenas = configuracion.resenasActivas ? await obtenerResenas(producto.id) : [];
 const url = new URL(`/producto/${producto.slug}`, base).toString();
 const whatsapp = enlaceWhatsapp(configuracion.negocio.telefono, `Hola, me interesa "${producto.nombre}" (${url}).`);
@@ -117,6 +118,29 @@ const jsonLd = [
     </section>
   </main>
 
+  {
+    relacionados.length > 0 && (
+      <section class="destacados" aria-labelledby="titulo-relacionados">
+        <h2 id="titulo-relacionados" class="titulo-seccion">{labels.producto.masProductos}</h2>
+        <div class="rejilla">
+          {relacionados.map((item) => (
+            <a class="tarjeta" href={`/producto/${item.slug}`}>
+              <img
+                src={item.imagenes[0]}
+                alt={item.imagenesAlt[0] ?? item.nombre}
+                width="800"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+              />
+              <h3>{item.nombre}</h3>
+              <p>{formatearPrecio(item.precio, configuracion)}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
   {
     configuracion.resenasActivas && (
       <section class="bloque-seo">

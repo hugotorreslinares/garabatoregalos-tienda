@@ -25,6 +25,8 @@ export type Hero = {
   // Altura de la sección en píxeles, en escritorio (768px o más) y en móvil.
   readonly alturaEscritorio: number;
   readonly alturaMovil: number;
+  // Ruta interna (/carrito) o URL https://. Vacío = el texto no es un enlace.
+  readonly enlace: string;
 };
 
 // Imagen del carrusel de la portada. El carrusel solo se muestra si hay diapositivas.
@@ -80,6 +82,7 @@ export const CONFIGURACION_BASE: Configuracion = {
     tamano: { valor: 40, unidad: 'px' },
     alturaEscritorio: 480,
     alturaMovil: 320,
+    enlace: '',
   },
   carrusel: [],
   tema: 'base',
@@ -134,6 +137,9 @@ function validar(config: Configuracion): void {
   }
   if (!Number.isInteger(config.hero.alturaEscritorio) || config.hero.alturaEscritorio < 200 || config.hero.alturaEscritorio > 900) {
     throw new Error('La altura del hero en escritorio debe estar entre 200 y 900 px.');
+  }
+  if (config.hero.enlace && (config.hero.enlace.length > 300 || !/^(https:\/\/[^\s]+|\/[^\s]*)$/.test(config.hero.enlace))) {
+    throw new Error('El enlace del hero debe ser una ruta que empiece por / o una URL https://.');
   }
   if (!Number.isInteger(config.hero.alturaMovil) || config.hero.alturaMovil < 160 || config.hero.alturaMovil > 700) {
     throw new Error('La altura del hero en móvil debe estar entre 160 y 700 px.');
@@ -253,6 +259,7 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       tamano: esTamanoGuardado(hero.tamano) ? hero.tamano : CONFIGURACION_BASE.hero.tamano,
       alturaEscritorio: numeroGuardado(hero.alturaEscritorio, CONFIGURACION_BASE.hero.alturaEscritorio),
       alturaMovil: numeroGuardado(hero.alturaMovil, CONFIGURACION_BASE.hero.alturaMovil),
+      enlace: typeof hero.enlace === 'string' ? hero.enlace : '',
     },
     carrusel: Array.isArray(carrusel) ? (carrusel as Diapositiva[]) : [],
     tema: CLAVES_TEMA.includes(texto('tema', CONFIGURACION_BASE.tema)) ? texto('tema', CONFIGURACION_BASE.tema) : CONFIGURACION_BASE.tema,

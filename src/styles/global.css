@@ -255,6 +255,41 @@ img {
   outline-offset: 2px;
 }
 
+/* Productos destacados (portada y detalle) */
+
+.destacados {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rejilla .tarjeta h3 {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.rejilla .tarjeta p {
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .destacados {
+    padding: 32px;
+  }
+
+  .rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
 /* Catalogo */
 
 .catalogo {
