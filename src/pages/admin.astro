@@ -179,7 +179,6 @@ const { configuracion } = Astro.locals;
           <button class="btn" type="button" data-agregar-faq>{labels.admin.agregarFaq}</button>
         </div>
         <button class="btn btn-primario" type="submit">{labels.admin.guardarConfiguracion}</button>
-        <p data-mensaje-configuracion role="status" hidden></p>
       </form>
       </div>
 
@@ -296,7 +295,6 @@ const { configuracion } = Astro.locals;
           <button class="btn btn-primario" type="submit">{labels.admin.guardar}</button>
           <button class="btn" type="button" data-cancelar hidden>{labels.admin.cancelar}</button>
         </div>
-        <p data-mensaje role="status" hidden></p>
       </form>
       </div>
 
@@ -316,6 +314,12 @@ const { configuracion } = Astro.locals;
       </section>
       </div>
     </section>
+    <dialog class="modal" data-modal aria-labelledby="modal-texto">
+      <p id="modal-texto" data-modal-texto></p>
+      <form method="dialog">
+        <button class="btn btn-primario" type="submit">{labels.admin.aceptar}</button>
+      </form>
+    </dialog>
   </main>
 </Base>
 
@@ -362,9 +366,9 @@ const { configuracion } = Astro.locals;
   const sinAcceso = seleccionar<HTMLElement>('[data-sin-acceso]');
   const conAcceso = seleccionar<HTMLElement>('[data-con-acceso]');
   const formularioConfiguracion = seleccionar<HTMLFormElement>('[data-formulario-configuracion]');
-  const mensajeConfiguracion = seleccionar<HTMLElement>('[data-mensaje-configuracion]');
   const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
-  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
+  const modal = seleccionar<HTMLDialogElement>('[data-modal]');
+  const modalTexto = seleccionar<HTMLElement>('[data-modal-texto]');
   const miniaturas = seleccionar<HTMLUListElement>('[data-miniaturas]');
   const contadorImagenes = seleccionar<HTMLElement>('[data-contador-imagenes]');
   const tituloFormulario = seleccionar<HTMLElement>('[data-titulo-formulario]');
@@ -505,10 +509,14 @@ const { configuracion } = Astro.locals;
     );
   });
 
+  // Muestra el resultado en una ventana modal que el usuario cierra con Aceptar.
   function mostrarMensaje(texto: string): void {
-    mensaje.textContent = texto;
-    mensaje.hidden = false;
+    modalTexto.textContent = texto;
+    modal.showModal();
   }
+
+  // Un aviso guardado antes de recargar la página (guardar configuración) se muestra al volver.
+  const CLAVE_AVISO = 'admin-aviso';
 
   // Guarda el texto alternativo escrito antes de re-dibujar las miniaturas.
   function sincronizarAlts(): void {
@@ -816,6 +824,7 @@ const { configuracion } = Astro.locals;
     if (logoAnterior && logoAnterior !== logo) await eliminarArchivoSitio(logoAnterior);
     if (heroAnterior && heroAnterior !== heroImagen) await eliminarArchivoSitio(heroAnterior);
     for (const diapositiva of carruselQuitado) await eliminarArchivoSitio(diapositiva.ruta);
+    sessionStorage.setItem(CLAVE_AVISO, labels.admin.configuracionGuardada);
     location.reload();
   }
 
@@ -836,8 +845,7 @@ const { configuracion } = Astro.locals;
   formularioConfiguracion.addEventListener('submit', (evento) => {
     evento.preventDefault();
     void intentar(guardarConfiguracionFormulario, () => {
-      mensajeConfiguracion.textContent = labels.error;
-      mensajeConfiguracion.hidden = false;
+      mostrarMensaje(labels.error);
     });
   });
 
@@ -921,7 +929,6 @@ const { configuracion } = Astro.locals;
 
   cancelar.addEventListener('click', () => {
     limpiarFormulario();
-    mensaje.hidden = true;
   });
 
   listaProductos.addEventListener('click', (evento) => {
@@ -963,6 +970,12 @@ const { configuracion } = Astro.locals;
     conAcceso.hidden = !esAdmin;
 
     if (esAdmin) {
+      const aviso = sessionStorage.getItem(CLAVE_AVISO);
+      if (aviso) {
+        sessionStorage.removeItem(CLAVE_AVISO);
+        mostrarMensaje(aviso);
+      }
+
       void intentar(
         async () => renderizarResumen(await obtenerMetricas()),
         () => mostrarMensaje(labels.error),
