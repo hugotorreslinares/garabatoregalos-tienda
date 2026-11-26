@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
 import { urlArchivoSitio } from '../lib/configuracion';
+import { FUENTES_HERO } from '../lib/tipografia';
 
 const { configuracion } = Astro.locals;
 ---
@@ -69,20 +70,36 @@ const { configuracion } = Astro.locals;
           <label class="campo">
             {labels.admin.heroFuente}
             <select name="heroFuente">
-              <option value="sans" selected={configuracion.hero.fuente === 'sans'}>{labels.admin.fuenteSans}</option>
-              <option value="serif" selected={configuracion.hero.fuente === 'serif'}>{labels.admin.fuenteSerif}</option>
-              <option value="mono" selected={configuracion.hero.fuente === 'mono'}>{labels.admin.fuenteMono}</option>
-              <option value="cursiva" selected={configuracion.hero.fuente === 'cursiva'}>{labels.admin.fuenteCursiva}</option>
+              {FUENTES_HERO.map((fuente) => (
+                <option value={fuente.clave} selected={configuracion.hero.fuente === fuente.clave}>{fuente.etiqueta}</option>
+              ))}
             </select>
           </label>
-          <label class="campo">
-            {labels.admin.heroTamano}
-            <select name="heroTamano">
-              <option value="pequeno" selected={configuracion.hero.tamano === 'pequeno'}>{labels.admin.tamanoPequeno}</option>
-              <option value="mediano" selected={configuracion.hero.tamano === 'mediano'}>{labels.admin.tamanoMediano}</option>
-              <option value="grande" selected={configuracion.hero.tamano === 'grande'}>{labels.admin.tamanoGrande}</option>
-            </select>
-          </label>
+          <div class="campo-doble">
+            <label class="campo">
+              {labels.admin.heroTamanoValor}
+              <input name="heroTamanoValor" type="number" min="0.5" max="200" step="0.5" value={configuracion.hero.tamano.valor} required />
+            </label>
+            <label class="campo">
+              {labels.admin.heroTamanoUnidad}
+              <select name="heroTamanoUnidad">
+                <option value="px" selected={configuracion.hero.tamano.unidad === 'px'}>px</option>
+                <option value="em" selected={configuracion.hero.tamano.unidad === 'em'}>em</option>
+              </select>
+            </label>
+          </div>
+          <span class="ayuda">{labels.admin.heroTamanoAyuda}</span>
+          <div class="campo-doble">
+            <label class="campo">
+              {labels.admin.heroAlturaEscritorio}
+              <input name="heroAlturaEscritorio" type="number" min="200" max="900" step="1" value={configuracion.hero.alturaEscritorio} required />
+            </label>
+            <label class="campo">
+              {labels.admin.heroAlturaMovil}
+              <input name="heroAlturaMovil" type="number" min="160" max="700" step="1" value={configuracion.hero.alturaMovil} required />
+            </label>
+          </div>
+          <span class="ayuda">{labels.admin.heroImagenIdeal}</span>
         </fieldset>
         <fieldset class="paso">
           <legend>{labels.admin.carruselTitulo}</legend>
@@ -590,8 +607,13 @@ const { configuracion } = Astro.locals;
     const hero: Hero = {
       imagen: heroImagen,
       texto: campo<HTMLInputElement>(formularioConfiguracion, 'heroTexto').value.trim(),
-      fuente: campo<HTMLSelectElement>(formularioConfiguracion, 'heroFuente').value as Hero['fuente'],
-      tamano: campo<HTMLSelectElement>(formularioConfiguracion, 'heroTamano').value as Hero['tamano'],
+      fuente: campo<HTMLSelectElement>(formularioConfiguracion, 'heroFuente').value,
+      tamano: {
+        valor: Number(campo<HTMLInputElement>(formularioConfiguracion, 'heroTamanoValor').value),
+        unidad: campo<HTMLSelectElement>(formularioConfiguracion, 'heroTamanoUnidad').value as Hero['tamano']['unidad'],
+      },
+      alturaEscritorio: Number(campo<HTMLInputElement>(formularioConfiguracion, 'heroAlturaEscritorio').value),
+      alturaMovil: Number(campo<HTMLInputElement>(formularioConfiguracion, 'heroAlturaMovil').value),
     };
 
     const config: Configuracion = {

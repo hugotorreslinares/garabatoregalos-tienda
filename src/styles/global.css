@@ -167,10 +167,10 @@ img {
 
 /* Portada: hero y carrusel */
 
+/* Alturas y tipografía vienen del admin por variables CSS; estos valores son respaldo. */
 .hero {
   position: relative;
-  aspect-ratio: 4 / 3;
-  min-height: 280px;
+  height: var(--hero-altura-movil, 320px);
   overflow: hidden;
   color: #fff;
 }
@@ -199,36 +199,11 @@ img {
   place-content: center;
   margin: 0;
   padding: 24px;
+  font-family: var(--hero-texto-familia, system-ui, sans-serif);
+  font-size: var(--hero-texto-tamano, 40px);
+  line-height: 1.2;
   text-align: center;
   text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
-}
-
-.fuente-sans {
-  font-family: system-ui, sans-serif;
-}
-
-.fuente-serif {
-  font-family: Georgia, 'Times New Roman', serif;
-}
-
-.fuente-mono {
-  font-family: ui-monospace, Menlo, monospace;
-}
-
-.fuente-cursiva {
-  font-family: 'Brush Script MT', 'Segoe Script', cursive;
-}
-
-.tamano-pequeno {
-  font-size: clamp(1.25rem, 4vw, 2rem);
-}
-
-.tamano-mediano {
-  font-size: clamp(1.75rem, 6vw, 3rem);
-}
-
-.tamano-grande {
-  font-size: clamp(2.25rem, 9vw, 4.5rem);
 }
 
 .carrusel-inicio {
@@ -266,7 +241,7 @@ img {
 
 @media (min-width: 768px) {
   .hero {
-    aspect-ratio: 16 / 6;
+    height: var(--hero-altura-escritorio, 480px);
   }
 
   .diapositiva {

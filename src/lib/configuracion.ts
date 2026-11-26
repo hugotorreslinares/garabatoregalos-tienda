@@ -1,6 +1,7 @@
 import { optimizarImagen } from './imagenes';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
+import { FUENTES_HERO } from './tipografia';
 
 export type Negocio = {
   readonly nombre: string;
@@ -10,18 +11,19 @@ export type Negocio = {
   readonly redes: readonly string[];
 };
 
-export const FUENTES_HERO = ['sans', 'serif', 'mono', 'cursiva'] as const;
-export const TAMANOS_HERO = ['pequeno', 'mediano', 'grande'] as const;
-export type FuenteHero = (typeof FUENTES_HERO)[number];
-export type TamanoHero = (typeof TAMANOS_HERO)[number];
+export type UnidadTexto = 'px' | 'em';
 
 // Sección de presentación de la portada: imagen de fondo y texto superpuesto.
 export type Hero = {
   // Ruta en el bucket 'sitio' (en modo prueba, data URL) o null: sin imagen no se muestra.
   readonly imagen: string | null;
   readonly texto: string;
-  readonly fuente: FuenteHero;
-  readonly tamano: TamanoHero;
+  // Clave de FUENTES_HERO en tipografia.ts.
+  readonly fuente: string;
+  readonly tamano: { readonly valor: number; readonly unidad: UnidadTexto };
+  // Altura de la sección en píxeles, en escritorio (768px o más) y en móvil.
+  readonly alturaEscritorio: number;
+  readonly alturaMovil: number;
 };
 
 // Imagen del carrusel de la portada. El carrusel solo se muestra si hay diapositivas.
@@ -68,7 +70,14 @@ export const CONFIGURACION_BASE: Configuracion = {
   tituloCatalogo: 'Catálogo',
   descripcionInicio: '',
   legal: { terminos: '', privacidad: '' },
-  hero: { imagen: null, texto: '', fuente: 'sans', tamano: 'mediano' },
+  hero: {
+    imagen: null,
+    texto: '',
+    fuente: 'sans',
+    tamano: { valor: 40, unidad: 'px' },
+    alturaEscritorio: 480,
+    alturaMovil: 320,
+  },
   carrusel: [],
 };
 
@@ -111,8 +120,19 @@ function validar(config: Configuracion): void {
     if (!/^https?:\/\/[^\s/]+/.test(red)) throw new Error(`La red social debe ser una URL completa: ${red}`);
   });
   if (config.hero.texto.length > 120) throw new Error('El texto del hero supera 120 caracteres.');
-  if (!FUENTES_HERO.includes(config.hero.fuente) || !TAMANOS_HERO.includes(config.hero.tamano)) {
-    throw new Error('La fuente o el tamaño del hero no son válidos.');
+  if (!FUENTES_HERO.some((fuente) => fuente.clave === config.hero.fuente)) {
+    throw new Error('La fuente del hero no es válida.');
+  }
+  const { valor, unidad } = config.hero.tamano;
+  const limites = unidad === 'px' ? [10, 200] : [0.5, 12];
+  if (!Number.isFinite(valor) || valor < limites[0]! || valor > limites[1]!) {
+    throw new Error(`El tamaño del texto debe estar entre ${limites[0]} y ${limites[1]} ${unidad}.`);
+  }
+  if (!Number.isInteger(config.hero.alturaEscritorio) || config.hero.alturaEscritorio < 200 || config.hero.alturaEscritorio > 900) {
+    throw new Error('La altura del hero en escritorio debe estar entre 200 y 900 px.');
+  }
+  if (!Number.isInteger(config.hero.alturaMovil) || config.hero.alturaMovil < 160 || config.hero.alturaMovil > 700) {
+    throw new Error('La altura del hero en móvil debe estar entre 160 y 700 px.');
   }
   if (config.carrusel.length > MAX_DIAPOSITIVAS) {
     throw new Error(`El carrusel admite máximo ${MAX_DIAPOSITIVAS} imágenes.`);
@@ -172,10 +192,12 @@ export async function eliminarArchivoSitio(ruta: string): Promise<void> {
   if (error) throw new Error(`No se pudo eliminar un archivo anterior: ${error.message}`);
 }
 
-const esFuenteHero = (valor: unknown): valor is FuenteHero =>
-  FUENTES_HERO.includes(valor as FuenteHero);
-const esTamanoHero = (valor: unknown): valor is TamanoHero =>
-  TAMANOS_HERO.includes(valor as TamanoHero);
+const esTamanoGuardado = (valor: unknown): valor is Hero['tamano'] => {
+  const { valor: numero, unidad } = (valor ?? {}) as Partial<Record<'valor' | 'unidad', unknown>>;
+  return typeof numero === 'number' && (unidad === 'px' || unidad === 'em');
+};
+const numeroGuardado = (valor: unknown, base: number): number =>
+  typeof valor === 'number' ? valor : base;
 
 export async function obtenerConfiguracion(): Promise<Configuracion> {
   if (MODO_PRUEBA) return leerPrueba();
@@ -221,8 +243,11 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
     hero: {
       imagen: typeof hero.imagen === 'string' ? hero.imagen : null,
       texto: typeof hero.texto === 'string' ? hero.texto : '',
-      fuente: esFuenteHero(hero.fuente) ? hero.fuente : CONFIGURACION_BASE.hero.fuente,
-      tamano: esTamanoHero(hero.tamano) ? hero.tamano : CONFIGURACION_BASE.hero.tamano,
+      fuente: FUENTES_HERO.some((fuente) => fuente.clave === hero.fuente) ? (hero.fuente as string) : CONFIGURACION_BASE.hero.fuente,
+      // Versiones anteriores guardaban el tamaño como texto ('mediano'); en ese caso se usa el valor base.
+      tamano: esTamanoGuardado(hero.tamano) ? hero.tamano : CONFIGURACION_BASE.hero.tamano,
+      alturaEscritorio: numeroGuardado(hero.alturaEscritorio, CONFIGURACION_BASE.hero.alturaEscritorio),
+      alturaMovil: numeroGuardado(hero.alturaMovil, CONFIGURACION_BASE.hero.alturaMovil),
     },
     carrusel: Array.isArray(carrusel) ? (carrusel as Diapositiva[]) : [],
   };

@@ -16,6 +16,8 @@ interface Props {
   disponible?: boolean;
   noindex?: boolean;
   jsonLd?: object[];
+  // Hojas de estilo externas que la página necesita (por ejemplo, Google Fonts del hero).
+  hojasExternas?: readonly string[];
 }
 
 const { configuracion } = Astro.locals;
@@ -31,6 +33,7 @@ const {
   disponible,
   noindex = false,
   jsonLd = [],
+  hojasExternas = [],
 } = Astro.props;
 
 const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
@@ -55,6 +58,7 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={urlCanonica} />
+    {hojasExternas.map((href) => <link rel="stylesheet" href={href} />)}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />

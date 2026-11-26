@@ -5,6 +5,7 @@ import { obtenerProductos } from '../lib/productos';
 import { CACHE_PUBLICA } from '../lib/cache';
 import { listaProductosJsonLd, organizacionJsonLd, webSiteJsonLd } from '../lib/seo';
 import { urlArchivoSitio } from '../lib/configuracion';
+import { fuenteHero, hojaGoogleFuente } from '../lib/tipografia';
 import labels from '../labels.json';
 
 const { configuracion } = Astro.locals;
@@ -12,12 +13,22 @@ const base = Astro.site ?? Astro.url;
 const productos = await obtenerProductos();
 const { hero, carrusel } = configuracion;
 const imagenHero = hero.imagen ? urlArchivoSitio(hero.imagen) : undefined;
+// Solo se pide la fuente de Google que usa el hero; las del sistema no cargan nada.
+const hojasExternas = [hojaGoogleFuente(hero.fuente)].filter((href): href is string => Boolean(href));
+// Medidas configuradas en el admin: se pasan como variables CSS (ver .hero en global.css).
+const estiloHero = [
+  `--hero-altura-escritorio:${hero.alturaEscritorio}px`,
+  `--hero-altura-movil:${hero.alturaMovil}px`,
+  `--hero-texto-familia:${fuenteHero(hero.fuente).familia}`,
+  `--hero-texto-tamano:${hero.tamano.valor}${hero.tamano.unidad}`,
+].join(';');
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
 <Base
   imagen={imagenHero}
   imagenAlt={hero.texto || configuracion.titulo}
+  hojasExternas={hojasExternas}
   jsonLd={[
     organizacionJsonLd(configuracion, base),
     webSiteJsonLd(configuracion, base),
@@ -26,11 +37,9 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 >
   {
     imagenHero && (
-      <section class="hero" aria-label={configuracion.titulo}>
+      <section class="hero" style={estiloHero} aria-label={configuracion.titulo}>
         <img class="hero-imagen" src={imagenHero} alt="" width="1920" height="800" fetchpriority="high" decoding="async" />
-        {hero.texto && (
-          <p class={`hero-texto fuente-${hero.fuente} tamano-${hero.tamano}`}>{hero.texto}</p>
-        )}
+        {hero.texto && <p class="hero-texto">{hero.texto}</p>}
       </section>
     )
   }
