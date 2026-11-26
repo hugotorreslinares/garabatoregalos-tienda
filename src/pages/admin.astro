@@ -17,6 +17,9 @@ const { configuracion } = Astro.locals;
         <button class="pestana" type="button" role="tab" data-pestana="configuracion">
           {labels.admin.pestanaConfiguracion}
         </button>
+        <button class="pestana" type="button" role="tab" data-pestana="resumen">
+          {labels.admin.pestanaResumen}
+        </button>
         <button class="pestana" type="button" role="tab" data-pestana="productos">
           {labels.admin.pestanaProductos}
         </button>
@@ -87,6 +90,16 @@ const { configuracion } = Astro.locals;
           <textarea name="cssAdicional" rows="8" maxlength="20000">{configuracion.cssAdicional}</textarea>
           <span class="ayuda">{labels.admin.cssAyuda}</span>
         </label>
+        <label class="campo">
+          {labels.admin.legalTerminos}
+          <textarea name="legalTerminos" rows="6" maxlength="50000">{configuracion.legal.terminos}</textarea>
+          <span class="ayuda">{labels.admin.legalAyuda}</span>
+        </label>
+        <label class="campo">
+          {labels.admin.legalPrivacidad}
+          <textarea name="legalPrivacidad" rows="6" maxlength="50000">{configuracion.legal.privacidad}</textarea>
+          <span class="ayuda">{labels.admin.legalAyuda}</span>
+        </label>
         <div class="campo">
           <span>{labels.admin.faqs}</span>
           <div class="faqs" data-faqs></div>
@@ -95,6 +108,28 @@ const { configuracion } = Astro.locals;
         <button class="btn btn-primario" type="submit">{labels.admin.guardarConfiguracion}</button>
         <p data-mensaje-configuracion role="status" hidden></p>
       </form>
+      </div>
+
+      <div data-panel="resumen" hidden>
+        <h2>{labels.admin.resumen}</h2>
+        <dl class="metricas">
+          <div>
+            <dt>{labels.admin.pedidosPagados}</dt>
+            <dd data-pagados>–</dd>
+          </div>
+          <div>
+            <dt>{labels.admin.pedidosPendientes}</dt>
+            <dd data-pendientes>–</dd>
+          </div>
+          <div>
+            <dt>{labels.admin.ventasTotales}</dt>
+            <dd data-ventas>–</dd>
+          </div>
+        </dl>
+        <h3>{labels.admin.ventasUltimos7}</h3>
+        <ul class="lista" data-ventas-dia></ul>
+        <h3>{labels.admin.respaldo}</h3>
+        <p class="ayuda">{labels.admin.respaldoAyuda}</p>
       </div>
 
       <div data-panel="productos">
@@ -137,6 +172,16 @@ const { configuracion } = Astro.locals;
           <label class="opcion">
             <input type="radio" name="disponibilidad" value="agotado" />
             {labels.admin.disponibilidadAgotado}
+          </label>
+          <label class="campo">
+            {labels.admin.stock}
+            <input name="stock" type="number" min="0" step="1" inputmode="numeric" />
+            <span class="ayuda">{labels.admin.stockAyuda}</span>
+          </label>
+          <label class="campo">
+            {labels.admin.variantes}
+            <input name="variantes" />
+            <span class="ayuda">{labels.admin.variantesAyuda}</span>
           </label>
         </fieldset>
 
@@ -185,6 +230,7 @@ const { configuracion } = Astro.locals;
     type Configuracion,
   } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
+  import { obtenerMetricas, type Metricas } from '../lib/metricas';
   import { MAX_FAQS, guardarFaqs, obtenerFaqs, type Faq } from '../lib/faqs';
   import {
     MAX_IMAGENES,
@@ -198,6 +244,8 @@ const { configuracion } = Astro.locals;
     type DatosProducto,
     type Disponibilidad,
     type Producto,
+    parsearVariantes,
+    textoVariantes,
   } from '../lib/productos';
   import { escapar, intentar, requerir, seleccionar } from '../lib/requerir';
   import { observarSesion } from '../lib/sesion';
@@ -340,6 +388,8 @@ const { configuracion } = Astro.locals;
       formulario.querySelector<HTMLInputElement>(`input[name="disponibilidad"][value="${producto.disponibilidad}"]`),
       'disponibilidad',
     ).checked = true;
+    campo<HTMLInputElement>(formulario, 'stock').value = producto.stock === null ? '' : String(producto.stock);
+    campo<HTMLInputElement>(formulario, 'variantes').value = textoVariantes(producto.variantes);
 
     renderizarMiniaturas();
     cancelar.hidden = false;
@@ -352,6 +402,11 @@ const { configuracion } = Astro.locals;
     const nombre = campo<HTMLInputElement>(formulario, 'nombre').value.trim();
     const descripcion = campo<HTMLTextAreaElement>(formulario, 'descripcion').value.trim();
 
+    const inventario = campo<HTMLInputElement>(formulario, 'stock').value;
+    const variantes = parsearVariantes(campo<HTMLInputElement>(formulario, 'variantes').value);
+    // Con variantes, el inventario se lleva por variante.
+    const stock = inventario === '' || variantes.length > 0 ? null : Number(inventario);
+
     const datos: DatosProducto = {
       nombre,
       precio: Number(campo<HTMLInputElement>(formulario, 'precio').value),
@@ -361,6 +416,8 @@ const { configuracion } = Astro.locals;
       descripcionSeo: campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value.trim() || descripcion.slice(0, 160),
       sku: campo<HTMLInputElement>(formulario, 'sku').value.trim() || null,
       disponibilidad: leerDisponibilidad(),
+      stock,
+      variantes,
       imagenesAlt: imagenes.map((imagen) => imagen.alt.trim() || nombre),
     };
 
@@ -403,6 +460,10 @@ const { configuracion } = Astro.locals;
       moneda: campo<HTMLInputElement>(formularioConfiguracion, 'moneda').value.trim().toUpperCase(),
       locale: campo<HTMLInputElement>(formularioConfiguracion, 'locale').value.trim(),
       resenasActivas: campo<HTMLInputElement>(formularioConfiguracion, 'resenas').checked,
+      legal: {
+        terminos: campo<HTMLTextAreaElement>(formularioConfiguracion, 'legalTerminos').value.trim(),
+        privacidad: campo<HTMLTextAreaElement>(formularioConfiguracion, 'legalPrivacidad').value.trim(),
+      },
       negocio: {
         nombre: campo<HTMLInputElement>(formularioConfiguracion, 'negocioNombre').value.trim(),
         ciudad: campo<HTMLInputElement>(formularioConfiguracion, 'negocioCiudad').value.trim(),
@@ -545,12 +606,26 @@ const { configuracion } = Astro.locals;
     }
   });
 
+  function renderizarResumen(metricas: Metricas): void {
+    seleccionar<HTMLElement>('[data-pagados]').textContent = String(metricas.pagados);
+    seleccionar<HTMLElement>('[data-pendientes]').textContent = String(metricas.pendientes);
+    seleccionar<HTMLElement>('[data-ventas]').textContent = formatearPrecio(metricas.ventas, regional);
+    seleccionar<HTMLElement>('[data-ventas-dia]').innerHTML = metricas.ventasPorDia
+      .map((dia) => `<li class="fila-admin"><p>${escapar(dia.dia)}</p><p>${formatearPrecio(dia.ventas, regional)}</p></li>`)
+      .join('');
+  }
+
   observarSesion((usuario) => {
     const esAdmin = usuario?.esAdmin === true;
     sinAcceso.hidden = esAdmin;
     conAcceso.hidden = !esAdmin;
 
     if (esAdmin) {
+      void intentar(
+        async () => renderizarResumen(await obtenerMetricas()),
+        () => mostrarMensaje(labels.error),
+      );
+
       void intentar(async () => {
         productos = await obtenerProductos();
         renderizarLista();

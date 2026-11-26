@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import labels from '../../labels.json';
+import { CACHE_PUBLICA } from '../../lib/cache';
+
+const { configuracion } = Astro.locals;
+const { pagina } = Astro.params;
+
+const textos = {
+  terminos: { titulo: labels.admin.legalTerminos, texto: configuracion.legal.terminos },
+  privacidad: { titulo: labels.admin.legalPrivacidad, texto: configuracion.legal.privacidad },
+} as const;
+
+const seleccion = pagina === 'terminos' || pagina === 'privacidad' ? textos[pagina] : undefined;
+
+// Una página legal sin texto no existe en el sitio.
+if (!seleccion?.texto.trim()) return new Response(labels.producto.noEncontrado, { status: 404 });
+
+Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
+const parrafos = seleccion.texto
+  .split(/\n\s*\n/)
+  .map((parrafo) => parrafo.trim())
+  .filter(Boolean);
+---
+
+<Base titulo={seleccion.titulo} descripcion={seleccion.titulo}>
+  <main class="bloque-seo">
+    <h1>{seleccion.titulo}</h1>
+    {parrafos.map((parrafo) => <p>{parrafo}</p>)}
+  </main>
+</Base>

@@ -2,10 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
 import { formatearFecha, formatearPrecio } from '../../lib/formato';
-import { obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
+import { estaAgotado, obtenerProductoPorSlug, obtenerProductosPorIds } from '../../lib/productos';
 import { obtenerResenas } from '../../lib/resenas';
 import { CACHE_PUBLICA } from '../../lib/cache';
 import { breadcrumbJsonLd, productoJsonLd } from '../../lib/seo';
+import { enlaceWhatsapp } from '../../lib/whatsapp';
 
 const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
@@ -20,9 +21,10 @@ if (!producto) {
   return new Response(labels.producto.noEncontrado, { status: 404 });
 }
 
-const agotado = producto.disponibilidad === 'agotado';
+const agotado = estaAgotado(producto);
 const resenas = configuracion.resenasActivas ? await obtenerResenas(producto.id) : [];
 const url = new URL(`/producto/${producto.slug}`, base).toString();
+const whatsapp = enlaceWhatsapp(configuracion.negocio.telefono, `Hola, me interesa "${producto.nombre}" (${url}).`);
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 const cantidades = Array.from({ length: 10 }, (_, indice) => indice + 1);
 
@@ -76,6 +78,23 @@ const jsonLd = [
       <p>{producto.descripcion}</p>
       <p>{labels.producto.precioUnitario}: {formatearPrecio(producto.precio, configuracion)}</p>
       <p class="disponibilidad">{agotado ? labels.producto.agotado : labels.producto.enExistencia}</p>
+      {
+        producto.stock !== null && !agotado && (
+          <p>{labels.producto.quedan.replace('{n}', String(producto.stock))}</p>
+        )
+      }
+      {
+        producto.variantes.length > 0 && (
+          <label class="campo">
+            {labels.producto.variante}
+            <select data-variante>
+              {producto.variantes
+                .filter((variante) => variante.stock !== 0)
+                .map((variante) => <option value={variante.nombre}>{variante.nombre}</option>)}
+            </select>
+          </label>
+        )
+      }
       <label class="campo">
         {labels.producto.cantidad}
         <select data-cantidad>
@@ -89,6 +108,13 @@ const jsonLd = [
       <button class="btn btn-primario" data-agregar disabled={agotado}>
         {agotado ? labels.producto.agotado : labels.producto.agregar}
       </button>
+      {
+        whatsapp && (
+          <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+            {labels.producto.preguntarWhatsapp}
+          </a>
+        )
+      }
     </div>
   </main>
 
@@ -159,7 +185,7 @@ const jsonLd = [
   boton.addEventListener('click', () => {
     if (agotado) return;
 
-    agregarAlCarrito(id, Number(cantidad.value));
+    agregarAlCarrito(id, Number(cantidad.value), document.querySelector<HTMLSelectElement>('[data-variante]')?.value ?? '');
     boton.textContent = labels.producto.agregado;
     setTimeout(() => {
       boton.textContent = labels.producto.agregar;

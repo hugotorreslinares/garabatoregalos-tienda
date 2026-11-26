@@ -23,6 +23,13 @@ export type Configuracion = {
   readonly creditos: string;
   readonly tituloCatalogo: string;
   readonly descripcionInicio: string;
+  // Textos legales en HTML plano (vacío = la página no se muestra).
+  readonly legal: Legal;
+};
+
+export type Legal = {
+  readonly terminos: string;
+  readonly privacidad: string;
 };
 
 export const CONFIGURACION_BASE: Configuracion = {
@@ -36,6 +43,7 @@ export const CONFIGURACION_BASE: Configuracion = {
   creditos: '',
   tituloCatalogo: 'Catálogo',
   descripcionInicio: '',
+  legal: { terminos: '', privacidad: '' },
 };
 
 const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
@@ -54,7 +62,7 @@ function leerPrueba(): Configuracion {
   if (typeof localStorage === 'undefined') return CONFIGURACION_BASE;
 
   const guardado = localStorage.getItem(CLAVE_PRUEBA);
-  return guardado ? JSON.parse(guardado) : CONFIGURACION_BASE;
+  return guardado ? { ...CONFIGURACION_BASE, ...JSON.parse(guardado) } : CONFIGURACION_BASE;
 }
 
 function validar(config: Configuracion): void {
@@ -70,6 +78,9 @@ function validar(config: Configuracion): void {
     throw new Error('El título del catálogo debe tener entre 1 y 60 caracteres.');
   }
   if (config.descripcionInicio.length > 160) throw new Error('La descripción de inicio supera 160 caracteres.');
+  if (config.legal.terminos.length > 50000 || config.legal.privacidad.length > 50000) {
+    throw new Error('Los textos legales no pueden superar 50000 caracteres.');
+  }
   config.negocio.redes.forEach((red) => {
     if (!/^https?:\/\/[^\s/]+/.test(red)) throw new Error(`La red social debe ser una URL completa: ${red}`);
   });
@@ -150,6 +161,10 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
     creditos: texto('creditos', CONFIGURACION_BASE.creditos),
     tituloCatalogo: texto('titulo_catalogo', CONFIGURACION_BASE.tituloCatalogo),
     descripcionInicio: texto('descripcion_inicio', CONFIGURACION_BASE.descripcionInicio),
+    legal: {
+      terminos: (valores.get('legal') as Partial<Legal> | undefined)?.terminos ?? '',
+      privacidad: (valores.get('legal') as Partial<Legal> | undefined)?.privacidad ?? '',
+    },
   };
 }
 
@@ -172,6 +187,7 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'creditos', valor: config.creditos },
     { clave: 'titulo_catalogo', valor: config.tituloCatalogo },
     { clave: 'descripcion_inicio', valor: config.descripcionInicio },
+    { clave: 'legal', valor: config.legal },
   ]);
 
   if (error) throw new Error(`No se pudo guardar la configuración: ${error.message}`);

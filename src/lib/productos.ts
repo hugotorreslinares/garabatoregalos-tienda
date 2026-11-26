@@ -9,7 +9,7 @@ const MAX_LADO_IMAGEN = 1600;
 const BUCKET = 'productos';
 const CLAVE_PRUEBA = 'productos-prueba';
 const COLUMNAS =
-  'id, nombre, precio, descripcion, slug, titulo_seo, descripcion_seo, sku, disponibilidad, imagenes, imagenes_alt';
+  'id, nombre, precio, descripcion, slug, titulo_seo, descripcion_seo, sku, disponibilidad, stock, variantes, imagenes, imagenes_alt';
 const EXTENSIONES: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -20,6 +20,8 @@ const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
 
 export const DISPONIBILIDADES = ['en_existencia', 'agotado'] as const;
 export type Disponibilidad = (typeof DISPONIBILIDADES)[number];
+
+export type Variante = { readonly nombre: string; readonly stock: number | null };
 
 // Forma de la fila en la base de datos.
 export type FilaProducto = {
@@ -32,6 +34,9 @@ export type FilaProducto = {
   descripcion_seo: string;
   sku: string | null;
   disponibilidad: Disponibilidad;
+  // null = no se controla inventario.
+  stock?: number | null;
+  variantes?: Variante[];
   // Rutas en el bucket 'productos' (en modo prueba, data URLs).
   imagenes: string[];
   imagenes_alt: string[];
@@ -47,6 +52,8 @@ export type Producto = {
   readonly descripcionSeo: string;
   readonly sku: string | null;
   readonly disponibilidad: Disponibilidad;
+  readonly stock: number | null;
+  readonly variantes: readonly Variante[];
   readonly rutas: readonly string[];
   readonly imagenes: readonly string[];
   readonly imagenesAlt: readonly string[];
@@ -61,6 +68,8 @@ export type DatosProducto = {
   readonly descripcionSeo: string;
   readonly sku: string | null;
   readonly disponibilidad: Disponibilidad;
+  readonly stock: number | null;
+  readonly variantes: readonly Variante[];
   readonly imagenesAlt: readonly string[];
 };
 
@@ -80,6 +89,8 @@ function aProducto(fila: FilaProducto): Producto {
     descripcionSeo: fila.descripcion_seo,
     sku: fila.sku,
     disponibilidad: fila.disponibilidad,
+    stock: fila.stock ?? null,
+    variantes: fila.variantes ?? [],
     rutas: fila.imagenes,
     imagenes: fila.imagenes.map(urlImagen),
     imagenesAlt: fila.imagenes_alt,
@@ -97,6 +108,8 @@ function filaDesdeDatos(id: number, datos: DatosProducto, rutas: readonly string
     descripcion_seo: datos.descripcionSeo,
     sku: datos.sku,
     disponibilidad: datos.disponibilidad,
+    stock: datos.stock,
+    variantes: [...datos.variantes],
     imagenes: [...rutas],
     imagenes_alt: [...datos.imagenesAlt],
   };
@@ -112,9 +125,41 @@ function columnasDesdeDatos(datos: DatosProducto, rutas: readonly string[]) {
     descripcion_seo: datos.descripcionSeo,
     sku: datos.sku,
     disponibilidad: datos.disponibilidad,
+    stock: datos.stock,
+    variantes: [...datos.variantes],
     imagenes: [...rutas],
     imagenes_alt: [...datos.imagenesAlt],
   };
+}
+
+// Agotado si lo marcó el administrador o si no queda inventario (en cada variante, si las tiene).
+export function estaAgotado(producto: Pick<Producto, 'disponibilidad' | 'stock' | 'variantes'>): boolean {
+  if (producto.disponibilidad === 'agotado') return true;
+  if (producto.variantes.length > 0) return producto.variantes.every((variante) => variante.stock === 0);
+  return producto.stock === 0;
+}
+
+// Stock de la línea: el de la variante elegida o el del producto. null = sin control de inventario.
+export function stockDeLinea(producto: Producto, variante: string): number | null {
+  if (variante === '') return producto.stock;
+  return producto.variantes.find((item) => item.nombre === variante)?.stock ?? null;
+}
+
+// Formato del administrador: "S:3, M:5, L" (sin número = sin control de inventario).
+export function parsearVariantes(texto: string): Variante[] {
+  return texto
+    .split(',')
+    .map((parte) => parte.trim())
+    .filter(Boolean)
+    .map((parte) => {
+      const [nombre = '', stock, ...resto] = parte.split(':').map((valor) => valor.trim());
+      if (resto.length > 0) throw new Error(`Variante no válida: "${parte}". Usa el formato Nombre:cantidad.`);
+      return { nombre, stock: stock ? Number(stock) : null };
+    });
+}
+
+export function textoVariantes(variantes: readonly Variante[]): string {
+  return variantes.map((variante) => (variante.stock === null ? variante.nombre : `${variante.nombre}:${variante.stock}`)).join(', ');
 }
 
 function filasPrueba(): FilaProducto[] {
@@ -145,6 +190,21 @@ function validar(datos: DatosProducto, rutas: readonly string[]): void {
     throw new Error('La descripción SEO debe tener entre 50 y 160 caracteres.');
   }
   if (!DISPONIBILIDADES.includes(datos.disponibilidad)) throw new Error('Disponibilidad no válida.');
+  if (datos.stock !== null && (!Number.isInteger(datos.stock) || datos.stock < 0)) {
+    throw new Error('El inventario debe ser un número entero mayor o igual a 0, o quedar vacío.');
+  }
+  if (datos.variantes.length > 20) throw new Error('Un producto puede tener máximo 20 variantes.');
+  if (datos.variantes.length > 0 && datos.stock !== null) {
+    throw new Error('Con variantes, el inventario se indica en cada variante.');
+  }
+  if (datos.variantes.some((variante) => !variante.nombre.trim() || variante.nombre.length > 30)) {
+    throw new Error('Cada variante debe tener entre 1 y 30 caracteres.');
+  }
+  if (datos.variantes.some((variante) => variante.stock !== null && (!Number.isInteger(variante.stock) || variante.stock < 0))) {
+    throw new Error('El inventario de cada variante debe ser un entero mayor o igual a 0, o quedar vacío.');
+  }
+  const nombres = datos.variantes.map((variante) => variante.nombre);
+  if (new Set(nombres).size !== nombres.length) throw new Error('Las variantes no pueden repetirse.');
   if (rutas.length === 0) throw new Error('Sube al menos una imagen.');
   if (rutas.length > MAX_IMAGENES) throw new Error(`Máximo ${MAX_IMAGENES} imágenes por producto.`);
   if (datos.imagenesAlt.length !== rutas.length || datos.imagenesAlt.some((alt) => !alt.trim())) {

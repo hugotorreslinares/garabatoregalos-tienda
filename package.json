@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "admin:asignar": "node scripts/asignar-admin.mjs",
-    "instalar": "node scripts/instalar.mjs"
+    "instalar": "node scripts/instalar.mjs",
+    "respaldo": "node scripts/respaldo.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.20",

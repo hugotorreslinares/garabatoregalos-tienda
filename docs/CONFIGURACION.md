@@ -26,6 +26,7 @@ Nunca subir `.env` (ya está en `.gitignore`). Las claves `PUBLIC_*` son públic
 
 - Instalaciones nuevas: `schema.sql` basta; después de crear las tablas, ejecutar `supabase/migracion-auth.sql` (hook de acceso y claves de configuración).
 - Bases anteriores: ejecutar las migraciones que falten en este orden: `migracion-admin.sql`, `migracion-seo.sql`, `migracion-faqs-globales.sql`, `migracion-sitio.sql`, `migracion-pagos.sql`, `migracion-auth.sql`. Revisar cada una antes de ejecutarla.
+- Funciones nuevas (ejecutar en este orden, después de las anteriores): `migracion-variantes.sql`, `migracion-inventario.sql`, `migracion-favoritos-variante.sql`, `migracion-metricas.sql`. Sin `migracion-inventario.sql` fallan los pedidos y los pagos, porque el checkout llama a `crear_pedido` y el webhook a `registrar_pago`.
 
 ## 4. Verificar
 
@@ -38,8 +39,9 @@ Con `PUBLIC_MODO_PRUEBA=true` no hace falta Supabase: cualquier correo y contras
 
 ## 5. Modelo de datos
 
-- `favoritos(user_id, producto_id)`: clave primaria compuesta. "Guardar en favoritos" desde el carrito inserta aquí y quita del carrito. "Quitar de favoritos" borra la fila.
-- `pedidos(id, user_id, total, creado_en)` y `pedido_items(pedido_id, producto_id, nombre, cantidad, precio_unitario)`: `nombre` y `precio_unitario` son copia al momento de la compra.
+- `favoritos(user_id, producto_id, variante)`: clave primaria compuesta. "Guardar en favoritos" desde el carrito inserta aquí con la variante elegida y quita del carrito. "Quitar de favoritos" borra la fila.
+- `pedidos` y `pedido_items(pedido_id, producto_id, nombre, variante, cantidad, precio_unitario)`: se crean en una sola transacción con `crear_pedido`. `nombre` y `precio_unitario` son copia al momento de la compra.
+- Inventario: `productos.stock` (sin variantes) y `productos.variantes` (`[{nombre, stock}]`). Al crear un pedido se descuentan las unidades reservadas por pedidos pendientes de los últimos 30 minutos. Al pagar (`registrar_pago`, idempotente) se descuenta el stock real.
 - El carrito sigue en `localStorage` (no sincronizado con la cuenta).
 
 ## 6. Administradores

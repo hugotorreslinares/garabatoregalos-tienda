@@ -38,11 +38,13 @@ export const POST: APIRoute = async ({ request }) => {
     const montoCoincide = transaccion.amount_in_cents === Math.round(Number(pedido.total) * 100);
     const estadoFinal = montoCoincide ? estado : 'error';
 
-    const { error: errorActualizar } = await db
-      .from('pedidos')
-      .update({ estado: estadoFinal, transaccion_id: transaccion.id })
-      .eq('id', pedido.id);
-    if (errorActualizar) throw new Error(`No se pudo actualizar el pedido: ${errorActualizar.message}`);
+    // Estado y descuento de inventario en una sola transacción (función registrar_pago).
+    const { error: errorActualizar } = await db.rpc('registrar_pago', {
+      p_pedido_id: pedido.id,
+      p_estado: estadoFinal,
+      p_transaccion_id: transaccion.id,
+    });
+    if (errorActualizar) throw new Error(`No se pudo registrar el pago: ${errorActualizar.message}`);
 
     if (!montoCoincide) console.error(`Monto no coincide en pedido ${pedido.id} (transacción ${transaccion.id})`);
     return new Response(null, { status: 200 });

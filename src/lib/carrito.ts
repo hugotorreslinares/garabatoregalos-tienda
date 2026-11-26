@@ -1,6 +1,7 @@
 import { seleccionar } from './requerir';
 
-export type ItemCarrito = { readonly id: number; readonly cantidad: number };
+// Una línea se identifica por producto y variante ('' si el producto no tiene variantes).
+export type ItemCarrito = { readonly id: number; readonly cantidad: number; readonly variante?: string };
 
 const CLAVE = 'carrito';
 
@@ -13,19 +14,24 @@ function guardarCarrito(items: ItemCarrito[]): void {
   actualizarBadge();
 }
 
-export function agregarAlCarrito(id: number, cantidad: number): void {
+const esMismaLinea = (item: ItemCarrito, id: number, variante: string): boolean =>
+  item.id === id && (item.variante ?? '') === variante;
+
+export function agregarAlCarrito(id: number, cantidad: number, variante = ''): void {
   const items = leerCarrito();
-  const existente = items.find((item) => item.id === id);
+  const existente = items.find((item) => esMismaLinea(item, id, variante));
   const actualizados = existente
-    ? items.map((item) => (item.id === id ? { id, cantidad: item.cantidad + cantidad } : item))
-    : [...items, { id, cantidad }];
+    ? items.map((item) =>
+        esMismaLinea(item, id, variante) ? { ...item, cantidad: item.cantidad + cantidad } : item,
+      )
+    : [...items, { id, cantidad, variante }];
 
   guardarCarrito(actualizados);
   pulsarBadge();
 }
 
-export function eliminarDelCarrito(id: number): void {
-  guardarCarrito(leerCarrito().filter((item) => item.id !== id));
+export function eliminarDelCarrito(id: number, variante = ''): void {
+  guardarCarrito(leerCarrito().filter((item) => !esMismaLinea(item, id, variante)));
 }
 
 export function actualizarBadge(): void {

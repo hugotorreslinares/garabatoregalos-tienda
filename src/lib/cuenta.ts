@@ -77,51 +77,59 @@ export async function obtenerPedidos(uid: string): Promise<Pedido[]> {
   }));
 }
 
-const claveFavoritosPrueba = (uid: string): string => `favoritos-prueba:${uid}`;
+// Un favorito es un producto con su variante ('' si no tiene).
+export type Favorito = { readonly productoId: number; readonly variante: string };
 
-function leerFavoritosPrueba(uid: string): number[] {
+const claveFavoritosPrueba = (uid: string): string => `favoritos-variantes-prueba:${uid}`;
+
+function leerFavoritosPrueba(uid: string): Favorito[] {
   return JSON.parse(localStorage.getItem(claveFavoritosPrueba(uid)) ?? '[]');
 }
 
-function guardarFavoritosPrueba(uid: string, ids: number[]): void {
-  localStorage.setItem(claveFavoritosPrueba(uid), JSON.stringify(ids));
+function guardarFavoritosPrueba(uid: string, favoritos: Favorito[]): void {
+  localStorage.setItem(claveFavoritosPrueba(uid), JSON.stringify(favoritos));
 }
 
-export async function obtenerIdsFavoritos(uid: string): Promise<number[]> {
+const esMismoFavorito = (favorito: Favorito, productoId: number, variante: string): boolean =>
+  favorito.productoId === productoId && favorito.variante === variante;
+
+export async function obtenerFavoritos(uid: string): Promise<Favorito[]> {
   if (MODO_PRUEBA) return leerFavoritosPrueba(uid);
 
   const { data, error } = await supabase
     .from('favoritos')
-    .select('producto_id')
+    .select('producto_id, variante')
     .eq('user_id', uid)
-    .returns<{ producto_id: number }[]>();
+    .returns<{ producto_id: number; variante: string }[]>();
 
   if (error) throw new Error(`No se pudieron cargar los favoritos: ${error.message}`);
-  return data.map((fila) => fila.producto_id);
+  return data.map((fila) => ({ productoId: fila.producto_id, variante: fila.variante }));
 }
 
-export async function agregarFavorito(uid: string, productoId: number): Promise<void> {
+export async function agregarFavorito(uid: string, productoId: number, variante = ''): Promise<void> {
   if (MODO_PRUEBA) {
-    const ids = leerFavoritosPrueba(uid);
-    if (!ids.includes(productoId)) guardarFavoritosPrueba(uid, [...ids, productoId]);
+    const favoritos = leerFavoritosPrueba(uid);
+    if (!favoritos.some((favorito) => esMismoFavorito(favorito, productoId, variante))) {
+      guardarFavoritosPrueba(uid, [...favoritos, { productoId, variante }]);
+    }
     return;
   }
 
   const { error } = await supabase
     .from('favoritos')
     .upsert(
-      { user_id: uid, producto_id: productoId },
-      { onConflict: 'user_id,producto_id', ignoreDuplicates: true },
+      { user_id: uid, producto_id: productoId, variante },
+      { onConflict: 'user_id,producto_id,variante', ignoreDuplicates: true },
     );
 
   if (error) throw new Error(`No se pudo agregar a favoritos: ${error.message}`);
 }
 
-export async function quitarFavorito(uid: string, productoId: number): Promise<void> {
+export async function quitarFavorito(uid: string, productoId: number, variante = ''): Promise<void> {
   if (MODO_PRUEBA) {
     guardarFavoritosPrueba(
       uid,
-      leerFavoritosPrueba(uid).filter((id) => id !== productoId),
+      leerFavoritosPrueba(uid).filter((favorito) => !esMismoFavorito(favorito, productoId, variante)),
     );
     return;
   }
@@ -130,7 +138,8 @@ export async function quitarFavorito(uid: string, productoId: number): Promise<v
     .from('favoritos')
     .delete()
     .eq('user_id', uid)
-    .eq('producto_id', productoId);
+    .eq('producto_id', productoId)
+    .eq('variante', variante);
 
   if (error) throw new Error(`No se pudo quitar de favoritos: ${error.message}`);
 }

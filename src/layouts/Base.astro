@@ -3,6 +3,7 @@ import labels from '../labels.json';
 import '../styles/global.css';
 import { urlLogo } from '../lib/configuracion';
 import { redesSociales } from '../lib/redes';
+import { enlaceWhatsapp } from '../lib/whatsapp';
 import { serializarJson } from '../lib/seo';
 
 interface Props {
@@ -33,6 +34,7 @@ const {
 const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const anio = new Date().getFullYear();
 const redes = redesSociales(configuracion.negocio.redes);
+const whatsapp = enlaceWhatsapp(configuracion.negocio.telefono);
 const logo = configuracion.logo ? urlLogo(configuracion.logo) : null;
 // Las redes sociales necesitan una URL absoluta; las data URL (modo prueba) no sirven.
 const imagenCompartir = imagen ?? (logo && !logo.startsWith('data:') ? logo : undefined);
@@ -115,6 +117,9 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
         )
       }
       <p><a class="enlace" href="/preguntas-frecuentes">{labels.seo.faq}</a></p>
+      {whatsapp && <p><a class="enlace" href={whatsapp} target="_blank" rel="noopener noreferrer">{labels.producto.preguntarWhatsapp}</a></p>}
+      {configuracion.legal.terminos.trim() && <p><a class="enlace" href="/legal/terminos">{labels.admin.legalTerminos}</a></p>}
+      {configuracion.legal.privacidad.trim() && <p><a class="enlace" href="/legal/privacidad">{labels.admin.legalPrivacidad}</a></p>}
       <p>
         <label class="tema">
           {labels.tema.etiqueta}

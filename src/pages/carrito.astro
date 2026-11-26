@@ -36,32 +36,33 @@ import labels from '../labels.json';
   const regional = leerConfiguracionEnPagina();
 
   let usuario: Usuario | null = null;
-  let lineasPagables: { id: number; cantidad: number }[] = [];
+  let lineasPagables: { id: number; cantidad: number; variante: string }[] = [];
 
   async function renderizar(): Promise<void> {
     const items = leerCarrito();
     const productos = items.length > 0 ? await obtenerProductosPorIds(items.map((item) => item.id)) : [];
 
     // Los productos eliminados desde el admin no se muestran.
-    const filas = items.flatMap(({ id, cantidad }) => {
+    const filas = items.flatMap(({ id, cantidad, variante = '' }) => {
       const producto = productos.find((p) => p.id === id);
-      return producto ? [{ producto, cantidad, subtotal: producto.precio * cantidad }] : [];
+      return producto ? [{ producto, cantidad, variante, subtotal: producto.precio * cantidad }] : [];
     });
 
-    lineasPagables = filas.map(({ producto, cantidad }) => ({ id: producto.id, cantidad }));
+    lineasPagables = filas.map(({ producto, cantidad, variante }) => ({ id: producto.id, cantidad, variante }));
     pagar.hidden = !usuario || filas.length === 0;
 
     lista.innerHTML = filas
       .map(
-        ({ producto, cantidad, subtotal }) => `
+        ({ producto, cantidad, variante, subtotal }) => `
           <li class="fila">
             <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.imagenesAlt[0] ?? producto.nombre)}" />
             <div>
               <h2>${escapar(producto.nombre)}</h2>
+              ${variante ? `<p>${labels.producto.variante}: ${escapar(variante)}</p>` : ''}
               <p>${labels.carrito.cantidad}: ${cantidad}</p>
               <p>${formatearPrecio(subtotal, regional)}</p>
-              ${usuario ? `<button class="enlace" data-guardar="${producto.id}">${labels.carrito.guardar}</button>` : ''}
-              <button class="enlace" data-eliminar="${producto.id}">${labels.carrito.eliminar}</button>
+              ${usuario ? `<button class="enlace" data-guardar="${producto.id}" data-variante="${escapar(variante)}">${labels.carrito.guardar}</button>` : ''}
+              <button class="enlace" data-eliminar="${producto.id}" data-variante="${escapar(variante)}">${labels.carrito.eliminar}</button>
             </div>
           </li>`,
       )
@@ -79,21 +80,21 @@ import labels from '../labels.json';
   }
 
   lista.addEventListener('click', (evento) => {
-    const { guardar, eliminar } = (evento.target as HTMLElement).dataset;
+    const { guardar, eliminar, variante = '' } = (evento.target as HTMLElement).dataset;
     error.hidden = true;
 
     if (guardar && usuario) {
       const id = Number(guardar);
       const uid = usuario.uid;
       void intentar(async () => {
-        await agregarFavorito(uid, id);
-        eliminarDelCarrito(id);
+        await agregarFavorito(uid, id, variante);
+        eliminarDelCarrito(id, variante);
         await renderizar();
       }, mostrarError);
     }
 
     if (eliminar) {
-      eliminarDelCarrito(Number(eliminar));
+      eliminarDelCarrito(Number(eliminar), variante);
       void intentar(renderizar, mostrarError);
     }
   });

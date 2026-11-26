@@ -33,7 +33,7 @@ import labels from '../labels.json';
   import labels from '../labels.json';
   import { agregarAlCarrito } from '../lib/carrito';
   import { leerConfiguracionEnPagina } from '../lib/configuracion';
-  import { quitarFavorito, obtenerIdsFavoritos, obtenerPedidos } from '../lib/cuenta';
+  import { quitarFavorito, obtenerFavoritos, obtenerPedidos } from '../lib/cuenta';
   import { formatearFecha, formatearPrecio } from '../lib/formato';
   import { obtenerProductosPorIds } from '../lib/productos';
   import { cerrarSesion, observarSesion } from '../lib/sesion';
@@ -58,8 +58,13 @@ import labels from '../labels.json';
   }
 
   async function renderizar(uid: string): Promise<void> {
-    const [pedidos, ids] = await Promise.all([obtenerPedidos(uid), obtenerIdsFavoritos(uid)]);
-    const favoritos = ids.length > 0 ? await obtenerProductosPorIds(ids) : [];
+    const [pedidos, favoritos] = await Promise.all([obtenerPedidos(uid), obtenerFavoritos(uid)]);
+    const ids = [...new Set(favoritos.map((favorito) => favorito.productoId))];
+    const productos = ids.length > 0 ? await obtenerProductosPorIds(ids) : [];
+    const filas = favoritos.flatMap(({ productoId, variante }) => {
+      const producto = productos.find((item) => item.id === productoId);
+      return producto ? [{ producto, variante }] : [];
+    });
 
     pedidosLista.innerHTML = pedidos
       .map(
@@ -73,33 +78,34 @@ import labels from '../labels.json';
       .join('');
     pedidosVacio.hidden = pedidos.length > 0;
 
-    favoritosLista.innerHTML = favoritos
+    favoritosLista.innerHTML = filas
       .map(
-        (producto) => `
+        ({ producto, variante }) => `
           <li class="fila">
             <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.imagenesAlt[0] ?? producto.nombre)}" />
             <div>
               <h3>${escapar(producto.nombre)}</h3>
+              ${variante ? `<p>${labels.producto.variante}: ${escapar(variante)}</p>` : ''}
               <p>${formatearPrecio(producto.precio, regional)}</p>
-              <button class="enlace" data-agregar="${producto.id}">${labels.cuenta.agregarAlCarrito}</button>
-              <button class="enlace" data-quitar="${producto.id}">${labels.cuenta.quitar}</button>
+              <button class="enlace" data-agregar="${producto.id}" data-variante="${escapar(variante)}">${labels.cuenta.agregarAlCarrito}</button>
+              <button class="enlace" data-quitar="${producto.id}" data-variante="${escapar(variante)}">${labels.cuenta.quitar}</button>
             </div>
           </li>`,
       )
       .join('');
-    favoritosVacio.hidden = favoritos.length > 0;
+    favoritosVacio.hidden = filas.length > 0;
   }
 
   favoritosLista.addEventListener('click', (evento) => {
-    const { agregar, quitar } = (evento.target as HTMLElement).dataset;
+    const { agregar, quitar, variante = '' } = (evento.target as HTMLElement).dataset;
     error.hidden = true;
 
-    if (agregar) agregarAlCarrito(Number(agregar), 1);
+    if (agregar) agregarAlCarrito(Number(agregar), 1, variante);
 
     if (quitar && uidActual) {
       const uid = uidActual;
       void intentar(async () => {
-        await quitarFavorito(uid, Number(quitar));
+        await quitarFavorito(uid, Number(quitar), variante);
         await renderizar(uid);
       }, mostrarError);
     }
