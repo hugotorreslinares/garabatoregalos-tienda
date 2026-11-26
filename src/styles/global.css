@@ -482,7 +482,7 @@ input {
 .admin {
   display: grid;
   gap: 16px;
-  max-width: 720px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
 }
@@ -490,6 +490,23 @@ input {
 .formulario-producto {
   display: grid;
   gap: 16px;
+}
+
+/* Escritorio: los campos cortos van en dos columnas; los textos largos ocupan el ancho completo. */
+@media (min-width: 900px) {
+  .formulario-producto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .formulario-producto > .paso,
+  .formulario-producto > .campo:has(textarea),
+  .formulario-producto > .acciones,
+  .formulario-producto > .barra-fija,
+  .formulario-producto > .seo,
+  .formulario-producto > div:not(.paso) {
+    grid-column: 1 / -1;
+  }
 }
 
 .paso {
@@ -571,6 +588,7 @@ textarea {
 
 .fila-admin {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
@@ -649,6 +667,7 @@ textarea {
 
 .pestanas {
   display: flex;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--tinta);
 }
 
@@ -749,5 +768,22 @@ textarea {
     max-width: 1200px;
     margin: 0 auto;
     padding: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .catalogo {
+    max-width: 1200px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .carrusel-inicio {
+    max-width: 1200px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .catalogo {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
