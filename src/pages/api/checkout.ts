@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { identidadDesdeAuthorization } from '../../lib/identidad';
 import { nuevaReferencia, urlCheckout } from '../../lib/pagos';
+import { leerComprador, type Comprador } from '../../lib/comprador';
 import { estaAgotado, obtenerProductosPorIds, stockDeLinea, type Producto } from '../../lib/productos';
 import { requerir } from '../../lib/requerir';
 import { supabaseServidor } from '../../lib/servidor-db';
@@ -70,15 +71,17 @@ async function resolverLineas(lineas: readonly Linea[]): Promise<LineaPedido[] |
 
 // Pedido e items en una sola transacción (RPC crear_pedido). false si otra compra agotó el stock antes.
 async function crearPedido(
-  userId: string,
+  userId: string | null,
   referencia: string,
   total: number,
   lineas: readonly LineaPedido[],
+  comprador: Comprador | null,
 ): Promise<boolean> {
   const { error } = await supabaseServidor().rpc('crear_pedido', {
     p_user_id: userId,
     p_referencia: referencia,
     p_total: total,
+    p_cliente: comprador,
     p_lineas: lineas.map(({ producto, cantidad, variante }) => ({
       producto_id: producto.id,
       nombre: variante ? `${producto.nombre} (${variante})` : producto.nombre,
@@ -93,11 +96,18 @@ async function crearPedido(
 }
 
 export const POST: APIRoute = async ({ request, url }) => {
-  const identidad = await identidadDesdeAuthorization(request.headers.get('Authorization'));
-  if (!identidad) return respuesta({ error: 'Inicia sesión para pagar.' }, 401);
-
-  const lineas = leerLineas(await request.json().catch(() => null));
+  const cuerpo = await request.json().catch(() => null);
+  const lineas = leerLineas(cuerpo);
   if (!lineas) return respuesta({ error: 'El carrito no es válido.' }, 400);
+
+  // Con sesión, el pedido queda asociado a la cuenta; sin sesión, a los datos que escribe el cliente.
+  const identidad = await identidadDesdeAuthorization(request.headers.get('Authorization'));
+  let comprador: Comprador | null = null;
+  if (!identidad) {
+    const datos = leerComprador((cuerpo as { cliente?: unknown } | null)?.cliente);
+    if (typeof datos === 'string') return respuesta({ error: datos }, 400);
+    comprador = datos;
+  }
 
   try {
     const resueltas = await resolverLineas(lineas);
@@ -106,13 +116,13 @@ export const POST: APIRoute = async ({ request, url }) => {
     const total = resueltas.reduce((suma, { producto, cantidad }) => suma + producto.precio * cantidad, 0);
     const montoCentavos = Math.round(total * 100);
     const referencia = nuevaReferencia();
-    const urlRedireccion = new URL(`/cuenta?pedido=${referencia}`, url.origin).toString();
+    const urlRedireccion = new URL(`/pedido/${referencia}`, url.origin).toString();
 
     if (MODO_PRUEBA) {
-      return respuesta({ url: `${urlRedireccion}&prueba=1` }, 200);
+      return respuesta({ url: `${urlRedireccion}?prueba=1` }, 200);
     }
 
-    const creado = await crearPedido(identidad.uid, referencia, total, resueltas);
+    const creado = await crearPedido(identidad?.uid ?? null, referencia, total, resueltas, comprador);
     if (!creado) {
       return respuesta({ error: 'Alguno de los productos ya no tiene stock suficiente. Revisa tu carrito.' }, 409);
     }

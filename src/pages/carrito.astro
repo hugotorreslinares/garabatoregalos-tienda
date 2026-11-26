@@ -12,6 +12,25 @@ import labels from '../labels.json';
       <span>{labels.carrito.total}</span>
       <span data-total></span>
     </div>
+    <form class="formulario-producto" data-datos-cliente hidden>
+      <h2>{labels.pago.datosCliente}</h2>
+      <label class="campo">
+        {labels.pago.nombre}
+        <input name="nombre" autocomplete="name" required minlength="2" maxlength="80" />
+      </label>
+      <label class="campo">
+        {labels.pago.correo}
+        <input name="correo" type="email" autocomplete="email" required maxlength="120" />
+      </label>
+      <label class="campo">
+        {labels.pago.telefono}
+        <input name="telefono" type="tel" autocomplete="tel" required maxlength="20" />
+      </label>
+      <label class="campo">
+        {labels.pago.direccion}
+        <textarea name="direccion" rows="2" autocomplete="street-address" required minlength="5" maxlength="200"></textarea>
+      </label>
+    </form>
     <button class="boton" data-pagar hidden>{labels.pago.pagar}</button>
     <p data-error-pago role="alert" hidden></p>
   </main>
@@ -32,6 +51,7 @@ import labels from '../labels.json';
   const total = seleccionar<HTMLElement>('[data-total]');
   const error = seleccionar<HTMLElement>('[data-error]');
   const pagar = seleccionar<HTMLButtonElement>('[data-pagar]');
+  const datosCliente = seleccionar<HTMLFormElement>('[data-datos-cliente]');
   const errorPago = seleccionar<HTMLElement>('[data-error-pago]');
   const regional = leerConfiguracionEnPagina();
 
@@ -49,7 +69,8 @@ import labels from '../labels.json';
     });
 
     lineasPagables = filas.map(({ producto, cantidad, variante }) => ({ id: producto.id, cantidad, variante }));
-    pagar.hidden = !usuario || filas.length === 0;
+    pagar.hidden = filas.length === 0;
+    datosCliente.hidden = Boolean(usuario) || filas.length === 0;
 
     lista.innerHTML = filas
       .map(
@@ -99,19 +120,29 @@ import labels from '../labels.json';
     }
   });
 
+  // Sin sesión, la compra exige los datos del comprador; con sesión, el pedido va a la cuenta.
+  function datosDelComprador(): Record<string, string> | null {
+    if (usuario) return null;
+    if (!datosCliente.reportValidity()) throw new Error(labels.pago.revisaDatos);
+    return Object.fromEntries(new FormData(datosCliente)) as Record<string, string>;
+  }
+
   pagar.addEventListener('click', () => {
     errorPago.hidden = true;
     pagar.disabled = true;
 
     void (async () => {
       try {
+        const cliente = datosDelComprador();
         const token = await obtenerTokenSesion();
-        if (!token) throw new Error(labels.pago.iniciarSesion);
 
         const respuesta = await fetch('/api/checkout', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ items: lineasPagables }),
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ items: lineasPagables, cliente }),
         });
         const datos = (await respuesta.json()) as { url?: string; error?: string };
         if (!respuesta.ok || !datos.url) throw new Error(datos.error ?? labels.pago.errorPago);

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import labels from '../../labels.json';
+import { formatearFecha, formatearPrecio } from '../../lib/formato';
+import { obtenerPedidoPublico } from '../../lib/pedidos-publicos';
+
+const { configuracion } = Astro.locals;
+const referencia = Astro.params.referencia ?? '';
+const modoPrueba = Astro.url.searchParams.has('prueba');
+
+// Siempre fresco: el estado cambia cuando Wompi confirma el pago.
+Astro.response.headers.set('Cache-Control', 'no-store');
+const pedido = modoPrueba ? null : await obtenerPedidoPublico(referencia);
+if (!modoPrueba && !pedido) return new Response(labels.producto.noEncontrado, { status: 404 });
+---
+
+<Base titulo={labels.pedido.titulo} noindex>
+  <main class="contenido">
+    <h1>{labels.pedido.titulo}</h1>
+    {
+      modoPrueba ? (
+        <p>{labels.pedido.prueba}</p>
+      ) : (
+        <>
+          <p>{labels.pedido.referencia}: {pedido!.referencia}</p>
+          <p>{labels.pedido.estado}: {labels.pago.estados[pedido!.estado]}</p>
+          <p>{labels.pedido.total}: {formatearPrecio(pedido!.total, configuracion)}</p>
+          <p>{formatearFecha(pedido!.creadoEn, configuracion.locale)}</p>
+          <p>{labels.pedido.ayuda}</p>
+        </>
+      )
+    }
+    <p><a class="enlace" href="/">{labels.pedido.volver}</a></p>
+  </main>
+</Base>

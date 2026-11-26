@@ -36,6 +36,15 @@
     "quedan": "Quedan {n} disponibles",
     "variante": "Variante"
   },
+  "pedido": {
+    "titulo": "Tu pedido",
+    "prueba": "Modo de prueba: no se procesó ningún pago.",
+    "referencia": "Referencia",
+    "estado": "Estado",
+    "total": "Total",
+    "ayuda": "Si el estado no cambia en unos minutos, escríbenos por WhatsApp o correo indicando la referencia.",
+    "volver": "Volver a la tienda"
+  },
   "inicio": {
     "destacados": "Destacados"
   },
@@ -49,7 +58,12 @@
   },
   "pago": {
     "pagar": "Pagar con Wompi",
-    "iniciarSesion": "Inicia sesión para pagar.",
+    "datosCliente": "Tus datos para el pedido",
+    "nombre": "Nombre completo",
+    "correo": "Correo",
+    "telefono": "Teléfono",
+    "direccion": "Dirección de entrega",
+    "revisaDatos": "Revisa los datos del pedido.",
     "errorPago": "No se pudo iniciar el pago. Intenta de nuevo.",
     "verificando": "Verificando tu pago…",
     "estados": {
