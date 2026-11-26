@@ -43,6 +43,11 @@ const { configuracion } = Astro.locals;
           <input name="tituloCatalogo" value={configuracion.tituloCatalogo} maxlength="60" required />
         </label>
         <label class="campo">
+          {labels.admin.tituloDestacados}
+          <input name="tituloDestacados" value={configuracion.tituloDestacados} maxlength="60" />
+          <span class="ayuda">{labels.admin.tituloVacioAyuda}</span>
+        </label>
+        <label class="campo">
           {labels.admin.descripcionInicio}
           <textarea name="descripcionInicio" rows="2" maxlength="160">{configuracion.descripcionInicio}</textarea>
         </label>
@@ -116,6 +121,11 @@ const { configuracion } = Astro.locals;
         <details class="seccion" open>
           <summary>{labels.admin.carruselTitulo}</summary>
           <div class="paso">
+          <label class="campo">
+            {labels.admin.tituloCarrusel}
+            <input name="tituloCarrusel" value={configuracion.tituloCarrusel} maxlength="60" />
+            <span class="ayuda">{labels.admin.tituloVacioAyuda}</span>
+          </label>
           <span class="ayuda">{labels.admin.carruselAyuda}</span>
           <ul class="lista" data-carrusel-lista></ul>
           <input type="file" name="carrusel" accept="image/jpeg,image/png,image/webp" multiple />
@@ -821,6 +831,8 @@ const { configuracion } = Astro.locals;
     const config: Configuracion = {
       hero,
       carrusel,
+      tituloCarrusel: campo<HTMLInputElement>(formularioConfiguracion, 'tituloCarrusel').value.trim(),
+      tituloDestacados: campo<HTMLInputElement>(formularioConfiguracion, 'tituloDestacados').value.trim(),
       tema: campo<HTMLSelectElement>(formularioConfiguracion, 'tema').value,
       titulo: campo<HTMLInputElement>(formularioConfiguracion, 'titulo').value.trim(),
       tituloCatalogo: campo<HTMLInputElement>(formularioConfiguracion, 'tituloCatalogo').value.trim(),

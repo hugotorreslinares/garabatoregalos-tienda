@@ -52,6 +52,9 @@ export type Configuracion = {
   readonly creditos: string;
   readonly tituloCatalogo: string;
   readonly descripcionInicio: string;
+  // Títulos de las secciones de destacados de la portada. Vacío = sin título.
+  readonly tituloCarrusel: string;
+  readonly tituloDestacados: string;
   // Textos legales en HTML plano (vacío = la página no se muestra).
   readonly legal: Legal;
   readonly hero: Hero;
@@ -78,6 +81,8 @@ export const CONFIGURACION_BASE: Configuracion = {
   creditos: '',
   tituloCatalogo: 'Catálogo',
   descripcionInicio: '',
+  tituloCarrusel: 'Destacados',
+  tituloDestacados: 'Productos destacados',
   legal: { terminos: '', privacidad: '' },
   hero: {
     imagen: null,
@@ -129,6 +134,9 @@ function validar(config: Configuracion): void {
     throw new Error('El título del catálogo debe tener entre 1 y 60 caracteres.');
   }
   if (config.descripcionInicio.length > 160) throw new Error('La descripción de inicio supera 160 caracteres.');
+  if (config.tituloCarrusel.length > 60 || config.tituloDestacados.length > 60) {
+    throw new Error('Los títulos de destacados no pueden superar 60 caracteres.');
+  }
   if (config.legal.terminos.length > 50000 || config.legal.privacidad.length > 50000) {
     throw new Error('Los textos legales no pueden superar 50000 caracteres.');
   }
@@ -262,6 +270,8 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
     creditos: texto('creditos', CONFIGURACION_BASE.creditos),
     tituloCatalogo: texto('titulo_catalogo', CONFIGURACION_BASE.tituloCatalogo),
     descripcionInicio: texto('descripcion_inicio', CONFIGURACION_BASE.descripcionInicio),
+    tituloCarrusel: texto('titulo_carrusel', CONFIGURACION_BASE.tituloCarrusel),
+    tituloDestacados: texto('titulo_destacados', CONFIGURACION_BASE.tituloDestacados),
     legal: {
       terminos: (valores.get('legal') as Partial<Legal> | undefined)?.terminos ?? '',
       privacidad: (valores.get('legal') as Partial<Legal> | undefined)?.privacidad ?? '',
@@ -308,6 +318,8 @@ export async function guardarConfiguracion(config: Configuracion): Promise<void>
     { clave: 'creditos', valor: config.creditos },
     { clave: 'titulo_catalogo', valor: config.tituloCatalogo },
     { clave: 'descripcion_inicio', valor: config.descripcionInicio },
+    { clave: 'titulo_carrusel', valor: config.tituloCarrusel },
+    { clave: 'titulo_destacados', valor: config.tituloDestacados },
     { clave: 'legal', valor: config.legal },
     { clave: 'hero', valor: config.hero },
     { clave: 'carrusel', valor: config.carrusel },

@@ -55,10 +55,10 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
   }
   {
     carrusel.length > 0 && (
-      <section class="carrusel-inicio" aria-labelledby="titulo-carrusel">
-        <h2 id="titulo-carrusel" class="titulo-seccion">{labels.inicio.destacados}</h2>
+      <section class="carrusel-inicio" aria-label={configuracion.tituloCarrusel || labels.inicio.destacados}>
+        {configuracion.tituloCarrusel && <h2 class="titulo-seccion">{configuracion.tituloCarrusel}</h2>}
         <div class="carrusel-marco">
-          <ul class="carrusel-diapositivas" data-carrusel tabindex="0" aria-label={labels.inicio.destacados}>
+          <ul class="carrusel-diapositivas" data-carrusel tabindex="0" aria-label={configuracion.tituloCarrusel || labels.inicio.destacados}>
             {carrusel.map((diapositiva, indice) => {
               const imagen = (
                 <img
@@ -126,8 +126,8 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
   </main>
   {
     destacados.length > 0 && (
-      <section class="destacados" aria-labelledby="titulo-destacados">
-        <h2 id="titulo-destacados" class="titulo-seccion">{labels.inicio.productosDestacados}</h2>
+      <section class="destacados" aria-label={configuracion.tituloDestacados || labels.inicio.productosDestacados}>
+        {configuracion.tituloDestacados && <h2 id="titulo-destacados" class="titulo-seccion">{configuracion.tituloDestacados}</h2>}
         <div class="rejilla">
           {destacados.map((producto) => (
             <a class="tarjeta" href={`/producto/${producto.slug}`}>

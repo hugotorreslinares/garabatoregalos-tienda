@@ -224,6 +224,9 @@
     "aceptar": "Aceptar",
     "carruselEnlace": "Enlace al tocar la imagen (opcional)",
     "carruselTexto": "Texto sobre la imagen (opcional)",
-    "camposObligatorios": "Los campos marcados con * son obligatorios."
+    "camposObligatorios": "Los campos marcados con * son obligatorios.",
+    "tituloDestacados": "Título de los productos destacados",
+    "tituloCarrusel": "Título del carrusel",
+    "tituloVacioAyuda": "Vacío = la sección se muestra sin título."
   }
 }
