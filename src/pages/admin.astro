@@ -58,8 +58,9 @@ const { configuracion } = Astro.locals;
             {labels.admin.quitarLogo}
           </label>
         </div>
-        <fieldset class="paso">
-          <legend>{labels.admin.heroTitulo}</legend>
+        <details class="seccion" open>
+          <summary>{labels.admin.heroTitulo}</summary>
+          <div class="paso">
           <span class="ayuda">{labels.admin.heroAyuda}</span>
           {configuracion.hero.imagen && <img class="logo-preview" src={urlArchivoSitio(configuracion.hero.imagen)} alt="" />}
           <input type="file" name="heroImagen" accept="image/jpeg,image/png,image/webp" />
@@ -109,14 +110,17 @@ const { configuracion } = Astro.locals;
             <span class="ayuda">{labels.admin.heroEnlaceAyuda}</span>
           </label>
           <span class="ayuda">{labels.admin.heroImagenIdeal}</span>
-        </fieldset>
-        <fieldset class="paso">
-          <legend>{labels.admin.carruselTitulo}</legend>
+          </div>
+        </details>
+        <details class="seccion" open>
+          <summary>{labels.admin.carruselTitulo}</summary>
+          <div class="paso">
           <span class="ayuda">{labels.admin.carruselAyuda}</span>
           <ul class="lista" data-carrusel-lista></ul>
           <input type="file" name="carrusel" accept="image/jpeg,image/png,image/webp" multiple />
           <span class="ayuda">{labels.admin.carruselLimite}</span>
-        </fieldset>
+          </div>
+        </details>
         <label class="campo">
           {labels.admin.tema}
           <select name="tema">
@@ -679,8 +683,8 @@ const { configuracion } = Astro.locals;
 
   // Carrusel: lista de imágenes ya subidas (existente) y nuevas pendientes de subir al guardar.
   type ItemCarrusel =
-    | { readonly tipo: 'existente'; readonly ruta: string; alt: string }
-    | { readonly tipo: 'nueva'; readonly archivo: File; readonly url: string; alt: string };
+    | { readonly tipo: 'existente'; readonly ruta: string; alt: string; enlace: string; texto: string }
+    | { readonly tipo: 'nueva'; readonly archivo: File; readonly url: string; alt: string; enlace: string; texto: string };
 
   const listaCarrusel = seleccionar<HTMLUListElement>('[data-carrusel-lista]');
   const archivosCarrusel = campo<HTMLInputElement>(formularioConfiguracion, 'carrusel');
@@ -688,6 +692,8 @@ const { configuracion } = Astro.locals;
     tipo: 'existente',
     ruta: diapositiva.ruta,
     alt: diapositiva.alt,
+    enlace: diapositiva.enlace,
+    texto: diapositiva.texto,
   }));
 
   function quitarItemCarrusel(indice: number): void {
@@ -717,13 +723,31 @@ const { configuracion } = Astro.locals;
           item.alt = alt.value;
         });
 
+        const texto = document.createElement('input');
+        texto.value = item.texto;
+        texto.maxLength = 120;
+        texto.placeholder = labels.admin.carruselTexto;
+        texto.setAttribute('aria-label', labels.admin.carruselTexto);
+        texto.addEventListener('input', () => {
+          item.texto = texto.value;
+        });
+
+        const enlace = document.createElement('input');
+        enlace.value = item.enlace;
+        enlace.maxLength = 300;
+        enlace.placeholder = labels.admin.carruselEnlace;
+        enlace.setAttribute('aria-label', labels.admin.carruselEnlace);
+        enlace.addEventListener('input', () => {
+          item.enlace = enlace.value.trim();
+        });
+
         const quitar = document.createElement('button');
         quitar.type = 'button';
         quitar.className = 'enlace';
         quitar.textContent = labels.admin.carruselQuitar;
         quitar.addEventListener('click', () => quitarItemCarrusel(indice));
 
-        fila.append(miniatura, alt, quitar);
+        fila.append(miniatura, alt, texto, enlace, quitar);
         return fila;
       }),
     );
@@ -739,6 +763,8 @@ const { configuracion } = Astro.locals;
         archivo,
         url: URL.createObjectURL(archivo),
         alt: '',
+        enlace: '',
+        texto: '',
       })),
     ];
     archivosCarrusel.value = '';
@@ -756,7 +782,7 @@ const { configuracion } = Astro.locals;
     const diapositivas: Diapositiva[] = [];
     for (const item of itemsCarrusel) {
       const ruta = item.tipo === 'existente' ? item.ruta : await subirDiapositiva(item.archivo);
-      diapositivas.push({ ruta, alt: item.alt.trim() });
+      diapositivas.push({ ruta, alt: item.alt.trim(), enlace: item.enlace, texto: item.texto.trim() });
     }
     return diapositivas;
   }

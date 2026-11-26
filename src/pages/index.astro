@@ -57,20 +57,50 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
     carrusel.length > 0 && (
       <section class="carrusel-inicio" aria-labelledby="titulo-carrusel">
         <h2 id="titulo-carrusel" class="titulo-seccion">{labels.inicio.destacados}</h2>
-        <ul class="carrusel-diapositivas" tabindex="0" aria-label={labels.inicio.destacados}>
-          {carrusel.map((diapositiva, indice) => (
-            <li class="diapositiva">
-              <img
-                src={urlArchivoSitio(diapositiva.ruta)}
-                alt={diapositiva.alt}
-                width="1600"
-                height="900"
-                loading={indice === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-              />
-            </li>
-          ))}
-        </ul>
+        <div class="carrusel-marco">
+          <ul class="carrusel-diapositivas" data-carrusel tabindex="0" aria-label={labels.inicio.destacados}>
+            {carrusel.map((diapositiva, indice) => {
+              const imagen = (
+                <img
+                  src={urlArchivoSitio(diapositiva.ruta)}
+                  alt={diapositiva.alt}
+                  width="1600"
+                  height="900"
+                  loading={indice === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              );
+              const contenido = (
+                <>
+                  {imagen}
+                  {diapositiva.texto && <p class="diapositiva-texto">{diapositiva.texto}</p>}
+                </>
+              );
+              return (
+                <li class="diapositiva">
+                  {diapositiva.enlace ? <a class="diapositiva-enlace" href={diapositiva.enlace}>{contenido}</a> : contenido}
+                </li>
+              );
+            })}
+          </ul>
+          {carrusel.length > 1 && (
+            <>
+              <button class="carrusel-control izq" type="button" data-anterior aria-label={labels.inicio.anterior}>&lt;</button>
+              <button class="carrusel-control der" type="button" data-siguiente aria-label={labels.inicio.siguiente}>&gt;</button>
+              <div class="puntos">
+                {carrusel.map((_, indice) => (
+                  <button
+                    class="punto"
+                    type="button"
+                    data-punto={indice}
+                    aria-label={labels.inicio.irA.replace('{n}', String(indice + 1))}
+                    aria-current={indice === 0 ? 'true' : undefined}
+                  ></button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </section>
     )
   }
@@ -118,3 +148,39 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
     )
   }
 </Base>
+
+<script>
+  import { seleccionar } from '../lib/requerir';
+
+  const pista = seleccionar<HTMLUListElement>('[data-carrusel]');
+  const diapositivas = [...pista.children] as HTMLElement[];
+  const puntos = [...document.querySelectorAll<HTMLButtonElement>('[data-punto]')];
+
+  // Diapositiva más visible según el desplazamiento actual.
+  function indiceActual(): number {
+    const posicion = pista.scrollLeft;
+    return diapositivas.reduce(
+      (mejor, diapositiva, indice) =>
+        Math.abs(diapositiva.offsetLeft - posicion) < Math.abs(diapositivas[mejor]!.offsetLeft - posicion) ? indice : mejor,
+      0,
+    );
+  }
+
+  function irA(indice: number): void {
+    const destino = diapositivas[(indice + diapositivas.length) % diapositivas.length];
+    pista.scrollTo({ left: destino?.offsetLeft ?? 0, behavior: 'smooth' });
+  }
+
+  function marcarPunto(): void {
+    const activo = indiceActual();
+    puntos.forEach((punto, indice) => {
+      if (indice === activo) punto.setAttribute('aria-current', 'true');
+      else punto.removeAttribute('aria-current');
+    });
+  }
+
+  pista.addEventListener('scroll', marcarPunto, { passive: true });
+  puntos.forEach((punto) => punto.addEventListener('click', () => irA(Number(punto.dataset.punto))));
+  document.querySelector('[data-anterior]')?.addEventListener('click', () => irA(indiceActual() - 1));
+  document.querySelector('[data-siguiente]')?.addEventListener('click', () => irA(indiceActual() + 1));
+</script>

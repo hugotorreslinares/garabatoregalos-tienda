@@ -33,6 +33,10 @@ export type Hero = {
 export type Diapositiva = {
   readonly ruta: string;
   readonly alt: string;
+  // Ruta interna o URL https://. Vacío = la imagen no es un enlace.
+  readonly enlace: string;
+  // Texto que se muestra bajo la imagen. Vacío = sin texto.
+  readonly texto: string;
 };
 
 export type Configuracion = {
@@ -107,6 +111,11 @@ function leerPrueba(): Configuracion {
   return guardado ? { ...CONFIGURACION_BASE, ...JSON.parse(guardado) } : CONFIGURACION_BASE;
 }
 
+// Ruta interna (/carrito) o URL https://, de hasta 300 caracteres.
+export function esEnlaceValido(enlace: string): boolean {
+  return enlace.length <= 300 && /^(https:\/\/[^\s]+|\/[^\s]*)$/.test(enlace);
+}
+
 function validar(config: Configuracion): void {
   if (!/^[A-Z]{3}$/.test(config.moneda)) throw new Error('La moneda debe ser un código ISO de 3 letras.');
   if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(config.locale)) throw new Error('El idioma debe tener formato es o es-CO.');
@@ -138,7 +147,7 @@ function validar(config: Configuracion): void {
   if (!Number.isInteger(config.hero.alturaEscritorio) || config.hero.alturaEscritorio < 200 || config.hero.alturaEscritorio > 900) {
     throw new Error('La altura del hero en escritorio debe estar entre 200 y 900 px.');
   }
-  if (config.hero.enlace && (config.hero.enlace.length > 300 || !/^(https:\/\/[^\s]+|\/[^\s]*)$/.test(config.hero.enlace))) {
+  if (config.hero.enlace && !esEnlaceValido(config.hero.enlace)) {
     throw new Error('El enlace del hero debe ser una ruta que empiece por / o una URL https://.');
   }
   if (!Number.isInteger(config.hero.alturaMovil) || config.hero.alturaMovil < 160 || config.hero.alturaMovil > 700) {
@@ -147,6 +156,12 @@ function validar(config: Configuracion): void {
   if (!CLAVES_TEMA.includes(config.tema)) throw new Error('El tema seleccionado no existe.');
   if (config.carrusel.length > MAX_DIAPOSITIVAS) {
     throw new Error(`El carrusel admite máximo ${MAX_DIAPOSITIVAS} imágenes.`);
+  }
+  if (config.carrusel.some((diapositiva) => diapositiva.texto.length > 120)) {
+    throw new Error('El texto de cada imagen del carrusel supera 120 caracteres.');
+  }
+  if (config.carrusel.some((diapositiva) => diapositiva.enlace && !esEnlaceValido(diapositiva.enlace))) {
+    throw new Error('El enlace de cada imagen debe ser una ruta que empiece por / o una URL https://.');
   }
   if (config.carrusel.some((diapositiva) => !diapositiva.alt.trim() || diapositiva.alt.length > 150)) {
     throw new Error('Cada imagen del carrusel necesita un texto alternativo de 1 a 150 caracteres.');
@@ -261,7 +276,14 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       alturaMovil: numeroGuardado(hero.alturaMovil, CONFIGURACION_BASE.hero.alturaMovil),
       enlace: typeof hero.enlace === 'string' ? hero.enlace : '',
     },
-    carrusel: Array.isArray(carrusel) ? (carrusel as Diapositiva[]) : [],
+    carrusel: Array.isArray(carrusel)
+      ? (carrusel as Partial<Diapositiva>[]).map((diapositiva) => ({
+          ruta: diapositiva.ruta ?? '',
+          alt: diapositiva.alt ?? '',
+          enlace: diapositiva.enlace ?? '',
+          texto: diapositiva.texto ?? '',
+        }))
+      : [],
     tema: CLAVES_TEMA.includes(texto('tema', CONFIGURACION_BASE.tema)) ? texto('tema', CONFIGURACION_BASE.tema) : CONFIGURACION_BASE.tema,
   };
 }

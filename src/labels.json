@@ -51,7 +51,10 @@
     "productosDestacados": "Productos destacados",
     "categorias": "Categorías",
     "todasCategorias": "Todas",
-    "categoriaVacia": "Aún no hay productos en esta categoría."
+    "categoriaVacia": "Aún no hay productos en esta categoría.",
+    "anterior": "Imagen anterior",
+    "siguiente": "Imagen siguiente",
+    "irA": "Ir a la imagen {n}"
   },
   "carrito": {
     "titulo": "Carrito",
@@ -218,6 +221,8 @@
     "guardarAsignacion": "Guardar productos",
     "sinProductos": "Aún no hay productos.",
     "pestanaCategorias": "Categorías",
-    "aceptar": "Aceptar"
+    "aceptar": "Aceptar",
+    "carruselEnlace": "Enlace al tocar la imagen (opcional)",
+    "carruselTexto": "Texto sobre la imagen (opcional)"
   }
 }

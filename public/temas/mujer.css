@@ -129,8 +129,7 @@ html[data-estilo='mujer'] .producto {
   padding: 32px 16px;
 }
 
-html[data-estilo='mujer'] .carrusel-pista img,
-html[data-estilo='mujer'] .diapositiva img {
+html[data-estilo='mujer'] .carrusel-pista img {
   border-radius: 300px 300px 8px 8px;
 }
 

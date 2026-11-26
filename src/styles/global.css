@@ -232,6 +232,20 @@ img {
   scroll-snap-align: center;
 }
 
+.diapositiva-enlace {
+  display: block;
+}
+
+.diapositiva-texto {
+  margin-top: 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.diapositiva-enlace:hover .diapositiva-texto {
+  text-decoration: underline;
+}
+
 .diapositiva img {
   width: 100%;
   height: auto;
@@ -727,6 +741,23 @@ input {
   gap: 16px;
   border: 1px solid var(--tinta);
   padding: 16px;
+}
+
+/* Secciones plegables de la configuración */
+.seccion {
+  border: 1px solid var(--tinta);
+  padding: 12px 16px;
+}
+
+.seccion > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 4px 0;
+}
+
+.seccion > .paso {
+  border: 0;
+  padding: 16px 0 4px;
 }
 
 .paso legend {
