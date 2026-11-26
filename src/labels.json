@@ -119,7 +119,7 @@
     "respaldoAyuda": "Para descargar una copia de la base de datos ejecuta npm run respaldo en tu equipo. Guarda la copia fuera del repositorio.",
     "legalTerminos": "Términos y condiciones",
     "legalPrivacidad": "Política de privacidad y tratamiento de datos",
-    "legalAyuda": "Texto plano con párrafos separados por una línea en blanco. Vacío = la página no aparece en el sitio. Pide revisión legal antes de publicarlo.",
+    "legalAyuda": "Vacío = se usa el texto por defecto, que se adapta al nombre, ciudad y contacto del negocio. Escribe aquí solo si necesitas un texto propio, en párrafos separados por una línea en blanco. Revísalo con un abogado antes de publicarlo.",
     "heroTitulo": "Presentación de la portada (hero)",
     "heroImagen": "Imagen de fondo (JPG, PNG o WebP)",
     "heroTexto": "Texto superpuesto (opcional, máx. 120 caracteres)",

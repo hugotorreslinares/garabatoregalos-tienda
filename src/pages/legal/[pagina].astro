@@ -2,30 +2,31 @@
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
 import { CACHE_PUBLICA } from '../../lib/cache';
+import { textoLegal } from '../../lib/legal-base';
 
 const { configuracion } = Astro.locals;
 const { pagina } = Astro.params;
 
-const textos = {
-  terminos: { titulo: labels.admin.legalTerminos, texto: configuracion.legal.terminos },
-  privacidad: { titulo: labels.admin.legalPrivacidad, texto: configuracion.legal.privacidad },
+const titulos = {
+  terminos: labels.admin.legalTerminos,
+  privacidad: labels.admin.legalPrivacidad,
 } as const;
 
-const seleccion = pagina === 'terminos' || pagina === 'privacidad' ? textos[pagina] : undefined;
-
-// Una página legal sin texto no existe en el sitio.
-if (!seleccion?.texto.trim()) return new Response(labels.producto.noEncontrado, { status: 404 });
+if (pagina !== 'terminos' && pagina !== 'privacidad') {
+  return new Response(labels.producto.noEncontrado, { status: 404 });
+}
 
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
-const parrafos = seleccion.texto
+const titulo = titulos[pagina];
+const parrafos = textoLegal(pagina, configuracion.negocio, configuracion.legal[pagina])
   .split(/\n\s*\n/)
   .map((parrafo) => parrafo.trim())
   .filter(Boolean);
 ---
 
-<Base titulo={seleccion.titulo} descripcion={seleccion.titulo}>
+<Base titulo={titulo} descripcion={`${titulo} de ${configuracion.negocio.nombre}.`}>
   <main class="bloque-seo">
-    <h1>{seleccion.titulo}</h1>
+    <h1>{titulo}</h1>
     {parrafos.map((parrafo) => <p>{parrafo}</p>)}
   </main>
 </Base>

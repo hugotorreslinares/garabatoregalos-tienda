@@ -130,8 +130,8 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
       }
       <p><a class="enlace" href="/preguntas-frecuentes">{labels.seo.faq}</a></p>
       {whatsapp && <p><a class="enlace" href={whatsapp} target="_blank" rel="noopener noreferrer">{labels.producto.preguntarWhatsapp}</a></p>}
-      {configuracion.legal.terminos.trim() && <p><a class="enlace" href="/legal/terminos">{labels.admin.legalTerminos}</a></p>}
-      {configuracion.legal.privacidad.trim() && <p><a class="enlace" href="/legal/privacidad">{labels.admin.legalPrivacidad}</a></p>}
+      <p><a class="enlace" href="/legal/terminos">{labels.admin.legalTerminos}</a></p>
+      <p><a class="enlace" href="/legal/privacidad">{labels.admin.legalPrivacidad}</a></p>
       <p>
         <label class="tema">
           {labels.tema.etiqueta}
