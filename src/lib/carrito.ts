@@ -47,3 +47,14 @@ function pulsarBadge(): void {
   void badge.offsetWidth;
   badge.classList.add('pulso');
 }
+
+// Cambia la cantidad de una línea; una cantidad de 0 o menos la quita del carrito.
+export function actualizarCantidad(id: number, cantidad: number, variante = ''): void {
+  if (cantidad < 1) {
+    eliminarDelCarrito(id, variante);
+    return;
+  }
+  guardarCarrito(
+    leerCarrito().map((item) => (esMismaLinea(item, id, variante) ? { ...item, cantidad } : item)),
+  );
+}

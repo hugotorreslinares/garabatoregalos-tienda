@@ -4,50 +4,68 @@ import labels from '../labels.json';
 ---
 
 <Base titulo={labels.carrito.titulo} noindex>
-  <main class="contenido">
-    <ul class="lista" data-lista></ul>
-    <p data-vacio hidden>{labels.carrito.vacio}</p>
+  <main class="carrito">
+    <h1 class="titulo-pagina">{labels.carrito.titulo}</h1>
     <p data-error role="alert" hidden>{labels.error}</p>
-    <div class="resumen">
-      <span>{labels.carrito.total}</span>
-      <span data-total></span>
+
+    <div class="carrito-grid">
+      <section class="carrito-items" aria-label={labels.carrito.titulo}>
+        <ul class="carrito-lista" data-lista></ul>
+        <div class="carrito-vacio" data-vacio hidden>
+          <p>{labels.carrito.vacio}</p>
+          <a class="btn" href="/">{labels.carrito.vacioAccion}</a>
+        </div>
+      </section>
+
+      <aside class="carrito-resumen" data-resumen hidden aria-label={labels.carrito.resumen}>
+        <h2>{labels.carrito.resumen}</h2>
+        <div class="carrito-total-fila">
+          <span>{labels.carrito.subtotal}</span>
+          <span data-total></span>
+        </div>
+        <p class="carrito-nota">{labels.carrito.notaCorreo}</p>
+
+        <form class="carrito-datos" data-datos-cliente hidden>
+          <h3>{labels.pago.datosCliente}</h3>
+          <label class="campo">
+            {labels.pago.nombre}
+            <input name="nombre" autocomplete="name" required minlength="2" maxlength="80" />
+          </label>
+          <label class="campo">
+            {labels.pago.correo}
+            <input name="correo" type="email" autocomplete="email" required maxlength="120" />
+          </label>
+          <label class="campo">
+            {labels.pago.telefono}
+            <input name="telefono" type="tel" autocomplete="tel" required maxlength="20" />
+          </label>
+          <label class="campo">
+            {labels.pago.direccion}
+            <textarea name="direccion" rows="2" autocomplete="street-address" required minlength="5" maxlength="200"></textarea>
+          </label>
+        </form>
+
+        <button class="btn btn-primario" data-pagar>{labels.pago.pagar}</button>
+        <p data-error-pago role="alert" hidden></p>
+        <a class="enlace carrito-seguir" href="/">{labels.carrito.seguirComprando}</a>
+      </aside>
     </div>
-    <form class="formulario-producto" data-datos-cliente hidden>
-      <h2>{labels.pago.datosCliente}</h2>
-      <label class="campo">
-        {labels.pago.nombre}
-        <input name="nombre" autocomplete="name" required minlength="2" maxlength="80" />
-      </label>
-      <label class="campo">
-        {labels.pago.correo}
-        <input name="correo" type="email" autocomplete="email" required maxlength="120" />
-      </label>
-      <label class="campo">
-        {labels.pago.telefono}
-        <input name="telefono" type="tel" autocomplete="tel" required maxlength="20" />
-      </label>
-      <label class="campo">
-        {labels.pago.direccion}
-        <textarea name="direccion" rows="2" autocomplete="street-address" required minlength="5" maxlength="200"></textarea>
-      </label>
-    </form>
-    <button class="boton" data-pagar hidden>{labels.pago.pagar}</button>
-    <p data-error-pago role="alert" hidden></p>
   </main>
 </Base>
 
 <script>
   import labels from '../labels.json';
   import { agregarFavorito } from '../lib/cuenta';
-  import { eliminarDelCarrito, leerCarrito } from '../lib/carrito';
+  import { actualizarCantidad, eliminarDelCarrito, leerCarrito } from '../lib/carrito';
   import { leerConfiguracionEnPagina } from '../lib/configuracion';
   import { formatearPrecio } from '../lib/formato';
   import { escapar, intentar, seleccionar } from '../lib/requerir';
-  import { obtenerProductosPorIds } from '../lib/productos';
+  import { obtenerProductosPorIds, stockDeLinea } from '../lib/productos';
   import { observarSesion, obtenerTokenSesion, type Usuario } from '../lib/sesion';
 
   const lista = seleccionar<HTMLUListElement>('[data-lista]');
   const vacio = seleccionar<HTMLElement>('[data-vacio]');
+  const resumen = seleccionar<HTMLElement>('[data-resumen]');
   const total = seleccionar<HTMLElement>('[data-total]');
   const error = seleccionar<HTMLElement>('[data-error]');
   const pagar = seleccionar<HTMLButtonElement>('[data-pagar]');
@@ -58,6 +76,13 @@ import labels from '../labels.json';
   let usuario: Usuario | null = null;
   let lineasPagables: { id: number; cantidad: number; variante: string }[] = [];
 
+  // Opciones de cantidad: hasta 10, y nunca más que el stock de la línea.
+  function opcionesDeCantidad(maximo: number, actual: number): string {
+    return Array.from({ length: maximo }, (_, indice) => indice + 1)
+      .map((cantidad) => `<option value="${cantidad}" ${cantidad === actual ? 'selected' : ''}>${cantidad}</option>`)
+      .join('');
+  }
+
   async function renderizar(): Promise<void> {
     const items = leerCarrito();
     const productos = items.length > 0 ? await obtenerProductosPorIds(items.map((item) => item.id)) : [];
@@ -65,31 +90,44 @@ import labels from '../labels.json';
     // Los productos eliminados desde el admin no se muestran.
     const filas = items.flatMap(({ id, cantidad, variante = '' }) => {
       const producto = productos.find((p) => p.id === id);
-      return producto ? [{ producto, cantidad, variante, subtotal: producto.precio * cantidad }] : [];
+      if (!producto) return [];
+      const stock = stockDeLinea(producto, variante);
+      const maximo = Math.max(Math.min(10, stock ?? 10), cantidad);
+      return [{ producto, cantidad, variante, maximo, stock, subtotal: producto.precio * cantidad }];
     });
 
     lineasPagables = filas.map(({ producto, cantidad, variante }) => ({ id: producto.id, cantidad, variante }));
+    resumen.hidden = filas.length === 0;
     pagar.hidden = filas.length === 0;
     datosCliente.hidden = Boolean(usuario) || filas.length === 0;
+    vacio.hidden = filas.length > 0;
 
     lista.innerHTML = filas
       .map(
-        ({ producto, cantidad, variante, subtotal }) => `
-          <li class="fila">
-            <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.imagenesAlt[0] ?? producto.nombre)}" />
-            <div>
-              <h2>${escapar(producto.nombre)}</h2>
-              ${variante ? `<p>${labels.producto.variante}: ${escapar(variante)}</p>` : ''}
-              <p>${labels.carrito.cantidad}: ${cantidad}</p>
-              <p>${formatearPrecio(subtotal, regional)}</p>
-              ${usuario ? `<button class="enlace" data-guardar="${producto.id}" data-variante="${escapar(variante)}">${labels.carrito.guardar}</button>` : ''}
-              <button class="enlace" data-eliminar="${producto.id}" data-variante="${escapar(variante)}">${labels.carrito.eliminar}</button>
+        ({ producto, cantidad, variante, maximo, stock, subtotal }) => `
+          <li class="carrito-item">
+            <a href="/producto/${escapar(producto.slug)}" class="carrito-miniatura">
+              <img src="${escapar(producto.imagenes[0] ?? '')}" alt="${escapar(producto.imagenesAlt[0] ?? producto.nombre)}" width="120" height="150" loading="lazy" />
+            </a>
+            <div class="carrito-info">
+              <h2 class="carrito-nombre"><a href="/producto/${escapar(producto.slug)}">${escapar(producto.nombre)}</a></h2>
+              ${variante ? `<p class="carrito-variante">${labels.producto.variante}: ${escapar(variante)}</p>` : ''}
+              <p class="carrito-precio-unitario">${formatearPrecio(producto.precio, regional)}</p>
+              <div class="carrito-acciones">
+                <label class="carrito-cantidad">
+                  ${labels.carrito.cantidad}
+                  <select data-cantidad-linea data-id="${producto.id}" data-variante="${escapar(variante)}">${opcionesDeCantidad(maximo, cantidad)}</select>
+                </label>
+                ${stock !== null && stock < 10 ? `<span class="carrito-stock">${labels.carrito.solo.replace('{n}', String(stock))}</span>` : ''}
+                ${usuario ? `<button class="enlace" data-guardar="${producto.id}" data-variante="${escapar(variante)}">${labels.carrito.guardar}</button>` : ''}
+                <button class="enlace" data-eliminar="${producto.id}" data-variante="${escapar(variante)}">${labels.carrito.eliminar}</button>
+              </div>
             </div>
+            <p class="carrito-subtotal">${formatearPrecio(subtotal, regional)}</p>
           </li>`,
       )
       .join('');
 
-    vacio.hidden = filas.length > 0;
     total.textContent = formatearPrecio(
       filas.reduce((suma, fila) => suma + fila.subtotal, 0),
       regional,
@@ -118,6 +156,14 @@ import labels from '../labels.json';
       eliminarDelCarrito(Number(eliminar), variante);
       void intentar(renderizar, mostrarError);
     }
+  });
+
+  lista.addEventListener('change', (evento) => {
+    const select = evento.target as HTMLSelectElement;
+    if (!select.matches('[data-cantidad-linea]')) return;
+
+    actualizarCantidad(Number(select.dataset.id), Number(select.value), select.dataset.variante ?? '');
+    void intentar(renderizar, mostrarError);
   });
 
   // Sin sesión, la compra exige los datos del comprador; con sesión, el pedido va a la cuenta.

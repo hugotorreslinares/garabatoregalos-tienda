@@ -458,6 +458,138 @@ input {
   font-weight: 700;
 }
 
+/* Carrito: lista a la izquierda y resumen fijo a la derecha en escritorio */
+
+.carrito {
+  display: grid;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.carrito-grid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+.carrito-lista {
+  display: grid;
+  list-style: none;
+}
+
+.carrito-item {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--tinta);
+}
+
+.carrito-miniatura img {
+  width: 96px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.carrito-info {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.carrito-nombre {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.carrito-precio-unitario,
+.carrito-variante,
+.carrito-stock {
+  font-size: 14px;
+}
+
+.carrito-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 8px;
+}
+
+.carrito-cantidad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.carrito-cantidad select {
+  width: auto;
+  padding: 6px 8px;
+}
+
+.carrito-subtotal {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.carrito-resumen {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--tinta);
+}
+
+.carrito-resumen h2 {
+  font-size: 18px;
+}
+
+.carrito-total-fila {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.carrito-nota {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.carrito-datos {
+  display: grid;
+  gap: 12px;
+}
+
+.carrito-datos h3 {
+  font-size: 15px;
+}
+
+.carrito-seguir {
+  justify-self: center;
+  text-decoration: underline;
+}
+
+.carrito-vacio {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 32px 0;
+}
+
+@media (min-width: 900px) {
+  .carrito-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .carrito-resumen {
+    position: sticky;
+    top: 16px;
+  }
+}
+
 /* Cuenta */
 
 .cuenta {
