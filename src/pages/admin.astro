@@ -98,55 +98,70 @@ const { configuracion } = Astro.locals;
       </div>
 
       <div data-panel="productos">
-      <h2>{labels.admin.formulario}</h2>
+      <h2 data-titulo-formulario>{labels.admin.nuevoProducto}</h2>
       <form class="formulario-producto" data-formulario>
-        <label class="campo">
-          {labels.admin.nombre}
-          <input name="nombre" required />
-        </label>
-        <label class="campo">
-          {labels.admin.precio}
-          <input name="precio" type="number" min="0" step="0.01" required />
-        </label>
-        <label class="campo">
-          {labels.admin.descripcion}
-          <textarea name="descripcion" rows="4" required></textarea>
-        </label>
-        <details class="seo">
-          <summary>{labels.admin.seo}</summary>
-        <label class="campo">
-          {labels.admin.slug}
-          <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required data-auto="true" />
-        </label>
-        <label class="campo">
-          {labels.admin.tituloSeo}
-          <input name="tituloSeo" minlength="10" maxlength="60" required />
-        </label>
-        <label class="campo">
-          {labels.admin.descripcionSeo}
-          <textarea name="descripcionSeo" minlength="50" maxlength="160" rows="3" required></textarea>
-        </label>
-        </details>
-        <label class="campo">
-          {labels.admin.sku}
-          <input name="sku" />
-        </label>
-        <label class="campo">
-          {labels.admin.disponibilidad}
-          <select name="disponibilidad">
-            <option value="en_existencia">{labels.admin.disponibilidadEnExistencia}</option>
-            <option value="agotado">{labels.admin.disponibilidadAgotado}</option>
-          </select>
-        </label>
-
-        <div class="campo">
-          <span>{labels.admin.imagenes}</span>
-          <ul class="miniaturas" data-miniaturas></ul>
-          <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-archivos />
+        <fieldset class="paso">
+          <legend>{labels.admin.paso1}</legend>
+          <label class="zona-fotos">
+            <span class="btn">{labels.admin.elegirFotos}</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-archivos hidden />
+          </label>
+          <p class="ayuda" data-contador-imagenes>{labels.admin.sinImagenes}</p>
           <p class="ayuda">{labels.admin.maximoImagenes}</p>
-        </div>
+          <ul class="miniaturas" data-miniaturas></ul>
+        </fieldset>
 
-        <div class="acciones">
+        <fieldset class="paso">
+          <legend>{labels.admin.paso2}</legend>
+          <label class="campo">
+            {labels.admin.nombre}
+            <input name="nombre" required />
+          </label>
+          <label class="campo">
+            {labels.admin.precio}
+            <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required />
+          </label>
+          <label class="campo">
+            {labels.admin.descripcion}
+            <textarea name="descripcion" rows="4" required></textarea>
+            <span class="ayuda">{labels.admin.descripcionAyuda}</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="paso">
+          <legend>{labels.admin.paso3}</legend>
+          <label class="opcion">
+            <input type="radio" name="disponibilidad" value="en_existencia" checked />
+            {labels.admin.disponibilidadEnExistencia}
+          </label>
+          <label class="opcion">
+            <input type="radio" name="disponibilidad" value="agotado" />
+            {labels.admin.disponibilidadAgotado}
+          </label>
+        </fieldset>
+
+        <details class="seo">
+          <summary>{labels.admin.seoOpcional}</summary>
+          <p class="ayuda">{labels.admin.seoAyuda}</p>
+          <label class="campo">
+            {labels.admin.slug}
+            <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required data-auto="true" />
+          </label>
+          <label class="campo">
+            {labels.admin.tituloSeo}
+            <input name="tituloSeo" minlength="10" maxlength="60" />
+          </label>
+          <label class="campo">
+            {labels.admin.descripcionSeo}
+            <textarea name="descripcionSeo" minlength="50" maxlength="160" rows="3"></textarea>
+          </label>
+          <label class="campo">
+            {labels.admin.sku}
+            <input name="sku" />
+          </label>
+        </details>
+
+        <div class="acciones barra-fija">
           <button class="btn btn-primario" type="submit">{labels.admin.guardar}</button>
           <button class="btn" type="button" data-cancelar hidden>{labels.admin.cancelar}</button>
         </div>
@@ -196,6 +211,8 @@ const { configuracion } = Astro.locals;
   const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
   const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
   const miniaturas = seleccionar<HTMLUListElement>('[data-miniaturas]');
+  const contadorImagenes = seleccionar<HTMLElement>('[data-contador-imagenes]');
+  const tituloFormulario = seleccionar<HTMLElement>('[data-titulo-formulario]');
   const archivos = seleccionar<HTMLInputElement>('[data-archivos]');
   const faqsContenedor = seleccionar<HTMLDivElement>('[data-faqs]');
   const agregarFaq = seleccionar<HTMLButtonElement>('[data-agregar-faq]');
@@ -238,11 +255,20 @@ const { configuracion } = Astro.locals;
         (imagen, indice) => `
           <li class="miniatura">
             <img src="${escapar(imagen.url)}" alt="" />
-            <input type="text" data-alt value="${escapar(imagen.alt)}" placeholder="${labels.admin.alt}" aria-label="${labels.admin.alt}" required />
+            <input type="text" data-alt value="${escapar(imagen.alt)}" placeholder="${labels.admin.alt}" aria-label="${labels.admin.alt}" />
             <button class="enlace" type="button" data-quitar="${indice}">${labels.admin.quitar}</button>
           </li>`,
       )
       .join('');
+    contadorImagenes.textContent =
+      imagenes.length === 0
+        ? labels.admin.sinImagenes
+        : labels.admin.contadorImagenes.replace('{n}', String(imagenes.length)).replace('{max}', String(MAX_IMAGENES));
+  }
+
+  function leerDisponibilidad(): Disponibilidad {
+    const seleccionada = formulario.querySelector<HTMLInputElement>('input[name="disponibilidad"]:checked');
+    return requerir(seleccionada, 'disponibilidad').value as Disponibilidad;
   }
 
   function agregarFilaFaq(faq: Faq = { pregunta: '', respuesta: '' }): void {
@@ -284,6 +310,7 @@ const { configuracion } = Astro.locals;
     });
     editando = null;
     imagenes = [];
+    tituloFormulario.textContent = labels.admin.nuevoProducto;
     formulario.reset();
     campo<HTMLInputElement>(formulario, 'slug').dataset.auto = 'true';
     renderizarMiniaturas();
@@ -293,6 +320,7 @@ const { configuracion } = Astro.locals;
   function cargarEnFormulario(producto: Producto): void {
     limpiarFormulario();
     editando = producto;
+    tituloFormulario.textContent = `${labels.admin.editandoProducto}: ${producto.nombre}`;
     imagenes = producto.imagenes.map((url, indice) => ({
       url,
       ruta: producto.rutas[indice],
@@ -308,7 +336,10 @@ const { configuracion } = Astro.locals;
     campo<HTMLInputElement>(formulario, 'tituloSeo').value = producto.tituloSeo;
     campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value = producto.descripcionSeo;
     campo<HTMLInputElement>(formulario, 'sku').value = producto.sku ?? '';
-    campo<HTMLSelectElement>(formulario, 'disponibilidad').value = producto.disponibilidad;
+    requerir(
+      formulario.querySelector<HTMLInputElement>(`input[name="disponibilidad"][value="${producto.disponibilidad}"]`),
+      'disponibilidad',
+    ).checked = true;
 
     renderizarMiniaturas();
     cancelar.hidden = false;
@@ -317,16 +348,20 @@ const { configuracion } = Astro.locals;
   async function guardarProducto(): Promise<void> {
     sincronizarAlts();
 
+    // Los campos SEO y el alt de cada foto son opcionales: se derivan del nombre y la descripción.
+    const nombre = campo<HTMLInputElement>(formulario, 'nombre').value.trim();
+    const descripcion = campo<HTMLTextAreaElement>(formulario, 'descripcion').value.trim();
+
     const datos: DatosProducto = {
-      nombre: campo<HTMLInputElement>(formulario, 'nombre').value.trim(),
+      nombre,
       precio: Number(campo<HTMLInputElement>(formulario, 'precio').value),
-      descripcion: campo<HTMLTextAreaElement>(formulario, 'descripcion').value.trim(),
+      descripcion,
       slug: campo<HTMLInputElement>(formulario, 'slug').value.trim(),
-      tituloSeo: campo<HTMLInputElement>(formulario, 'tituloSeo').value.trim(),
-      descripcionSeo: campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value.trim(),
+      tituloSeo: campo<HTMLInputElement>(formulario, 'tituloSeo').value.trim() || nombre.slice(0, 60),
+      descripcionSeo: campo<HTMLTextAreaElement>(formulario, 'descripcionSeo').value.trim() || descripcion.slice(0, 160),
       sku: campo<HTMLInputElement>(formulario, 'sku').value.trim() || null,
-      disponibilidad: campo<HTMLSelectElement>(formulario, 'disponibilidad').value as Disponibilidad,
-      imagenesAlt: imagenes.map((imagen) => imagen.alt.trim()),
+      disponibilidad: leerDisponibilidad(),
+      imagenesAlt: imagenes.map((imagen) => imagen.alt.trim() || nombre),
     };
 
     const rutas: string[] = [];
@@ -398,7 +433,7 @@ const { configuracion } = Astro.locals;
 
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    void intentar(guardarProducto, () => mostrarMensaje(labels.error));
+    void intentar(guardarProducto, (error) => mostrarMensaje(error instanceof Error ? error.message : labels.error));
   });
 
   formularioConfiguracion.addEventListener('submit', (evento) => {
@@ -461,7 +496,7 @@ const { configuracion } = Astro.locals;
       ...seleccionados.slice(0, disponibles).map((archivo) => ({
         url: URL.createObjectURL(archivo),
         archivo,
-        alt: '',
+        alt: campo<HTMLInputElement>(formulario, 'nombre').value.trim(),
       })),
     ];
     archivos.value = '';

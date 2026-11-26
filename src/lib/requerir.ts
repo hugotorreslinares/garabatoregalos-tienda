@@ -9,12 +9,12 @@ export function seleccionar<T extends HTMLElement>(selector: string): T {
   return requerir(document.querySelector<T>(selector), selector);
 }
 
-export async function intentar(accion: () => Promise<void>, alFallar: () => void): Promise<void> {
+export async function intentar(accion: () => Promise<void>, alFallar: (error: unknown) => void): Promise<void> {
   try {
     await accion();
   } catch (error) {
     console.error(error);
-    alFallar();
+    alFallar(error);
   }
 }
 

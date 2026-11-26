@@ -373,6 +373,43 @@ input {
   gap: 16px;
 }
 
+.paso {
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--tinta);
+  padding: 16px;
+}
+
+.paso legend {
+  padding: 0 8px;
+  font-weight: 700;
+}
+
+.zona-fotos {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.opcion input {
+  width: auto;
+  margin: 0;
+}
+
+.barra-fija {
+  position: sticky;
+  bottom: 0;
+  background: var(--papel);
+  padding: 12px 0;
+  border-top: 1px solid var(--tinta);
+}
+
 textarea {
   width: 100%;
   border: 1px solid var(--tinta);
