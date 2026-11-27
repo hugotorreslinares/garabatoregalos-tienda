@@ -770,6 +770,7 @@ input {
   .formulario-producto > .paso,
   .formulario-producto > .campo:has(textarea),
   .formulario-producto > .acciones,
+  .formulario-producto > .ayuda,
   .formulario-producto > .barra-fija,
   .formulario-producto > .seo,
   .formulario-producto > div:not(.paso) {
@@ -953,29 +954,79 @@ textarea {
   gap: 6px;
 }
 
-/* Pestañas y bloque SEO del admin */
+/* Menú lateral del admin */
 
-.pestanas {
-  display: flex;
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--tinta);
+.admin-layout {
+  display: grid;
+  gap: 24px;
 }
 
-.pestana {
-  margin-bottom: -1px;
+.admin-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--tinta);
+  padding-bottom: 8px;
+}
+
+.admin-menu-grupo {
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.admin-menu-boton {
   border: 1px solid var(--tinta);
-  border-bottom: 0;
-  padding: 10px 16px;
+  padding: 8px 12px;
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.pestana.activa {
+.admin-menu-boton.activa {
   background: var(--tinta);
   color: var(--papel);
 }
+
+.admin-contenido {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.subseccion {
+  display: grid;
+  gap: 16px;
+}
+
+.subseccion[hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .admin-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .admin-menu {
+    position: sticky;
+    top: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    border-bottom: 0;
+    border-right: 1px solid var(--tinta);
+    padding: 0 16px 0 0;
+  }
+}
+
+/* Bloque SEO del admin */
 
 .seo {
   border-bottom: 1px solid var(--tinta);

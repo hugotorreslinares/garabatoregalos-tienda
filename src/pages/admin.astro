@@ -15,41 +15,32 @@ const { configuracion } = Astro.locals;
     <section data-con-acceso hidden>
       <h1>{labels.admin.titulo}</h1>
 
-      <nav class="pestanas" role="tablist">
-        <button class="pestana" type="button" role="tab" data-pestana="configuracion">
-          {labels.admin.pestanaConfiguracion}
-        </button>
-        <button class="pestana" type="button" role="tab" data-pestana="resumen">
-          {labels.admin.pestanaResumen}
-        </button>
-        <button class="pestana" type="button" role="tab" data-pestana="productos">
-          {labels.admin.pestanaProductos}
-        </button>
-        <button class="pestana" type="button" role="tab" data-pestana="categorias">
-          {labels.admin.pestanaCategorias}
-        </button>
-      </nav>
+      <div class="admin-layout">
+        <nav class="admin-menu" aria-label={labels.admin.titulo}>
+          <p class="admin-menu-grupo">{labels.admin.menuTienda}</p>
+          <button class="admin-menu-boton" type="button" data-seccion="productos">{labels.admin.pestanaProductos}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="categorias">{labels.admin.pestanaCategorias}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="resumen">{labels.admin.pestanaResumen}</button>
+          <p class="admin-menu-grupo">{labels.admin.pestanaConfiguracion}</p>
+          <button class="admin-menu-boton" type="button" data-seccion="marca">{labels.admin.secMarca}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="portada">{labels.admin.secPortada}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="catalogo">{labels.admin.secCatalogo}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="negocio">{labels.admin.secNegocio}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="legal">{labels.admin.secLegal}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="faqs">{labels.admin.faqs}</button>
+          <button class="admin-menu-boton" type="button" data-seccion="avanzado">{labels.admin.secAvanzado}</button>
+        </nav>
+        <div class="admin-contenido">
 
       <div data-panel="configuracion">
       <h2>{labels.admin.configuracion}</h2>
       <form class="formulario-producto" data-formulario-configuracion>
         <p class="ayuda">{labels.admin.camposObligatorios}</p>
+        <div class="subseccion" data-subpanel="marca" hidden>
+          <h3>{labels.admin.secMarca}</h3>
         <label class="campo">
           <span class="etiqueta">{labels.admin.titulo_tienda} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="titulo" value={configuracion.titulo} maxlength="60" required />
-        </label>
-        <label class="campo">
-          <span class="etiqueta">{labels.admin.tituloCatalogo} <span class="obligatorio" aria-hidden="true">*</span></span>
-          <input name="tituloCatalogo" value={configuracion.tituloCatalogo} maxlength="60" required />
-        </label>
-        <label class="campo">
-          {labels.admin.tituloDestacados}
-          <input name="tituloDestacados" value={configuracion.tituloDestacados} maxlength="60" />
-          <span class="ayuda">{labels.admin.tituloVacioAyuda}</span>
-        </label>
-        <label class="campo">
-          {labels.admin.descripcionInicio}
-          <textarea name="descripcionInicio" rows="2" maxlength="160">{configuracion.descripcionInicio}</textarea>
         </label>
         <label class="campo">
           {labels.admin.creditos}
@@ -64,6 +55,18 @@ const { configuracion } = Astro.locals;
             {labels.admin.quitarLogo}
           </label>
         </div>
+        <label class="campo">
+          {labels.admin.tema}
+          <select name="tema">
+            {TEMAS.map((tema) => (
+              <option value={tema.clave} selected={configuracion.tema === tema.clave}>{tema.etiqueta}</option>
+            ))}
+          </select>
+          <span class="ayuda">{TEMAS.find((tema) => tema.clave === configuracion.tema)?.descripcion}</span>
+        </label>
+        </div>
+        <div class="subseccion" data-subpanel="portada" hidden>
+          <h3>{labels.admin.secPortada}</h3>
         <details class="seccion" open>
           <summary>{labels.admin.heroTitulo}</summary>
           <div class="paso">
@@ -133,13 +136,20 @@ const { configuracion } = Astro.locals;
           </div>
         </details>
         <label class="campo">
-          {labels.admin.tema}
-          <select name="tema">
-            {TEMAS.map((tema) => (
-              <option value={tema.clave} selected={configuracion.tema === tema.clave}>{tema.etiqueta}</option>
-            ))}
-          </select>
-          <span class="ayuda">{TEMAS.find((tema) => tema.clave === configuracion.tema)?.descripcion}</span>
+          {labels.admin.tituloDestacados}
+          <input name="tituloDestacados" value={configuracion.tituloDestacados} maxlength="60" />
+          <span class="ayuda">{labels.admin.tituloVacioAyuda}</span>
+        </label>
+        <label class="campo">
+          {labels.admin.descripcionInicio}
+          <textarea name="descripcionInicio" rows="2" maxlength="160">{configuracion.descripcionInicio}</textarea>
+        </label>
+        </div>
+        <div class="subseccion" data-subpanel="catalogo" hidden>
+          <h3>{labels.admin.secCatalogo}</h3>
+        <label class="campo">
+          <span class="etiqueta">{labels.admin.tituloCatalogo} <span class="obligatorio" aria-hidden="true">*</span></span>
+          <input name="tituloCatalogo" value={configuracion.tituloCatalogo} maxlength="60" required />
         </label>
         <label class="campo">
           <span class="etiqueta">{labels.admin.moneda} <span class="obligatorio" aria-hidden="true">*</span></span>
@@ -153,6 +163,9 @@ const { configuracion } = Astro.locals;
           <input name="resenas" type="checkbox" checked={configuracion.resenasActivas} />
           {labels.admin.resenas}
         </label>
+        </div>
+        <div class="subseccion" data-subpanel="negocio" hidden>
+          <h3>{labels.admin.secNegocio}</h3>
         <label class="campo">
           <span class="etiqueta">{labels.admin.negocioNombre} <span class="obligatorio" aria-hidden="true">*</span></span>
           <input name="negocioNombre" value={configuracion.negocio.nombre} required />
@@ -173,11 +186,9 @@ const { configuracion } = Astro.locals;
           {labels.admin.redes}
           <textarea name="redes" rows="3">{configuracion.negocio.redes.join('\n')}</textarea>
         </label>
-        <label class="campo">
-          {labels.admin.cssAdicional}
-          <textarea name="cssAdicional" rows="8" maxlength="20000">{configuracion.cssAdicional}</textarea>
-          <span class="ayuda">{labels.admin.cssAyuda}</span>
-        </label>
+        </div>
+        <div class="subseccion" data-subpanel="legal" hidden>
+          <h3>{labels.admin.secLegal}</h3>
         <label class="campo">
           {labels.admin.legalTerminos}
           <textarea name="legalTerminos" rows="6" maxlength="50000">{configuracion.legal.terminos}</textarea>
@@ -188,12 +199,26 @@ const { configuracion } = Astro.locals;
           <textarea name="legalPrivacidad" rows="6" maxlength="50000">{configuracion.legal.privacidad}</textarea>
           <span class="ayuda">{labels.admin.legalAyuda}</span>
         </label>
+        </div>
+        <div class="subseccion" data-subpanel="faqs" hidden>
+          <h3>{labels.admin.faqs}</h3>
         <div class="campo">
           <span>{labels.admin.faqs}</span>
           <div class="faqs" data-faqs></div>
           <button class="btn" type="button" data-agregar-faq>{labels.admin.agregarFaq}</button>
         </div>
+        </div>
+        <div class="subseccion" data-subpanel="avanzado" hidden>
+          <h3>{labels.admin.secAvanzado}</h3>
+        <label class="campo">
+          {labels.admin.cssAdicional}
+          <textarea name="cssAdicional" rows="8" maxlength="20000">{configuracion.cssAdicional}</textarea>
+          <span class="ayuda">{labels.admin.cssAyuda}</span>
+        </label>
+        </div>
+        <div class="acciones">
         <button class="btn btn-primario" type="submit">{labels.admin.guardarConfiguracion}</button>
+        </div>
       </form>
       </div>
 
@@ -328,6 +353,8 @@ const { configuracion } = Astro.locals;
         </form>
         <p class="ayuda" data-error-categoria role="alert" hidden></p>
       </section>
+      </div>
+        </div>
       </div>
     </section>
     <dialog class="modal" data-modal aria-labelledby="modal-texto">
@@ -866,6 +893,7 @@ const { configuracion } = Astro.locals;
     if (heroAnterior && heroAnterior !== heroImagen) await eliminarArchivoSitio(heroAnterior);
     for (const diapositiva of carruselQuitado) await eliminarArchivoSitio(diapositiva.ruta);
     sessionStorage.setItem(CLAVE_AVISO, labels.admin.configuracionGuardada);
+    sessionStorage.setItem(CLAVE_SECCION, seccionActiva);
     location.reload();
   }
 
@@ -890,33 +918,43 @@ const { configuracion } = Astro.locals;
     });
   });
 
-  const pestanas = [...document.querySelectorAll<HTMLButtonElement>('[data-pestana]')];
+  // Menú lateral: cada botón muestra su panel. Las secciones de configuración comparten el formulario.
+  const botonesMenu = [...document.querySelectorAll<HTMLButtonElement>('[data-seccion]')];
+  const SECCIONES_CONFIGURACION = ['marca', 'portada', 'catalogo', 'negocio', 'legal', 'faqs', 'avanzado'];
+  const CLAVE_SECCION = 'admin-seccion';
+  let seccionActiva = 'productos';
 
-  function activarPestana(nombre: string): void {
-    pestanas.forEach((pestana) => {
-      const activa = pestana.dataset.pestana === nombre;
-      pestana.setAttribute('aria-selected', String(activa));
-      pestana.classList.toggle('activa', activa);
+  function activarSeccion(nombre: string): void {
+    seccionActiva = nombre;
+    const panel = SECCIONES_CONFIGURACION.includes(nombre) ? 'configuracion' : nombre;
+    botonesMenu.forEach((boton) => {
+      boton.classList.toggle('activa', boton.dataset.seccion === nombre);
     });
-    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
-      panel.hidden = panel.dataset.panel !== nombre;
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((elemento) => {
+      elemento.hidden = elemento.dataset.panel !== panel;
+    });
+    document.querySelectorAll<HTMLElement>('[data-subpanel]').forEach((elemento) => {
+      elemento.hidden = elemento.dataset.subpanel !== nombre;
     });
   }
 
-  pestanas.forEach((pestana) => {
-    pestana.addEventListener('click', () => activarPestana(pestana.dataset.pestana ?? 'productos'));
+  botonesMenu.forEach((boton) => {
+    boton.addEventListener('click', () => activarSeccion(boton.dataset.seccion ?? 'productos'));
   });
 
-  // Los campos dentro de un bloque colapsado no son enfocables: se abre el bloque si la validación falla.
-  formulario.addEventListener(
-    'invalid',
-    (evento) => {
-      (evento.target as HTMLElement).closest('details')?.setAttribute('open', '');
-    },
-    true,
-  );
+  // Un campo inválido dentro de un bloque colapsado o de otra sección no es enfocable: se muestra antes de validar.
+  function revelarCampoInvalido(evento: Event): void {
+    const campoInvalido = evento.target as HTMLElement;
+    campoInvalido.closest('details')?.setAttribute('open', '');
+    const subseccion = campoInvalido.closest<HTMLElement>('[data-subpanel]');
+    if (subseccion?.dataset.subpanel) activarSeccion(subseccion.dataset.subpanel);
+  }
 
-  activarPestana('productos');
+  formulario.addEventListener('invalid', revelarCampoInvalido, true);
+  formularioConfiguracion.addEventListener('invalid', revelarCampoInvalido, true);
+
+  activarSeccion(sessionStorage.getItem(CLAVE_SECCION) ?? 'productos');
+  sessionStorage.removeItem(CLAVE_SECCION);
 
   agregarFaq.addEventListener('click', () => {
     if (faqsContenedor.querySelectorAll('[data-faq]').length >= MAX_FAQS) return;
