@@ -164,7 +164,7 @@ html[data-estilo='infantil'] .detalle h1 {
 
 html[data-estilo='infantil'] .total {
   font-size: 28px;
-  color: var(--acento4);
+  color: var(--titulo);
 }
 
 html[data-estilo='infantil'] select,
