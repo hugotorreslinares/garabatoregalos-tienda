@@ -35,7 +35,10 @@
     "preguntarWhatsapp": "Preguntar por WhatsApp",
     "quedan": "Quedan {n} disponibles",
     "variante": "Variante",
-    "masProductos": "Otros productos que te pueden interesar"
+    "masProductos": "Otros productos que te pueden interesar",
+    "menos": "Restar una unidad",
+    "mas": "Sumar una unidad",
+    "miniatura": "Ver imagen {n}"
   },
   "pedido": {
     "titulo": "Tu pedido",
