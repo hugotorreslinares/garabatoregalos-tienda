@@ -793,6 +793,12 @@ input {
   padding: 32px 0;
 }
 
+.carrito-sugerencias {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+
 @media (min-width: 900px) {
   .carrito-grid {
     grid-template-columns: minmax(0, 1fr) 360px;
