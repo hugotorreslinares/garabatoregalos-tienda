@@ -40,6 +40,8 @@ const {
 const tema = temaPorClave(configuracion.tema);
 // Fuentes del tema elegido y las que pida la página; el CSS del tema va después de global.css.
 const hojasPagina = [...tema.hojas, ...hojasExternas];
+// Marca el enlace de la cabecera de la página actual (aria-current).
+const paginaActual = (ruta: string) => (Astro.url.pathname === ruta ? 'page' : undefined);
 
 const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const anio = new Date().getFullYear();
@@ -100,10 +102,10 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
         <span>{configuracion.titulo}</span>
       </a>
       <nav class="navegacion">
-        <a class="btn" href="/login" data-login>{labels.nav.login}</a>
-        <a class="btn" href="/cuenta" data-cuenta hidden>{labels.nav.cuenta}</a>
-        <a class="btn" href="/admin" data-admin hidden>{labels.nav.admin}</a>
-        <a class="btn" href="/carrito">
+        <a class="btn" href="/login" data-login aria-current={paginaActual('/login')}>{labels.nav.login}</a>
+        <a class="btn" href="/cuenta" data-cuenta hidden aria-current={paginaActual('/cuenta')}>{labels.nav.cuenta}</a>
+        <a class="btn" href="/admin" data-admin hidden aria-current={paginaActual('/admin')}>{labels.nav.admin}</a>
+        <a class="btn" href="/carrito" aria-current={paginaActual('/carrito')}>
           {labels.nav.carrito}
           <span class="badge" data-badge hidden>0</span>
         </a>
@@ -128,10 +130,12 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
           </nav>
         )
       }
-      <p><a class="enlace" href="/preguntas-frecuentes">{labels.seo.faq}</a></p>
-      {whatsapp && <p><a class="enlace" href={whatsapp} target="_blank" rel="noopener noreferrer">{labels.producto.preguntarWhatsapp}</a></p>}
-      <p><a class="enlace" href="/legal/terminos">{labels.admin.legalTerminos}</a></p>
-      <p><a class="enlace" href="/legal/privacidad">{labels.admin.legalPrivacidad}</a></p>
+      <nav class="pie-enlaces">
+        <a class="enlace" href="/preguntas-frecuentes">{labels.seo.faq}</a>
+        {whatsapp && <a class="enlace" href={whatsapp} target="_blank" rel="noopener noreferrer">{labels.producto.preguntarWhatsapp}</a>}
+        <a class="enlace" href="/legal/terminos">{labels.admin.legalTerminos}</a>
+        <a class="enlace" href="/legal/privacidad">{labels.admin.legalPrivacidad}</a>
+      </nav>
       <p>
         <label class="tema">
           {labels.tema.etiqueta}

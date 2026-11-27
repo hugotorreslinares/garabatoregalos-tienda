@@ -96,6 +96,13 @@ img {
   gap: 8px;
 }
 
+/* Página actual: subrayado, no depende del color del tema. */
+.navegacion .btn[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 @media (max-width: 479px) {
   .logo {
     font-size: 13px;
@@ -1074,6 +1081,14 @@ textarea {
   width: 20px;
   height: 20px;
   fill: currentColor;
+}
+
+.pie-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-bottom: 12px;
 }
 
 .pie {
