@@ -1,0 +1,72 @@
+---
+import labels from '../labels.json';
+---
+
+<form class="controles-catalogo" role="search" data-controles-catalogo>
+  <label class="campo">
+    {labels.catalogo.buscar}
+    <input type="search" name="buscar" autocomplete="off" />
+  </label>
+  <label class="campo">
+    {labels.catalogo.ordenar}
+    <select name="orden">
+      <option value="relevancia">{labels.catalogo.relevancia}</option>
+      <option value="precio-asc">{labels.catalogo.precioAsc}</option>
+      <option value="precio-desc">{labels.catalogo.precioDesc}</option>
+      <option value="nombre">{labels.catalogo.nombre}</option>
+    </select>
+  </label>
+  <p class="conteo" data-conteo role="status"></p>
+</form>
+
+<script>
+  import labels from '../labels.json';
+  import { seleccionar } from '../lib/requerir';
+
+  // Las tarjetas son hijas directas de main.catalogo; se filtran y reordenan en el DOM.
+  const formulario = seleccionar<HTMLFormElement>('[data-controles-catalogo]');
+  const catalogo = seleccionar<HTMLElement>('main.catalogo');
+  const buscar = seleccionar<HTMLInputElement>('[data-controles-catalogo] [name="buscar"]');
+  const orden = seleccionar<HTMLSelectElement>('[data-controles-catalogo] [name="orden"]');
+  const conteo = seleccionar<HTMLElement>('[data-conteo]');
+
+  const tarjetasOriginales = [...catalogo.querySelectorAll<HTMLElement>(':scope > .tarjeta')];
+
+  function nombreDe(tarjeta: HTMLElement): string {
+    return tarjeta.querySelector('h2, h3')?.textContent?.trim() ?? '';
+  }
+
+  function comparador(modo: string): (a: HTMLElement, b: HTMLElement) => number {
+    switch (modo) {
+      case 'precio-asc':
+        return (a, b) => Number(a.dataset.precio) - Number(b.dataset.precio);
+      case 'precio-desc':
+        return (a, b) => Number(b.dataset.precio) - Number(a.dataset.precio);
+      case 'nombre':
+        return (a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es');
+      default:
+        return (a, b) => tarjetasOriginales.indexOf(a) - tarjetasOriginales.indexOf(b);
+    }
+  }
+
+  function aplicar(): void {
+    const termino = buscar.value.trim().toLowerCase();
+    const ordenadas = [...tarjetasOriginales].sort(comparador(orden.value));
+    let visibles = 0;
+
+    for (const tarjeta of ordenadas) {
+      catalogo.append(tarjeta);
+      const coincide = nombreDe(tarjeta).toLowerCase().includes(termino);
+      tarjeta.hidden = !coincide;
+      if (coincide) visibles += 1;
+    }
+
+    conteo.textContent =
+      visibles === 0 ? labels.catalogo.sinResultados : labels.catalogo.conteo.replace('{n}', String(visibles));
+  }
+
+  formulario.addEventListener('submit', (evento) => evento.preventDefault());
+  buscar.addEventListener('input', aplicar);
+  orden.addEventListener('change', aplicar);
+  aplicar();
+</script>

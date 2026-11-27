@@ -257,5 +257,15 @@
     "guardar": "Guardar contraseña",
     "noCoinciden": "Las contraseñas no coinciden.",
     "errorGuardar": "No se pudo guardar la contraseña. Pide un enlace nuevo."
+  },
+  "catalogo": {
+    "buscar": "Buscar por nombre",
+    "ordenar": "Ordenar",
+    "relevancia": "Destacados",
+    "precioAsc": "Precio: menor a mayor",
+    "precioDesc": "Precio: mayor a menor",
+    "nombre": "Nombre (A-Z)",
+    "conteo": "{n} productos",
+    "sinResultados": "Ningún producto coincide con la búsqueda."
   }
 }

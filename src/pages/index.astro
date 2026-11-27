@@ -7,6 +7,7 @@ import { urlArchivoSitio } from '../lib/configuracion';
 import { obtenerCategorias } from '../lib/categorias';
 import { estaAgotado, obtenerDestacados, obtenerProductos } from '../lib/productos';
 import NavegacionCategorias from '../components/NavegacionCategorias.astro';
+import ControlesCatalogo from '../components/ControlesCatalogo.astro';
 import { fuenteHero, hojaGoogleFuente } from '../lib/tipografia';
 import labels from '../labels.json';
 
@@ -108,9 +109,10 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
   <main class="catalogo">
     <h1 class="titulo-pagina">{configuracion.tituloCatalogo}</h1>
     <NavegacionCategorias categorias={categorias} />
+    {productos.length > 0 && <ControlesCatalogo />}
     {
       productos.map((producto, indice) => (
-        <a class="tarjeta" href={`/producto/${producto.slug}`}>
+        <a class="tarjeta" href={`/producto/${producto.slug}`} data-precio={producto.precio}>
           <img
             src={producto.imagenes[0]}
             alt={producto.imagenesAlt[0] ?? producto.nombre}

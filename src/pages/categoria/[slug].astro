@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
 import NavegacionCategorias from '../../components/NavegacionCategorias.astro';
+import ControlesCatalogo from '../../components/ControlesCatalogo.astro';
 import { CACHE_PUBLICA } from '../../lib/cache';
 import { obtenerCategorias } from '../../lib/categorias';
 import { formatearPrecio } from '../../lib/formato';
@@ -25,6 +26,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
     </nav>
     <h1 class="titulo-pagina">{categoria.nombre}</h1>
     <NavegacionCategorias categorias={categorias} activa={categoria.slug} />
+    {productos.length > 0 && <ControlesCatalogo />}
     {
       productos.length === 0 && (
         <section class="categoria-vacia">
@@ -45,7 +47,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
     }
     {
       productos.map((producto, indice) => (
-        <a class="tarjeta" href={`/producto/${producto.slug}`}>
+        <a class="tarjeta" href={`/producto/${producto.slug}`} data-precio={producto.precio}>
           <img
             src={producto.imagenes[0]}
             alt={producto.imagenesAlt[0] ?? producto.nombre}

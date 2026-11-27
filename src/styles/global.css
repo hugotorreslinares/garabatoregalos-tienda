@@ -366,6 +366,27 @@ img {
   color: var(--papel);
 }
 
+.controles-catalogo {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+}
+
+.conteo {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .controles-catalogo {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .controles-catalogo .conteo {
+    grid-column: 1 / -1;
+  }
+}
+
 .categoria-vacia {
   grid-column: 1 / -1;
   display: grid;
