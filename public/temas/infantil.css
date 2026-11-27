@@ -53,8 +53,8 @@ html[data-estilo='infantil'] .logo {
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  color: #fff;
-  text-shadow: 3px 3px 0 var(--tinta);
+  color: #1d1d4e;
+  text-shadow: 3px 3px 0 #fff8e7;
 }
 
 html[data-estilo='infantil'] .navegacion .btn {
