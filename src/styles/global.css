@@ -195,7 +195,7 @@ img {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 0.5);
 }
 
 .hero-texto {
@@ -225,8 +225,8 @@ img {
 .carrusel-marco > .carrusel-control {
   top: 50%;
   translate: 0 -50%;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--tinta);
   background: var(--papel);
   font: inherit;
@@ -240,13 +240,15 @@ img {
   margin-top: 12px;
 }
 
+/* Área táctil de 24 px; el punto visible es el contenido de 12 px. */
 .punto {
-  width: 12px;
-  height: 12px;
-  padding: 0;
+  width: 24px;
+  height: 24px;
+  padding: 6px;
   border: 1px solid var(--tinta);
   border-radius: 50%;
   background: transparent;
+  background-clip: content-box;
   cursor: pointer;
 }
 
@@ -302,8 +304,9 @@ img {
 }
 
 @media (min-width: 768px) {
+  /* Tope al 60 % del alto visible: el catálogo asoma bajo el pliegue. */
   .hero {
-    height: var(--hero-altura-escritorio, 480px);
+    height: min(var(--hero-altura-escritorio, 480px), 60vh);
   }
 
   .diapositiva {
@@ -419,6 +422,15 @@ img {
   object-fit: cover;
 }
 
+.etiqueta-agotado {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .tarjeta h2 {
   margin-top: 8px;
   font-size: 15px;
@@ -491,6 +503,12 @@ img {
   background: var(--papel);
   padding: 2px 8px;
   font-size: 13px;
+}
+
+/* En la portada, el contador va arriba para no tapar los puntos. */
+.carrusel-marco > .carrusel-contador {
+  top: 8px;
+  bottom: auto;
 }
 
 .detalle {
