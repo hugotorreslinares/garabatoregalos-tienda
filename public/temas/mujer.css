@@ -5,6 +5,7 @@ html[data-estilo='mujer'] {
   --tinta: #3d2b2f;
   --acento: #b96f64;
   --acento2: #ead3ca;
+  --precio: #94544a;
   color-scheme: light;
 }
 
@@ -14,6 +15,7 @@ html[data-estilo='mujer'] {
     --tinta: #f4e6e1;
     --acento: #e0a79c;
     --acento2: #4a383c;
+    --precio: #e0a79c;
     color-scheme: dark;
   }
 }
@@ -23,6 +25,7 @@ html[data-estilo='mujer'][data-tema='oscuro'] {
   --tinta: #f4e6e1;
   --acento: #e0a79c;
   --acento2: #4a383c;
+  --precio: #e0a79c;
   color-scheme: dark;
 }
 
@@ -205,4 +208,9 @@ html[data-estilo='mujer'] .pie {
   html[data-estilo='mujer'] .detalle h1 {
     font-size: 52px;
   }
+}
+
+/* Precios de tarjetas con contraste suficiente en claro. */
+html[data-estilo='mujer'] .tarjeta p {
+  color: var(--precio);
 }

@@ -7,6 +7,9 @@ html[data-estilo='infantil'] {
   --acento2: #ffd300;
   --acento3: #27c6a2;
   --acento4: #5b8cff;
+  --superficie: #ffffff;
+  --precio: #c2185b;
+  --titulo: #3a66d6;
   color-scheme: light;
 }
 
@@ -14,6 +17,9 @@ html[data-estilo='infantil'] {
   html[data-estilo='infantil']:not([data-tema='claro']) {
     --papel: #1d1d4e;
     --tinta: #fff8e7;
+    --superficie: #2b2b66;
+    --precio: #ff8fb3;
+    --titulo: #8fb0ff;
     color-scheme: dark;
   }
 }
@@ -21,6 +27,9 @@ html[data-estilo='infantil'] {
 html[data-estilo='infantil'][data-tema='oscuro'] {
   --papel: #1d1d4e;
   --tinta: #fff8e7;
+  --superficie: #2b2b66;
+  --precio: #ff8fb3;
+  --titulo: #8fb0ff;
   color-scheme: dark;
 }
 
@@ -50,7 +59,7 @@ html[data-estilo='infantil'] .logo {
 
 html[data-estilo='infantil'] .navegacion .btn {
   background: var(--acento2);
-  color: var(--tinta);
+  color: #1d1d4e;
 }
 
 html[data-estilo='infantil'] .btn {
@@ -96,7 +105,7 @@ html[data-estilo='infantil'] .tarjeta {
   padding: 10px;
   border: 3px solid var(--tinta);
   border-radius: 28px;
-  background: #fff;
+  background: var(--superficie);
   box-shadow: 6px 6px 0 var(--acento);
   transition: transform 0.2s ease;
 }
@@ -144,7 +153,7 @@ html[data-estilo='infantil'] .detalle {
   padding: 20px;
   border: 3px dashed var(--tinta);
   border-radius: 28px;
-  background: #fff;
+  background: var(--superficie);
 }
 
 html[data-estilo='infantil'] .detalle h1 {
@@ -168,7 +177,7 @@ html[data-estilo='infantil'] textarea {
 html[data-estilo='infantil'] .titulo-seccion {
   font-size: 26px;
   font-weight: 700;
-  color: var(--acento4);
+  color: var(--titulo);
 }
 
 html[data-estilo='infantil'] .hero {
@@ -184,7 +193,7 @@ html[data-estilo='infantil'] .hero-texto {
 html[data-estilo='infantil'] .pie {
   border-top: 0;
   background: var(--acento3);
-  color: var(--tinta);
+  color: #1d1d4e;
   font-weight: 700;
 }
 
@@ -198,4 +207,10 @@ html[data-estilo='infantil'] .pie {
   html[data-estilo='infantil'] .logo {
     font-size: 40px;
   }
+}
+
+/* Precios y títulos de la ficha con contraste en claro y oscuro. */
+html[data-estilo='infantil'] .tarjeta p,
+html[data-estilo='infantil'] .detalle h1 {
+  color: var(--precio);
 }
