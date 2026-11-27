@@ -71,7 +71,7 @@ html[data-estilo='hombre'] .navegacion .btn:hover {
 html[data-estilo='hombre'] .btn-primario {
   background: var(--acento);
   border-color: var(--acento);
-  color: #f4f1ea;
+  color: var(--papel);
   font-size: 16px;
   padding: 14px 16px;
 }
