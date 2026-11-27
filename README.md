@@ -2,6 +2,89 @@
 
 Tienda de código abierto hecha con Astro, Supabase y Wompi. Incluye catálogo, carrito, cuentas de cliente, panel de administración, pagos y SEO. Todo lo visible (nombre, logo, textos, colores) se configura desde `/admin`.
 
+## Arquitectura
+
+### Stack
+
+| Capa | Tecnología | Uso |
+| --- | --- | --- |
+| Framework | Astro 7 (`output: server`) | Páginas SSR, rutas de API y componentes |
+| Hosting | Vercel con `@astrojs/vercel` | Ejecuta el servidor de Astro |
+| Frontend | HTML, CSS y TypeScript | Sin framework de UI; scripts de cliente en las propias páginas |
+| CSS | CSS propio | `src/styles/global.css` y un archivo por tema en `public/temas/` (`hombre`, `mujer`, `infantil`); sin Tailwind ni Bootstrap |
+| Tipografía | Google Fonts | Fuentes de cada tema y del texto del hero |
+| Iconos | `simple-icons` | Logos de redes sociales |
+| Base de datos | Supabase (PostgreSQL) | Tablas, funciones SQL y RLS |
+| Autenticación | Supabase Auth | Login, recuperación de contraseña y rol `admin` en el JWT |
+| Archivos | Supabase Storage | Buckets `productos` (imágenes de producto) y `sitio` (logo) |
+| Pagos | Wompi (Web Checkout) | Cobro externo y webhook firmado |
+
+### Diagrama de componentes
+
+```mermaid
+flowchart LR
+  subgraph Navegador
+    UI["Páginas y scripts de cliente<br/>carrito, login, cuenta"]
+    Temas["CSS: global.css y temas<br/>hombre, mujer, infantil"]
+    Fuentes["Google Fonts"]
+  end
+
+  subgraph Vercel["Vercel · Astro SSR"]
+    Middleware["middleware.ts<br/>configuración por petición"]
+    Paginas["Páginas SSR<br/>inicio, categoría, producto, admin"]
+    API["API<br/>/api/checkout<br/>/api/wompi/evento"]
+  end
+
+  subgraph Supabase
+    Auth["Auth<br/>JWT con rol admin"]
+    DB[("PostgreSQL<br/>categorias, productos, pedidos,<br/>pedido_items, favoritos, resenas,<br/>faqs, configuracion")]
+    RPC["Funciones SQL<br/>crear_pedido, registrar_pago,<br/>hook_claims_rol"]
+    Storage["Storage<br/>productos, sitio"]
+  end
+
+  Wompi["Wompi"]
+
+  UI --> Temas
+  UI --> Fuentes
+  UI -->|"supabase-js"| Auth
+  UI --> Storage
+  UI -->|"HTML"| Paginas
+  Paginas --> Middleware
+  Paginas -->|"anon key + RLS"| DB
+  API -->|"service role"| RPC
+  RPC --> DB
+  API -->|"checkout firmado"| Wompi
+  Wompi -->|"transaction.updated"| API
+```
+
+### Flujo de compra
+
+```mermaid
+sequenceDiagram
+  participant C as Cliente
+  participant S as /api/checkout
+  participant DB as Supabase
+  participant W as Wompi
+  participant E as /api/wompi/evento
+
+  C->>S: POST con carrito
+  S->>DB: crear_pedido (pendiente, reserva stock)
+  S-->>C: URL de pago con firma de integridad
+  C->>W: Pago en Web Checkout
+  W->>E: transaction.updated firmado
+  E->>E: Verifica firma con el secreto de eventos
+  E->>DB: registrar_pago (idempotente, descuenta stock)
+  W-->>C: Redirección a /pedido/[referencia]
+```
+
+### Estructura del código
+
+- `src/pages/`: rutas de Astro (tienda, `admin`, `cuenta`, `login`) y `src/pages/api/` (checkout y webhook).
+- `src/lib/`: acceso a datos (`productos.ts`, `pedidos-publicos.ts`, `cuenta.ts`), cliente Supabase de navegador (`supabase.ts`) y de servidor con service role (`servidor-db.ts`), pagos (`pagos.ts`), temas y configuración.
+- `src/components/`: componentes reutilizables de catálogo y navegación.
+- `supabase/`: `schema.sql` y migraciones SQL en orden; `demo-productos.sql` es opcional.
+- `scripts/`: asistente de instalación, asignación de administrador y respaldo.
+
 ## Antes de empezar
 
 Necesitas:
