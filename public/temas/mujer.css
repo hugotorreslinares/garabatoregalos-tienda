@@ -77,8 +77,9 @@ html[data-estilo='mujer'] .btn-primario {
 }
 
 html[data-estilo='mujer'] .btn-primario:hover {
-  background: var(--acento);
-  border-color: var(--acento);
+  background: var(--acento2);
+  border-color: var(--acento2);
+  color: var(--tinta);
 }
 
 html[data-estilo='mujer'] .titulo-pagina {

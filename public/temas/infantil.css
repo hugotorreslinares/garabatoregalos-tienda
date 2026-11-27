@@ -69,13 +69,13 @@ html[data-estilo='infantil'] .btn:hover {
 
 html[data-estilo='infantil'] .btn-primario {
   background: var(--acento);
-  color: #fff;
+  color: #1d1d4e;
   font-size: 18px;
 }
 
 html[data-estilo='infantil'] .btn-primario:hover {
   background: var(--acento3);
-  color: var(--tinta);
+  color: #1d1d4e;
 }
 
 html[data-estilo='infantil'] .titulo-pagina {
