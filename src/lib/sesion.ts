@@ -78,3 +78,26 @@ export async function cerrarSesion(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error(`No se pudo cerrar sesión: ${error.message}`);
 }
+
+// La URL de redirección debe estar en la lista de URL permitidas de Supabase Auth.
+export async function solicitarRecuperacion(correo: string, redireccion: string): Promise<void> {
+  if (MODO_PRUEBA) return;
+
+  const { error } = await supabase.auth.resetPasswordForEmail(correo, { redirectTo: redireccion });
+  if (error) throw new Error(`No se pudo enviar el correo: ${error.message}`);
+}
+
+// El enlace del correo deja una sesión temporal que permite cambiar la contraseña.
+export async function tieneSesionDeRecuperacion(): Promise<boolean> {
+  if (MODO_PRUEBA) return false;
+
+  const { data } = await supabase.auth.getSession();
+  return data.session !== null;
+}
+
+export async function cambiarClave(clave: string): Promise<void> {
+  if (MODO_PRUEBA) return;
+
+  const { error } = await supabase.auth.updateUser({ password: clave });
+  if (error) throw new Error(`No se pudo cambiar la contraseña: ${error.message}`);
+}

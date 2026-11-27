@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import labels from '../../labels.json';
+---
+
+<Base titulo={labels.recuperar.titulo} noindex>
+  <main>
+    <h1 class="titulo-pagina">{labels.recuperar.titulo}</h1>
+    <form class="formulario" data-formulario>
+      <label class="campo">
+        {labels.login.correo}
+        <input name="correo" type="email" required autocomplete="email" />
+      </label>
+      <button class="btn btn-primario" type="submit">{labels.recuperar.enviar}</button>
+      <p data-mensaje role="status" hidden></p>
+    </form>
+  </main>
+</Base>
+
+<script>
+  import labels from '../../labels.json';
+  import { solicitarRecuperacion } from '../../lib/sesion';
+  import { intentar, seleccionar } from '../../lib/requerir';
+
+  const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
+  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
+
+  formulario.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const correo = String(new FormData(formulario).get('correo'));
+    const redireccion = new URL('/recuperar/nueva', window.location.origin).toString();
+
+    await intentar(
+      async () => {
+        await solicitarRecuperacion(correo, redireccion);
+        // Mismo mensaje exista o no el correo: no revela qué cuentas hay.
+        mensaje.textContent = labels.recuperar.enviado;
+        formulario.reset();
+      },
+      () => {
+        mensaje.textContent = labels.recuperar.error;
+      },
+    );
+    mensaje.hidden = false;
+  });
+</script>

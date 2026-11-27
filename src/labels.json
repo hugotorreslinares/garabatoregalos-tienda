@@ -99,7 +99,8 @@
     "correo": "Correo",
     "contrasena": "Contraseña",
     "enviar": "Entrar",
-    "error": "No se pudo iniciar sesión."
+    "error": "No se pudo iniciar sesión.",
+    "olvide": "¿Olvidaste tu contraseña?"
   },
   "cuenta": {
     "titulo": "Mi cuenta",
@@ -242,5 +243,19 @@
     "tituloDestacados": "Título de los productos destacados",
     "tituloCarrusel": "Título del carrusel",
     "tituloVacioAyuda": "Vacío = la sección se muestra sin título."
+  },
+  "recuperar": {
+    "titulo": "Recuperar contraseña",
+    "enviar": "Enviar enlace",
+    "enviado": "Si el correo está registrado, te enviamos un enlace para crear una nueva contraseña.",
+    "error": "No se pudo enviar el correo. Inténtalo de nuevo.",
+    "nueva": "Nueva contraseña",
+    "invalido": "Este enlace no es válido o ya caducó.",
+    "solicitarOtro": "Pedir un enlace nuevo",
+    "clave": "Nueva contraseña (mínimo 8 caracteres)",
+    "repetir": "Repetir contraseña",
+    "guardar": "Guardar contraseña",
+    "noCoinciden": "Las contraseñas no coinciden.",
+    "errorGuardar": "No se pudo guardar la contraseña. Pide un enlace nuevo."
   }
 }
