@@ -55,6 +55,9 @@
     "categorias": "Categorías",
     "todasCategorias": "Todas",
     "categoriaVacia": "Aún no hay productos en esta categoría.",
+    "verTodos": "Ver todos los productos",
+    "otrasCategorias": "Otras categorías",
+    "rutaNavegacion": "Ruta de navegación",
     "anterior": "Imagen anterior",
     "siguiente": "Imagen siguiente",
     "irA": "Ir a la imagen {n}"

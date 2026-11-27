@@ -14,14 +14,35 @@ const categoria = categorias.find((item) => item.slug === slug);
 if (!categoria) return new Response(labels.producto.noEncontrado, { status: 404 });
 
 const productos = await obtenerProductosPorCategoria(categoria.id);
+const alternativas = categorias.filter((item) => item.id !== categoria.id);
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
 <Base titulo={categoria.nombre} descripcion={`${categoria.nombre} en ${configuracion.titulo}.`}>
   <main class="catalogo">
+    <nav class="migas" aria-label={labels.inicio.rutaNavegacion}>
+      <a href="/">{labels.seo.inicio}</a> <span aria-hidden="true">›</span> <span aria-current="page">{categoria.nombre}</span>
+    </nav>
     <h1 class="titulo-pagina">{categoria.nombre}</h1>
     <NavegacionCategorias categorias={categorias} activa={categoria.slug} />
-    {productos.length === 0 && <p class="categoria-vacia">{labels.inicio.categoriaVacia}</p>}
+    {
+      productos.length === 0 && (
+        <section class="categoria-vacia">
+          <p>{labels.inicio.categoriaVacia}</p>
+          <a class="btn" href="/">{labels.inicio.verTodos}</a>
+          {alternativas.length > 0 && (
+            <>
+              <h2 class="titulo-seccion">{labels.inicio.otrasCategorias}</h2>
+              <nav class="categorias" aria-label={labels.inicio.otrasCategorias}>
+                {alternativas.map((categoriaAlternativa) => (
+                  <a class="chip" href={`/categoria/${categoriaAlternativa.slug}`}>{categoriaAlternativa.nombre}</a>
+                ))}
+              </nav>
+            </>
+          )}
+        </section>
+      )
+    }
     {
       productos.map((producto, indice) => (
         <a class="tarjeta" href={`/producto/${producto.slug}`}>

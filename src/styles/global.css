@@ -368,6 +368,14 @@ img {
 
 .categoria-vacia {
   grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.migas {
+  grid-column: 1 / -1;
+  font-size: 14px;
 }
 
 /* Productos destacados (portada y detalle) */
@@ -438,7 +446,9 @@ img {
 }
 
 .tarjeta p {
+  font-size: 17px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Producto */
