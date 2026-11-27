@@ -5,6 +5,7 @@ html[data-estilo='hombre'] {
   --tinta: #111111;
   --acento: #3b4a3f;
   --acento2: #b08d57;
+  --precio: #7a5c2e;
   color-scheme: light;
 }
 
@@ -14,6 +15,7 @@ html[data-estilo='hombre'] {
     --tinta: #e9e4d8;
     --acento: #6f8a77;
     --acento2: #c9a66b;
+    --precio: #c9a66b;
     color-scheme: dark;
   }
 }
@@ -23,6 +25,7 @@ html[data-estilo='hombre'][data-tema='oscuro'] {
   --tinta: #e9e4d8;
   --acento: #6f8a77;
   --acento2: #c9a66b;
+  --precio: #c9a66b;
   color-scheme: dark;
 }
 
@@ -131,7 +134,7 @@ html[data-estilo='hombre'] .tarjeta p {
   padding: 4px 12px 14px;
   font-family: 'Oswald', sans-serif;
   font-size: 18px;
-  color: var(--acento2);
+  color: var(--precio);
 }
 
 html[data-estilo='hombre'] .producto {
