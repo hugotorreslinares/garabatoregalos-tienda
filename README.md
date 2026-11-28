@@ -21,6 +21,10 @@ Tienda de código abierto hecha con Astro, Supabase y Wompi. Incluye catálogo, 
 
 ### Diagrama de componentes
 
+![Diagrama de componentes](docs/img/arquitectura-componentes.png)
+
+Fuente editable en Mermaid:
+
 ```mermaid
 flowchart LR
   subgraph Navegador
@@ -58,6 +62,10 @@ flowchart LR
 ```
 
 ### Flujo de compra
+
+![Flujo de compra](docs/img/flujo-compra.png)
+
+Fuente editable en Mermaid:
 
 ```mermaid
 sequenceDiagram
