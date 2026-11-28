@@ -10,7 +10,7 @@ Tienda de código abierto hecha con Astro, Supabase y Wompi. Incluye catálogo, 
 | --- | --- | --- |
 | Framework | Astro 7 (`output: server`) | Páginas SSR, rutas de API y componentes |
 | Hosting | Vercel con `@astrojs/vercel` | Ejecuta el servidor de Astro |
-| Frontend | HTML, CSS, TypeScript y React | Páginas en Astro; componentes interactivos como islas de React (`client:load`) |
+| Frontend | HTML, CSS, TypeScript y React | Páginas en Astro; toda la interactividad está en islas de React (`client:load` para contenido visible en servidor, `client:only` para lo que depende de la sesión del navegador) |
 | CSS | CSS propio | `src/styles/global.css` y un archivo por tema en `public/temas/` (`hombre`, `mujer`, `infantil`); sin Tailwind ni Bootstrap |
 | Tipografía | Google Fonts | Fuentes de cada tema y del texto del hero |
 | Iconos | `simple-icons` | Logos de redes sociales |
@@ -28,7 +28,7 @@ Fuente editable en Mermaid:
 ```mermaid
 flowchart LR
   subgraph Navegador
-    UI["Páginas y scripts de cliente<br/>carrito, login, cuenta"]
+    UI["Islas de React<br/>cabecera, catálogo, carrito, cuenta, admin"]
     Temas["CSS: global.css y temas<br/>hombre, mujer, infantil"]
     Fuentes["Google Fonts"]
   end
@@ -87,10 +87,11 @@ sequenceDiagram
 
 ### Estructura del código
 
-- `src/pages/`: rutas de Astro (tienda, `admin`, `cuenta`, `login`) y `src/pages/api/` (checkout y webhook).
+- `src/pages/`: rutas de Astro (tienda, `admin`, `cuenta`, `login`) y `src/pages/api/` (checkout y webhook). Sin scripts de aplicación: la interactividad vive en las islas.
 - `src/lib/`: acceso a datos (`productos.ts`, `pedidos-publicos.ts`, `cuenta.ts`), cliente Supabase de navegador (`supabase.ts`) y de servidor con service role (`servidor-db.ts`), pagos (`pagos.ts`), temas y configuración.
-- `src/components/`: componentes de Astro de catálogo y navegación.
-- `src/components/react/`: islas de React (interactivas, hidratadas en el navegador).
+- `src/components/`: componentes de Astro de navegación por categorías.
+- `src/components/react/`: islas de React, una carpeta por área: `cabecera` (menú, contador del carrito, tema), `inicio` (carrusel), `producto` (galería y compra), `carrito`, `sesion` (login y recuperación), `cuenta`, `admin` (panel de administración) y `CatalogoProductos.tsx` (buscador, orden y tarjetas).
+- `src/lib/carrito.ts`: carrito en `localStorage`. Avisa de cambios con los eventos `carrito-cambio` y `carrito-agregado`, que escucha la cabecera.
 - `supabase/`: `schema.sql` y migraciones SQL en orden; `demo-productos.sql` es opcional.
 - `scripts/`: asistente de instalación, asignación de administrador y respaldo.
 
@@ -179,6 +180,7 @@ Desde `/admin` puedes cambiar:
 
 - [docs/NUEVA-TIENDA.md](docs/NUEVA-TIENDA.md): instalación completa, variables y despliegue.
 - [docs/CONFIGURACION.md](docs/CONFIGURACION.md): referencia de configuración, migraciones y Wompi.
+- [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md): medidas de rendimiento y mejoras propuestas.
 
 ## Licencia
 
