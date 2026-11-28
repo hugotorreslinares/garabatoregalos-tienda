@@ -1,6 +1,6 @@
 import type { Configuracion } from './configuracion';
 
-type Regional = Pick<Configuracion, 'moneda' | 'locale'>;
+export type Regional = Pick<Configuracion, 'moneda' | 'locale'>;
 
 export function formatearPrecio(monto: number, regional: Regional): string {
   return new Intl.NumberFormat(regional.locale, {
