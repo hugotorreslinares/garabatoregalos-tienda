@@ -1,49 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import labels from '../labels.json';
+import FormularioLogin from '../components/react/sesion/FormularioLogin';
 ---
 
 <Base titulo={labels.login.titulo} noindex>
   <main>
-    <form class="formulario" data-formulario>
-      <label class="campo">
-        {labels.login.correo}
-        <input name="correo" type="email" required autocomplete="email" />
-      </label>
-      <label class="campo">
-        {labels.login.contrasena}
-        <input name="contrasena" type="password" required autocomplete="current-password" />
-      </label>
-      <button class="btn btn-primario" type="submit">{labels.login.enviar}</button>
-      <p data-mensaje role="status" hidden>{labels.login.error}</p>
-      <a class="enlace" href="/recuperar">{labels.login.olvide}</a>
-    </form>
+    <FormularioLogin client:load />
   </main>
 </Base>
-
-<script>
-  import labels from '../labels.json';
-  import { iniciarSesion } from '../lib/sesion';
-  import { intentar, seleccionar } from '../lib/requerir';
-
-  const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
-  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
-
-  formulario.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
-    const datos = new FormData(formulario);
-    const correo = String(datos.get('correo'));
-    const clave = String(datos.get('contrasena'));
-
-    await intentar(
-      async () => {
-        await iniciarSesion(correo, clave);
-        window.location.href = '/cuenta';
-      },
-      () => {
-        mensaje.textContent = labels.login.error;
-        mensaje.hidden = false;
-      },
-    );
-  });
-</script>

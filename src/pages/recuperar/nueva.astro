@@ -1,69 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
+import FormularioNuevaClave from '../../components/react/sesion/FormularioNuevaClave';
 ---
 
 <Base titulo={labels.recuperar.nueva} noindex>
   <main>
     <h1 class="titulo-pagina">{labels.recuperar.nueva}</h1>
-    <p data-sin-sesion role="alert" hidden>
-      {labels.recuperar.invalido} <a class="enlace" href="/recuperar">{labels.recuperar.solicitarOtro}</a>
-    </p>
-    <form class="formulario" data-formulario hidden>
-      <label class="campo">
-        {labels.recuperar.clave}
-        <input name="clave" type="password" required minlength="8" autocomplete="new-password" />
-      </label>
-      <label class="campo">
-        {labels.recuperar.repetir}
-        <input name="repetir" type="password" required minlength="8" autocomplete="new-password" />
-      </label>
-      <button class="btn btn-primario" type="submit">{labels.recuperar.guardar}</button>
-      <p data-mensaje role="status" hidden></p>
-    </form>
+    <FormularioNuevaClave client:only="react" />
   </main>
 </Base>
-
-<script>
-  import labels from '../../labels.json';
-  import { cambiarClave, tieneSesionDeRecuperacion } from '../../lib/sesion';
-  import { intentar, seleccionar } from '../../lib/requerir';
-
-  const formulario = seleccionar<HTMLFormElement>('[data-formulario]');
-  const sinSesion = seleccionar<HTMLElement>('[data-sin-sesion]');
-  const mensaje = seleccionar<HTMLElement>('[data-mensaje]');
-
-  void intentar(
-    async () => {
-      const valido = await tieneSesionDeRecuperacion();
-      formulario.hidden = !valido;
-      sinSesion.hidden = valido;
-    },
-    () => {
-      sinSesion.hidden = false;
-    },
-  );
-
-  formulario.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
-    const datos = new FormData(formulario);
-    const clave = String(datos.get('clave'));
-
-    if (clave !== String(datos.get('repetir'))) {
-      mensaje.textContent = labels.recuperar.noCoinciden;
-      mensaje.hidden = false;
-      return;
-    }
-
-    await intentar(
-      async () => {
-        await cambiarClave(clave);
-        window.location.href = '/cuenta';
-      },
-      () => {
-        mensaje.textContent = labels.recuperar.errorGuardar;
-        mensaje.hidden = false;
-      },
-    );
-  });
-</script>
