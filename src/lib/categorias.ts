@@ -1,3 +1,4 @@
+import { memoriaTemporal } from './memoria-temporal';
 import { supabase } from './supabase';
 
 export type Categoria = { readonly id: number; readonly nombre: string; readonly slug: string };
@@ -25,7 +26,7 @@ export function slugify(texto: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export async function obtenerCategorias(): Promise<Categoria[]> {
+async function cargarCategorias(): Promise<Categoria[]> {
   if (MODO_PRUEBA) return leerPrueba().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
   const { data, error } = await supabase
@@ -36,6 +37,12 @@ export async function obtenerCategorias(): Promise<Categoria[]> {
 
   if (error) throw new Error(`No se pudieron cargar las categorías: ${error.message}`);
   return data;
+}
+
+const memoria = memoriaTemporal(cargarCategorias, 15_000);
+
+export function obtenerCategorias(): Promise<Categoria[]> {
+  return memoria.obtener();
 }
 
 export async function crearCategoria(nombre: string): Promise<void> {

@@ -64,6 +64,8 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {origenSupabase && <link rel="preconnect" href={origenSupabase} crossorigin="anonymous" />}
+    {hojasPagina.length > 0 && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+    {hojasPagina.length > 0 && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={urlCanonica} />

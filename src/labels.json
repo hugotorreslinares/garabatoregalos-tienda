@@ -266,6 +266,7 @@
     "precioDesc": "Precio: mayor a menor",
     "nombre": "Nombre (A-Z)",
     "conteo": "{n} productos",
+    "conteoUno": "1 producto",
     "sinResultados": "Ningún producto coincide con la búsqueda."
   }
 }

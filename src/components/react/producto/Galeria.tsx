@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import labels from '../../../labels.json';
+import { srcsetImagen } from '../../../lib/imagenes';
 
 type Props = {
   readonly imagenes: readonly string[];
@@ -22,6 +23,8 @@ export default function Galeria({ imagenes, imagenesAlt, nombre }: Props) {
             <img
               key={src}
               src={src}
+              srcSet={srcsetImagen(src)}
+              sizes="(max-width: 900px) 100vw, 900px"
               alt={imagenesAlt[posicion] ?? nombre}
               width={800}
               height={1000}

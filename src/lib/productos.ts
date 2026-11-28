@@ -1,10 +1,11 @@
-import { optimizarImagen } from './imagenes';
+import { optimizarImagen, rutaMiniatura } from './imagenes';
 import { FILAS_PRUEBA } from './productos-prueba';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
 
 export const MAX_IMAGENES = 5;
 const MAX_LADO_IMAGEN = 1600;
+const MAX_LADO_MINIATURA = 800;
 
 const BUCKET = 'productos';
 const CLAVE_PRUEBA = 'productos-prueba';
@@ -151,11 +152,7 @@ export function estaAgotado(producto: Pick<Producto, 'disponibilidad' | 'stock' 
   return producto.stock === 0;
 }
 
-// Stock de la línea: el de la variante elegida o el del producto. null = sin control de inventario.
-export function stockDeLinea(producto: Producto, variante: string): number | null {
-  if (variante === '') return producto.stock;
-  return producto.variantes.find((item) => item.nombre === variante)?.stock ?? null;
-}
+export { stockDeLinea } from './stock-linea';
 
 // Formato del administrador: "S:3, M:5, L" (sin número = sin control de inventario).
 export function parsearVariantes(texto: string): Variante[] {
@@ -297,13 +294,20 @@ export async function subirImagen(archivo: File): Promise<string> {
   if (!extension) throw new Error(`Formato no permitido: ${archivo.type}`);
   if (MODO_PRUEBA) return leerComoDataUrl(archivo);
 
-  const optimizada = await optimizarImagen(archivo, MAX_LADO_IMAGEN);
-  const ruta = `${crypto.randomUUID()}.${extension}`;
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(ruta, optimizada, { contentType: 'image/webp' });
+  const ruta = `${crypto.randomUUID()}-1600.${extension}`;
+  const miniatura = requerir(rutaMiniatura(ruta), 'ruta de miniatura');
+  const [original, pequena] = await Promise.all([
+    optimizarImagen(archivo, MAX_LADO_IMAGEN),
+    optimizarImagen(archivo, MAX_LADO_MINIATURA),
+  ]);
 
-  if (error) throw new Error(`No se pudo subir la imagen: ${error.message}`);
+  for (const [destino, blob] of [
+    [ruta, original],
+    [miniatura, pequena],
+  ] as const) {
+    const { error } = await supabase.storage.from(BUCKET).upload(destino, blob, { contentType: 'image/webp' });
+    if (error) throw new Error(`No se pudo subir la imagen: ${error.message}`);
+  }
   return ruta;
 }
 
@@ -311,7 +315,8 @@ export async function eliminarImagenes(rutas: readonly string[]): Promise<void> 
   // En modo prueba las imágenes viven dentro del producto; no hay storage que limpiar.
   if (MODO_PRUEBA || rutas.length === 0) return;
 
-  const { error } = await supabase.storage.from(BUCKET).remove([...rutas]);
+  const conMiniaturas = rutas.flatMap((ruta) => [ruta, rutaMiniatura(ruta)].filter((item): item is string => item !== null));
+  const { error } = await supabase.storage.from(BUCKET).remove(conMiniaturas);
   if (error) throw new Error(`No se pudieron eliminar las imágenes: ${error.message}`);
 }
 

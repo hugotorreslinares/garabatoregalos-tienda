@@ -33,7 +33,9 @@ export default function CatalogoProductos({ productos }: Props) {
   const conteo =
     visibles.length === 0
       ? labels.catalogo.sinResultados
-      : labels.catalogo.conteo.replace('{n}', String(visibles.length));
+      : visibles.length === 1
+        ? labels.catalogo.conteoUno
+        : labels.catalogo.conteo.replace('{n}', String(visibles.length));
 
   return (
     <div className="catalogo-isla">
@@ -66,6 +68,8 @@ export default function CatalogoProductos({ productos }: Props) {
         <a key={producto.slug} className="tarjeta" href={`/producto/${producto.slug}`}>
           <img
             src={producto.imagen}
+            srcSet={producto.srcset}
+            sizes={producto.srcset ? '(max-width: 767px) 50vw, 33vw' : undefined}
             alt={producto.alt}
             width="800"
             height="1000"

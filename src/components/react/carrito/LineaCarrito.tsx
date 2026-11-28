@@ -1,10 +1,10 @@
 import labels from '../../../labels.json';
-import type { Producto } from '../../../lib/productos';
+import type { ProductoCarrito } from '../../../lib/stock-linea';
 import type { Regional } from '../../../lib/formato';
 import { formatearPrecio } from '../../../lib/formato';
 
 export type Fila = {
-  readonly producto: Producto;
+  readonly producto: ProductoCarrito;
   readonly cantidad: number;
   readonly variante: string;
   // Máximo de unidades que el selector ofrece: 10 o el stock de la línea, lo que sea menor.

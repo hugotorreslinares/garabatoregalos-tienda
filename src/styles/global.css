@@ -1278,3 +1278,9 @@ textarea {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Tarjetas fuera de pantalla: el navegador no pinta su contenido hasta que se acercan. */
+.catalogo .tarjeta {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}

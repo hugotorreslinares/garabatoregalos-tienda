@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import labels from '../../../labels.json';
 import { actualizarCantidad, eliminarDelCarrito, leerCarrito, type ItemCarrito } from '../../../lib/carrito';
 import type { TarjetaCatalogo } from '../../../lib/catalogo';
-import { agregarFavorito } from '../../../lib/cuenta';
 import { formatearPrecio, type Regional } from '../../../lib/formato';
-import { obtenerProductosPorIds, stockDeLinea, type Producto } from '../../../lib/productos';
-import { observarSesion, obtenerTokenSesion, type Usuario } from '../../../lib/sesion';
+import { hayPistaDeSesion } from '../../../lib/pista-sesion';
+import { stockDeLinea, type ProductoCarrito } from '../../../lib/stock-linea';
+import type { Usuario } from '../../../lib/sesion';
 import LineaCarrito, { type Fila } from './LineaCarrito';
 
 type Props = {
@@ -13,8 +13,15 @@ type Props = {
   readonly regional: Regional;
 };
 
+// Datos públicos de los productos del carrito, servidos por la API (sin Supabase en el navegador).
+async function obtenerProductos(ids: readonly number[]): Promise<ProductoCarrito[]> {
+  const respuesta = await fetch(`/api/productos?ids=${ids.join(',')}`);
+  if (!respuesta.ok) throw new Error(labels.error);
+  return (await respuesta.json()) as ProductoCarrito[];
+}
+
 // Los productos eliminados desde el admin no se muestran.
-function construirFilas(items: readonly ItemCarrito[], productos: readonly Producto[]): Fila[] {
+function construirFilas(items: readonly ItemCarrito[], productos: readonly ProductoCarrito[]): Fila[] {
   return items.flatMap(({ id, cantidad, variante = '' }) => {
     const producto = productos.find((p) => p.id === id);
     if (!producto) return [];
@@ -38,14 +45,26 @@ export default function CarritoPagina({ destacados, regional }: Props) {
   const [pagando, setPagando] = useState(false);
   const formularioDatos = useRef<HTMLFormElement>(null);
 
-  useEffect(() => observarSesion(setUsuario), []);
+  // Supabase Auth pesa: solo se carga si hubo sesión en este navegador.
+  useEffect(() => {
+    if (!hayPistaDeSesion()) return;
+    let activo = true;
+    let cancelar: (() => void) | undefined;
+    void import('../../../lib/sesion').then(({ observarSesion }) => {
+      if (activo) cancelar = observarSesion(setUsuario);
+    });
+    return () => {
+      activo = false;
+      cancelar?.();
+    };
+  }, []);
 
   // Relee el carrito de localStorage cada vez que cambia (version).
   useEffect(() => {
     let vigente = true;
     const cargar = async (): Promise<void> => {
       const items = leerCarrito();
-      const productos = items.length > 0 ? await obtenerProductosPorIds(items.map((item) => item.id)) : [];
+      const productos = items.length > 0 ? await obtenerProductos(items.map((item) => item.id)) : [];
       if (!vigente) return;
       setFilas(construirFilas(items, productos));
       setError(false);
@@ -79,6 +98,7 @@ export default function CarritoPagina({ destacados, regional }: Props) {
     if (!usuario) return;
     setError(false);
     try {
+      const { agregarFavorito } = await import('../../../lib/cuenta');
       await agregarFavorito(usuario.uid, fila.producto.id, fila.variante);
       eliminarDelCarrito(fila.producto.id, fila.variante);
       recargar();
@@ -94,7 +114,7 @@ export default function CarritoPagina({ destacados, regional }: Props) {
     setPagando(true);
     try {
       const cliente = usuario ? null : datosDelComprador(formularioDatos.current);
-      const token = await obtenerTokenSesion();
+      const token = hayPistaDeSesion() ? await (await import('../../../lib/sesion')).obtenerTokenSesion() : null;
       const respuesta = await fetch('/api/checkout', {
         method: 'POST',
         headers: {

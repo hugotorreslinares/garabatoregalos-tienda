@@ -1,4 +1,5 @@
 import { optimizarImagen } from './imagenes';
+import { memoriaTemporal } from './memoria-temporal';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
 import { FUENTES_HERO } from './tipografia';
@@ -233,7 +234,7 @@ const esTamanoGuardado = (valor: unknown): valor is Hero['tamano'] => {
 const numeroGuardado = (valor: unknown, base: number): number =>
   typeof valor === 'number' ? valor : base;
 
-export async function obtenerConfiguracion(): Promise<Configuracion> {
+async function cargarConfiguracion(): Promise<Configuracion> {
   if (MODO_PRUEBA) return leerPrueba();
 
   const { data, error } = await supabase
@@ -296,6 +297,13 @@ export async function obtenerConfiguracion(): Promise<Configuracion> {
       : [],
     tema: CLAVES_TEMA.includes(texto('tema', CONFIGURACION_BASE.tema)) ? texto('tema', CONFIGURACION_BASE.tema) : CONFIGURACION_BASE.tema,
   };
+}
+
+// Se consulta en cada página pública: se guarda 15 s en el servidor.
+const memoria = memoriaTemporal(cargarConfiguracion, 15_000);
+
+export function obtenerConfiguracion(): Promise<Configuracion> {
+  return memoria.obtener();
 }
 
 export async function guardarConfiguracion(config: Configuracion): Promise<void> {
