@@ -366,6 +366,11 @@ img {
   color: var(--papel);
 }
 
+/* La isla de React no añade caja: sus hijos siguen siendo parte de la rejilla .catalogo. */
+.catalogo-isla {
+  display: contents;
+}
+
 .controles-catalogo {
   grid-column: 1 / -1;
   display: grid;

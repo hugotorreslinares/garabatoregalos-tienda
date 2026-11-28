@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import labels from '../../labels.json';
 import NavegacionCategorias from '../../components/NavegacionCategorias.astro';
-import ControlesCatalogo from '../../components/ControlesCatalogo.astro';
+import CatalogoProductos from '../../components/react/CatalogoProductos';
 import { CACHE_PUBLICA } from '../../lib/cache';
+import { tarjetasCatalogo } from '../../lib/catalogo';
 import { obtenerCategorias } from '../../lib/categorias';
-import { formatearPrecio } from '../../lib/formato';
 import { obtenerProductosPorCategoria } from '../../lib/productos';
 
 const { configuracion } = Astro.locals;
@@ -16,6 +16,7 @@ if (!categoria) return new Response(labels.producto.noEncontrado, { status: 404 
 
 const productos = await obtenerProductosPorCategoria(categoria.id);
 const alternativas = categorias.filter((item) => item.id !== categoria.id);
+const tarjetas = tarjetasCatalogo(productos, configuracion);
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 ---
 
@@ -26,7 +27,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
     </nav>
     <h1 class="titulo-pagina">{categoria.nombre}</h1>
     <NavegacionCategorias categorias={categorias} activa={categoria.slug} />
-    {productos.length > 0 && <ControlesCatalogo />}
+    {tarjetas.length > 0 && <CatalogoProductos client:load productos={tarjetas} />}
     {
       productos.length === 0 && (
         <section class="categoria-vacia">
@@ -44,22 +45,6 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
           )}
         </section>
       )
-    }
-    {
-      productos.map((producto, indice) => (
-        <a class="tarjeta" href={`/producto/${producto.slug}`} data-precio={producto.precio}>
-          <img
-            src={producto.imagenes[0]}
-            alt={producto.imagenesAlt[0] ?? producto.nombre}
-            width="800"
-            height="1000"
-            loading={indice < 2 ? 'eager' : 'lazy'}
-            decoding="async"
-          />
-          <h2>{producto.nombre}</h2>
-          <p>{formatearPrecio(producto.precio, configuracion)}</p>
-        </a>
-      ))
     }
   </main>
 </Base>

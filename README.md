@@ -10,7 +10,7 @@ Tienda de código abierto hecha con Astro, Supabase y Wompi. Incluye catálogo, 
 | --- | --- | --- |
 | Framework | Astro 7 (`output: server`) | Páginas SSR, rutas de API y componentes |
 | Hosting | Vercel con `@astrojs/vercel` | Ejecuta el servidor de Astro |
-| Frontend | HTML, CSS y TypeScript | Sin framework de UI; scripts de cliente en las propias páginas |
+| Frontend | HTML, CSS, TypeScript y React | Páginas en Astro; componentes interactivos como islas de React (`client:load`) |
 | CSS | CSS propio | `src/styles/global.css` y un archivo por tema en `public/temas/` (`hombre`, `mujer`, `infantil`); sin Tailwind ni Bootstrap |
 | Tipografía | Google Fonts | Fuentes de cada tema y del texto del hero |
 | Iconos | `simple-icons` | Logos de redes sociales |
@@ -89,7 +89,8 @@ sequenceDiagram
 
 - `src/pages/`: rutas de Astro (tienda, `admin`, `cuenta`, `login`) y `src/pages/api/` (checkout y webhook).
 - `src/lib/`: acceso a datos (`productos.ts`, `pedidos-publicos.ts`, `cuenta.ts`), cliente Supabase de navegador (`supabase.ts`) y de servidor con service role (`servidor-db.ts`), pagos (`pagos.ts`), temas y configuración.
-- `src/components/`: componentes reutilizables de catálogo y navegación.
+- `src/components/`: componentes de Astro de catálogo y navegación.
+- `src/components/react/`: islas de React (interactivas, hidratadas en el navegador).
 - `supabase/`: `schema.sql` y migraciones SQL en orden; `demo-productos.sql` es opcional.
 - `scripts/`: asistente de instalación, asignación de administrador y respaldo.
 
