@@ -7,6 +7,7 @@ import { obtenerResenas } from '../../lib/resenas';
 import { CACHE_PUBLICA } from '../../lib/cache';
 import { breadcrumbJsonLd, productoJsonLd } from '../../lib/seo';
 import { enlaceWhatsapp } from '../../lib/whatsapp';
+import FichaProducto from '../../components/react/producto/FichaProducto';
 
 const { configuracion } = Astro.locals;
 const base = Astro.site ?? Astro.url;
@@ -26,6 +27,7 @@ const relacionados = await obtenerDestacados(4, producto.id);
 const resenas = configuracion.resenasActivas ? await obtenerResenas(producto.id) : [];
 const url = new URL(`/producto/${producto.slug}`, base).toString();
 const whatsapp = enlaceWhatsapp(configuracion.negocio.telefono, `Hola, me interesa "${producto.nombre}" (${url}).`);
+const regional = { moneda: configuracion.moneda, locale: configuracion.locale };
 Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
 
 const jsonLd = [
@@ -47,93 +49,8 @@ const jsonLd = [
   tipo="product"
   jsonLd={jsonLd}
 >
-  <main class="producto" data-producto={producto.id} data-precio={producto.precio} data-agotado={agotado ? 'true' : 'false'} data-stock={producto.stock ?? ''}>
-    <div class="galeria">
-    <section class="carrusel">
-      <div class="carrusel-pista" data-pista>
-        {
-          producto.imagenes.map((src, indice) => (
-            <img
-              src={src}
-              alt={producto.imagenesAlt[indice] ?? producto.nombre}
-              width="800"
-              height="1000"
-              loading={indice === 0 ? 'eager' : 'lazy'}
-              fetchpriority={indice === 0 ? 'high' : undefined}
-              decoding="async"
-            />
-          ))
-        }
-      </div>
-      <button class="carrusel-control izq" data-anterior aria-label={labels.producto.anterior}>
-        &lt;
-      </button>
-      <button class="carrusel-control der" data-siguiente aria-label={labels.producto.siguiente}>
-        &gt;
-      </button>
-      <p class="carrusel-contador" data-contador></p>
-    </section>
-    {
-      producto.imagenes.length > 1 && (
-        <ul class="miniaturas">
-          {producto.imagenes.map((src, indice) => (
-            <li>
-              <button type="button" class="miniatura" data-miniatura={indice} aria-label={labels.producto.miniatura.replace('{n}', String(indice + 1))}>
-                <img src={src} alt="" width="800" height="1000" loading="lazy" decoding="async" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    </div>
-
-    <section class="detalle">
-      <h1>{producto.nombre}</h1>
-      <p>{producto.descripcion}</p>
-      <p>{labels.producto.precioUnitario}: {formatearPrecio(producto.precio, configuracion)}</p>
-      <p class="disponibilidad">{agotado ? labels.producto.agotado : labels.producto.enExistencia}</p>
-      {
-        producto.stock !== null && !agotado && (
-          <p>{labels.producto.quedan.replace('{n}', String(producto.stock))}</p>
-        )
-      }
-      {
-        producto.variantes.length > 0 && (
-          <label class="campo">
-            {labels.producto.variante}
-            <select data-variante>
-              {producto.variantes
-                .filter((variante) => variante.stock !== 0)
-                .map((variante) => (
-                  <option value={variante.nombre} data-stock={variante.stock ?? ''}>{variante.nombre}</option>
-                ))}
-            </select>
-          </label>
-        )
-      }
-      <div class="campo">
-        <span id="etiqueta-cantidad">{labels.producto.cantidad}</span>
-        <div class="cantidad" role="group" aria-labelledby="etiqueta-cantidad">
-          <button type="button" class="cantidad-control" data-menos aria-label={labels.producto.menos}>−</button>
-          <output class="cantidad-valor" data-cantidad aria-live="polite">1</output>
-          <button type="button" class="cantidad-control" data-mas aria-label={labels.producto.mas}>+</button>
-        </div>
-      </div>
-      <p class="total">{labels.producto.total} <span data-total></span></p>
-      <div class="agregar-contenedor">
-        <button class="btn btn-primario" data-agregar disabled={agotado}>
-          {agotado ? labels.producto.agotado : labels.producto.agregar}
-        </button>
-        {
-          whatsapp && (
-            <a class="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-              {labels.producto.preguntarWhatsapp}
-            </a>
-          )
-        }
-      </div>
-    </section>
+  <main class="producto">
+    <FichaProducto client:load producto={producto} agotado={agotado} regional={regional} whatsapp={whatsapp} />
   </main>
 
   {
@@ -182,95 +99,4 @@ const jsonLd = [
   }
 </Base>
 
-<script>
-  import labels from '../../labels.json';
-  import { agregarAlCarrito } from '../../lib/carrito';
-  import { formatearPrecio } from '../../lib/formato';
-  import { leerConfiguracionEnPagina } from '../../lib/configuracion';
-  import { requerir, seleccionar } from '../../lib/requerir';
 
-  const contenedor = seleccionar<HTMLElement>('[data-producto]');
-  const id = Number(contenedor.dataset.producto);
-  const precio = Number(contenedor.dataset.precio);
-  const agotado = contenedor.dataset.agotado === 'true';
-  const regional = leerConfiguracionEnPagina();
-
-  const pista = seleccionar<HTMLElement>('[data-pista]');
-  const contador = seleccionar<HTMLElement>('[data-contador]');
-  const total = seleccionar<HTMLElement>('[data-total]');
-  const cantidadValor = seleccionar<HTMLOutputElement>('[data-cantidad]');
-  const menos = seleccionar<HTMLButtonElement>('[data-menos]');
-  const mas = seleccionar<HTMLButtonElement>('[data-mas]');
-  const boton = seleccionar<HTMLButtonElement>('[data-agregar]');
-  const miniaturas = [...document.querySelectorAll<HTMLButtonElement>('[data-miniatura]')];
-
-  const totalImagenes = pista.children.length;
-  let indice = 0;
-
-  function mostrarImagen(nuevoIndice: number): void {
-    indice = (nuevoIndice + totalImagenes) % totalImagenes;
-    pista.style.transform = `translateX(-${indice * 100}%)`;
-    contador.textContent = `${indice + 1} / ${totalImagenes}`;
-    miniaturas.forEach((miniatura, posicion) => {
-      if (posicion === indice) miniatura.setAttribute('aria-current', 'true');
-      else miniatura.removeAttribute('aria-current');
-    });
-  }
-
-  miniaturas.forEach((miniatura) =>
-    miniatura.addEventListener('click', () => mostrarImagen(Number(miniatura.dataset.miniatura))),
-  );
-
-  function cantidadActual(): number {
-    return Number(cantidadValor.textContent);
-  }
-
-  function actualizarTotal(): void {
-    total.textContent = formatearPrecio(precio * cantidadActual(), regional);
-  }
-
-  requerir(document.querySelector('[data-anterior]'), 'anterior').addEventListener('click', () =>
-    mostrarImagen(indice - 1),
-  );
-  requerir(document.querySelector('[data-siguiente]'), 'siguiente').addEventListener('click', () =>
-    mostrarImagen(indice + 1),
-  );
-
-  // El máximo de cantidad es el stock de la variante elegida (o del producto); nunca más de 10.
-  const selectVariante = document.querySelector<HTMLSelectElement>('[data-variante]');
-  function stockDeSeleccion(): number | null {
-    const valor = selectVariante ? selectVariante.selectedOptions[0]?.dataset.stock : contenedor.dataset.stock;
-    return valor === undefined || valor === '' ? null : Number(valor);
-  }
-
-  let maximo = 10;
-
-  function fijarCantidad(valor: number): void {
-    cantidadValor.textContent = String(Math.min(Math.max(valor, 1), maximo));
-    menos.disabled = cantidadActual() <= 1;
-    mas.disabled = cantidadActual() >= maximo;
-    actualizarTotal();
-  }
-
-  function ajustarCantidades(): void {
-    maximo = Math.max(Math.min(10, stockDeSeleccion() ?? 10), 1);
-    fijarCantidad(cantidadActual());
-  }
-
-  selectVariante?.addEventListener('change', ajustarCantidades);
-  menos.addEventListener('click', () => fijarCantidad(cantidadActual() - 1));
-  mas.addEventListener('click', () => fijarCantidad(cantidadActual() + 1));
-  ajustarCantidades();
-
-  boton.addEventListener('click', () => {
-    if (agotado) return;
-
-    agregarAlCarrito(id, cantidadActual(), document.querySelector<HTMLSelectElement>('[data-variante]')?.value ?? '');
-    boton.textContent = labels.producto.agregado;
-    setTimeout(() => {
-      boton.textContent = labels.producto.agregar;
-    }, 1500);
-  });
-
-  mostrarImagen(0);
-</script>
