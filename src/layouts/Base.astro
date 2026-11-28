@@ -6,6 +6,8 @@ import { temaPorClave } from '../lib/temas';
 import { redesSociales } from '../lib/redes';
 import { enlaceWhatsapp } from '../lib/whatsapp';
 import { serializarJson } from '../lib/seo';
+import NavegacionCabecera from '../components/react/cabecera/NavegacionCabecera';
+import SelectorTema from '../components/react/cabecera/SelectorTema';
 
 interface Props {
   titulo?: string;
@@ -102,13 +104,7 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
         <span>{configuracion.titulo}</span>
       </a>
       <nav class="navegacion">
-        <a class="btn" href="/login" data-login aria-current={paginaActual('/login')}>{labels.nav.login}</a>
-        <a class="btn" href="/cuenta" data-cuenta hidden aria-current={paginaActual('/cuenta')}>{labels.nav.cuenta}</a>
-        <a class="btn" href="/admin" data-admin hidden aria-current={paginaActual('/admin')}>{labels.nav.admin}</a>
-        <a class="btn" href="/carrito" aria-current={paginaActual('/carrito')}>
-          {labels.nav.carrito}
-          <span class="badge" data-badge hidden>0</span>
-        </a>
+        <NavegacionCabecera client:load ruta={Astro.url.pathname} />
       </nav>
     </header>
     <slot />
@@ -137,55 +133,9 @@ const origenSupabase = import.meta.env.PUBLIC_SUPABASE_URL
         <a class="enlace" href="/legal/privacidad">{labels.admin.legalPrivacidad}</a>
       </nav>
       <p>
-        <label class="tema">
-          {labels.tema.etiqueta}
-          <select data-tema>
-            <option value="sistema">{labels.tema.sistema}</option>
-            <option value="claro">{labels.tema.claro}</option>
-            <option value="oscuro">{labels.tema.oscuro}</option>
-          </select>
-        </label>
+        <SelectorTema client:load />
       </p>
       <p>{anio}{configuracion.creditos && ` · ${configuracion.creditos}`}</p>
     </footer>
-    <script>
-      import { actualizarBadge } from '../lib/carrito';
-      import { hayPistaDeSesion } from '../lib/pista-sesion';
-      import { seleccionar } from '../lib/requerir';
-
-      const login = seleccionar<HTMLElement>('[data-login]');
-      const cuenta = seleccionar<HTMLElement>('[data-cuenta]');
-      const admin = seleccionar<HTMLElement>('[data-admin]');
-      const selectorTema = seleccionar<HTMLSelectElement>('[data-tema]');
-
-      function aplicarTema(tema: string): void {
-        if (tema === 'sistema') {
-          delete document.documentElement.dataset.tema;
-        } else {
-          document.documentElement.dataset.tema = tema;
-        }
-      }
-
-      const temaGuardado = localStorage.getItem('tema') ?? 'sistema';
-      selectorTema.value = temaGuardado;
-
-      selectorTema.addEventListener('change', () => {
-        localStorage.setItem('tema', selectorTema.value);
-        aplicarTema(selectorTema.value);
-      });
-
-      // Supabase Auth pesa: solo se carga si hubo sesión en este navegador.
-      if (hayPistaDeSesion()) {
-        void import('../lib/sesion').then(({ observarSesion }) =>
-          observarSesion((usuario) => {
-            login.hidden = usuario !== null;
-            cuenta.hidden = usuario === null;
-            admin.hidden = usuario?.esAdmin !== true;
-          }),
-        );
-      }
-
-      actualizarBadge();
-    </script>
   </body>
 </html>

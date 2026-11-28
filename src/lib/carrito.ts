@@ -1,17 +1,22 @@
-import { seleccionar } from './requerir';
-
 // Una línea se identifica por producto y variante ('' si el producto no tiene variantes).
 export type ItemCarrito = { readonly id: number; readonly cantidad: number; readonly variante?: string };
 
 const CLAVE = 'carrito';
+// Eventos de ventana: la cabecera (isla de React) los escucha para actualizar el contador.
+export const EVENTO_CARRITO_CAMBIO = 'carrito-cambio';
+export const EVENTO_CARRITO_AGREGADO = 'carrito-agregado';
 
 export function leerCarrito(): ItemCarrito[] {
   return JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
 }
 
+export function cantidadTotalCarrito(): number {
+  return leerCarrito().reduce((suma, item) => suma + item.cantidad, 0);
+}
+
 function guardarCarrito(items: ItemCarrito[]): void {
   localStorage.setItem(CLAVE, JSON.stringify(items));
-  actualizarBadge();
+  window.dispatchEvent(new Event(EVENTO_CARRITO_CAMBIO));
 }
 
 const esMismaLinea = (item: ItemCarrito, id: number, variante: string): boolean =>
@@ -27,25 +32,11 @@ export function agregarAlCarrito(id: number, cantidad: number, variante = ''): v
     : [...items, { id, cantidad, variante }];
 
   guardarCarrito(actualizados);
-  pulsarBadge();
+  window.dispatchEvent(new Event(EVENTO_CARRITO_AGREGADO));
 }
 
 export function eliminarDelCarrito(id: number, variante = ''): void {
   guardarCarrito(leerCarrito().filter((item) => !esMismaLinea(item, id, variante)));
-}
-
-export function actualizarBadge(): void {
-  const badge = seleccionar<HTMLElement>('[data-badge]');
-  const total = leerCarrito().reduce((suma, item) => suma + item.cantidad, 0);
-  badge.textContent = String(total);
-  badge.hidden = total === 0;
-}
-
-function pulsarBadge(): void {
-  const badge = seleccionar<HTMLElement>('[data-badge]');
-  badge.classList.remove('pulso');
-  void badge.offsetWidth;
-  badge.classList.add('pulso');
 }
 
 // Cambia la cantidad de una línea; una cantidad de 0 o menos la quita del carrito.
