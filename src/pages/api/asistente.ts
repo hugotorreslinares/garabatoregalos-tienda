@@ -1,0 +1,58 @@
+import type { APIRoute } from 'astro';
+import { createTextStreamResponse, streamText } from 'ai';
+import { construirInstrucciones, validarMensajes } from '../../lib/asistente';
+import { obtenerConfiguracion } from '../../lib/configuracion';
+import { obtenerFaqs } from '../../lib/faqs';
+import { obtenerProductos } from '../../lib/productos';
+
+const MODELO = 'anthropic/claude-haiku-5.5';
+const MAX_PETICIONES_POR_MINUTO = 20;
+const VENTANA_MS = 60_000;
+
+// ponytail: límite por IP en memoria de cada instancia; no es exacto entre instancias. Subir a Vercel WAF rate limit si hace falta precisión.
+const contadores = new Map<string, { readonly inicio: number; readonly cuenta: number }>();
+
+function dentroDelLimite(ip: string): boolean {
+  const ahora = Date.now();
+  const actual = contadores.get(ip);
+  if (!actual || ahora - actual.inicio > VENTANA_MS) {
+    contadores.set(ip, { inicio: ahora, cuenta: 1 });
+    return true;
+  }
+  if (actual.cuenta >= MAX_PETICIONES_POR_MINUTO) return false;
+  contadores.set(ip, { inicio: actual.inicio, cuenta: actual.cuenta + 1 });
+  return true;
+}
+
+export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (!dentroDelLimite(clientAddress)) {
+    return Response.json({ error: 'Demasiadas preguntas. Espera un minuto.' }, { status: 429 });
+  }
+
+  let cuerpo: unknown;
+  try {
+    cuerpo = await request.json();
+  } catch {
+    return Response.json({ error: 'Cuerpo JSON inválido.' }, { status: 400 });
+  }
+
+  const mensajes = validarMensajes((cuerpo as { mensajes?: unknown } | null)?.mensajes);
+  if (!mensajes) {
+    return Response.json({ error: 'Mensajes inválidos.' }, { status: 400 });
+  }
+
+  const [configuracion, productos, faqs] = await Promise.all([
+    obtenerConfiguracion(),
+    obtenerProductos(),
+    obtenerFaqs(),
+  ]);
+
+  const resultado = streamText({
+    model: MODELO,
+    system: construirInstrucciones(configuracion, productos, faqs),
+    messages: mensajes,
+    maxOutputTokens: 400,
+  });
+
+  return createTextStreamResponse({ textStream: resultado.textStream });
+};

@@ -1284,3 +1284,89 @@ textarea {
   content-visibility: auto;
   contain-intrinsic-size: auto 420px;
 }
+
+/* Asistente flotante: fijo abajo a la derecha, respeta la zona segura del móvil. */
+.asistente {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.asistente-boton {
+  padding: 10px 16px;
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+  cursor: pointer;
+}
+
+.asistente-panel {
+  width: min(360px, calc(100vw - 32px));
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.asistente-mensajes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.asistente-mensaje {
+  max-width: 85%;
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+
+.asistente-usuario {
+  align-self: flex-end;
+}
+
+.asistente-bot {
+  align-self: flex-start;
+}
+
+.asistente-error {
+  margin: 0;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.asistente-formulario {
+  display: flex;
+  gap: 8px;
+}
+
+.asistente-formulario input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  font: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

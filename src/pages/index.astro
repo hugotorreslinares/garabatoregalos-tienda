@@ -9,6 +9,7 @@ import { estaAgotado, obtenerDestacados, obtenerProductos } from '../lib/product
 import NavegacionCategorias from '../components/NavegacionCategorias.astro';
 import CarruselInicio from '../components/react/inicio/CarruselInicio';
 import CatalogoProductos from '../components/react/CatalogoProductos';
+import AsistenteChat from '../components/react/asistente/AsistenteChat';
 import { tarjetasCatalogo } from '../lib/catalogo';
 import { fuenteHero, hojaGoogleFuente } from '../lib/tipografia';
 import labels from '../labels.json';
@@ -102,6 +103,7 @@ Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
       </section>
     )
   }
+  <AsistenteChat client:only="react" />
 </Base>
 
 
