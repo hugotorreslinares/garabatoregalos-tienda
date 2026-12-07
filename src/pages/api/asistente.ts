@@ -51,7 +51,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     model: MODELO,
     system: construirInstrucciones(configuracion, productos, faqs),
     messages: mensajes,
-    maxOutputTokens: 400,
+    // El modelo gratuito gasta parte del límite en razonamiento: con 400 no llegaba texto.
+    maxOutputTokens: 2000,
     // streamText no lanza: sin esto, un fallo del modelo cierra la respuesta vacía sin dejar rastro.
     onError: ({ error }) => console.error('[asistente] fallo del modelo:', error),
     onFinish: ({ finishReason, text, usage }) => console.info('[asistente] fin', { finishReason, caracteres: text.length, usage }),
