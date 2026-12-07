@@ -5,7 +5,7 @@ import { obtenerConfiguracion } from '../../lib/configuracion';
 import { obtenerFaqs } from '../../lib/faqs';
 import { obtenerProductos } from '../../lib/productos';
 
-const MODELO = 'anthropic/claude-haiku-5.5';
+const MODELO = 'anthropic/claude-haiku-4.5';
 const MAX_PETICIONES_POR_MINUTO = 20;
 const VENTANA_MS = 60_000;
 
