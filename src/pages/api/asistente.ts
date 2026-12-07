@@ -54,5 +54,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     maxOutputTokens: 400,
   });
 
-  return createTextStreamResponse({ textStream: resultado.textStream });
+  return createTextStreamResponse({ stream: resultado.textStream });
 };
