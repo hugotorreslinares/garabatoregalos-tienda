@@ -54,6 +54,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     maxOutputTokens: 400,
     // streamText no lanza: sin esto, un fallo del modelo cierra la respuesta vacía sin dejar rastro.
     onError: ({ error }) => console.error('[asistente] fallo del modelo:', error),
+    onFinish: ({ finishReason, text, usage }) => console.info('[asistente] fin', { finishReason, caracteres: text.length, usage }),
   });
 
   return createTextStreamResponse({ stream: resultado.textStream });
