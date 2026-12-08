@@ -1,5 +1,6 @@
 import { memoriaTemporal } from './memoria-temporal';
 import { supabase } from './supabase';
+import { obtenerIdTiendaPrincipal } from './tiendas';
 
 export type Categoria = { readonly id: number; readonly nombre: string; readonly slug: string };
 
@@ -29,9 +30,11 @@ export function slugify(texto: string): string {
 async function cargarCategorias(): Promise<Categoria[]> {
   if (MODO_PRUEBA) return leerPrueba().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
+  const tiendaId = await obtenerIdTiendaPrincipal();
   const { data, error } = await supabase
     .from('categorias')
     .select('id, nombre, slug')
+    .eq('tienda_id', tiendaId)
     .order('nombre')
     .returns<Categoria[]>();
 

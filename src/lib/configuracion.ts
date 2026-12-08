@@ -2,6 +2,7 @@ import { optimizarImagen } from './imagenes';
 import { memoriaTemporal } from './memoria-temporal';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
+import { obtenerIdTiendaPrincipal } from './tiendas';
 import { FUENTES_HERO } from './tipografia';
 import { CLAVES_TEMA } from './temas';
 
@@ -237,9 +238,11 @@ const numeroGuardado = (valor: unknown, base: number): number =>
 async function cargarConfiguracion(): Promise<Configuracion> {
   if (MODO_PRUEBA) return leerPrueba();
 
+  const tiendaId = await obtenerIdTiendaPrincipal();
   const { data, error } = await supabase
     .from('configuracion')
     .select('clave, valor')
+    .eq('tienda_id', tiendaId)
     .returns<{ clave: string; valor: unknown }[]>();
 
   if (error) throw new Error(`No se pudo cargar la configuración: ${error.message}`);

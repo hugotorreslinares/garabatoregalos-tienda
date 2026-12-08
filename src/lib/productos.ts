@@ -2,6 +2,7 @@ import { optimizarImagen, rutaMiniatura } from './imagenes';
 import { FILAS_PRUEBA } from './productos-prueba';
 import { requerir } from './requerir';
 import { supabase } from './supabase';
+import { obtenerIdTiendaPrincipal } from './tiendas';
 
 export const MAX_IMAGENES = 5;
 const MAX_LADO_IMAGEN = 1600;
@@ -224,9 +225,11 @@ function validar(datos: DatosProducto, rutas: readonly string[]): void {
 export async function obtenerProductos(): Promise<Producto[]> {
   if (MODO_PRUEBA) return filasPrueba().sort((a, b) => a.id - b.id).map(aProducto);
 
+  const tiendaId = await obtenerIdTiendaPrincipal();
   const { data, error } = await supabase
     .from('productos')
     .select(COLUMNAS)
+    .eq('tienda_id', tiendaId)
     .order('id')
     .returns<FilaProducto[]>();
 
@@ -253,9 +256,11 @@ const estaDisponible = (producto: Producto): boolean => !estaAgotado(producto);
 export async function obtenerProductosPorIds(ids: readonly number[]): Promise<Producto[]> {
   if (MODO_PRUEBA) return filasPrueba().filter((fila) => ids.includes(fila.id)).map(aProducto);
 
+  const tiendaId = await obtenerIdTiendaPrincipal();
   const { data, error } = await supabase
     .from('productos')
     .select(COLUMNAS)
+    .eq('tienda_id', tiendaId)
     .in('id', ids)
     .returns<FilaProducto[]>();
 
@@ -269,9 +274,11 @@ export async function obtenerProductoPorSlug(slug: string): Promise<Producto | n
     return fila ? aProducto(fila) : null;
   }
 
+  const tiendaId = await obtenerIdTiendaPrincipal();
   const { data, error } = await supabase
     .from('productos')
     .select(COLUMNAS)
+    .eq('tienda_id', tiendaId)
     .eq('slug', slug)
     .returns<FilaProducto[]>();
 
