@@ -24,3 +24,19 @@ const memoriaIdPrincipal = memoriaTemporal(cargarIdTiendaPrincipal, 300_000);
 export function obtenerIdTiendaPrincipal(): Promise<number> {
   return memoriaIdPrincipal.obtener();
 }
+
+export type Tienda = { readonly id: number; readonly slug: string; readonly nombre: string };
+
+// Tienda por slug para su perfil público. null si no existe.
+export async function obtenerTiendaPorSlug(slug: string): Promise<Tienda | null> {
+  if (MODO_PRUEBA) return null;
+
+  const { data, error } = await supabase
+    .from('tiendas')
+    .select('id, slug, nombre')
+    .eq('slug', slug)
+    .returns<Tienda[]>();
+
+  if (error) throw new Error(`No se pudo cargar la tienda: ${error.message}`);
+  return data[0] ?? null;
+}

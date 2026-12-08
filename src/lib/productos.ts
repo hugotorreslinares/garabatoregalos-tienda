@@ -222,14 +222,14 @@ function validar(datos: DatosProducto, rutas: readonly string[]): void {
   }
 }
 
-export async function obtenerProductos(): Promise<Producto[]> {
+export async function obtenerProductos(tiendaId?: number): Promise<Producto[]> {
   if (MODO_PRUEBA) return filasPrueba().sort((a, b) => a.id - b.id).map(aProducto);
 
-  const tiendaId = await obtenerIdTiendaPrincipal();
+  const id = tiendaId ?? (await obtenerIdTiendaPrincipal());
   const { data, error } = await supabase
     .from('productos')
     .select(COLUMNAS)
-    .eq('tienda_id', tiendaId)
+    .eq('tienda_id', id)
     .order('id')
     .returns<FilaProducto[]>();
 

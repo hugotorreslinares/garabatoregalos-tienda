@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import labels from '../../labels.json';
+import CatalogoProductos from '../../components/react/CatalogoProductos';
+import { CACHE_PUBLICA } from '../../lib/cache';
+import { tarjetasCatalogo } from '../../lib/catalogo';
+import { obtenerProductos } from '../../lib/productos';
+import { obtenerTiendaPorSlug } from '../../lib/tiendas';
+
+const { configuracion } = Astro.locals;
+const slug = Astro.params.slug ?? '';
+const tienda = await obtenerTiendaPorSlug(slug);
+if (!tienda) return new Response(labels.producto.noEncontrado, { status: 404 });
+
+const productos = await obtenerProductos(tienda.id);
+const tarjetas = tarjetasCatalogo(productos, configuracion);
+Astro.response.headers.set('Cache-Control', CACHE_PUBLICA);
+---
+
+<Base titulo={tienda.nombre} descripcion={`Productos de ${tienda.nombre} en ${configuracion.titulo}.`}>
+  <main class="catalogo">
+    <nav class="migas" aria-label={labels.inicio.rutaNavegacion}>
+      <a href="/">{labels.seo.inicio}</a> <span aria-hidden="true">›</span> <span aria-current="page">{tienda.nombre}</span>
+    </nav>
+    <h1 class="titulo-pagina">{tienda.nombre}</h1>
+    {tarjetas.length > 0 && <CatalogoProductos client:load productos={tarjetas} />}
+    {
+      productos.length === 0 && (
+        <section class="categoria-vacia">
+          <p>{labels.inicio.categoriaVacia}</p>
+          <a class="btn" href="/">{labels.inicio.verTodos}</a>
+        </section>
+      )
+    }
+  </main>
+</Base>
