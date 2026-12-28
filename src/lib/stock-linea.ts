@@ -11,7 +11,10 @@ export type ProductoCarrito = {
 };
 
 // Stock de la línea: el de la variante elegida o el del producto. null = sin control de inventario.
-export function stockDeLinea(producto: Pick<ProductoCarrito, 'stock' | 'variantes'>, variante: string): number | null {
-  if (variante === '') return producto.stock;
+export function stockDeLinea(
+  producto: Pick<ProductoCarrito, "stock" | "variantes">,
+  variante: string,
+): number | null {
+  if (variante === "") return producto.stock;
   return producto.variantes.find((item) => item.nombre === variante)?.stock ?? null;
 }

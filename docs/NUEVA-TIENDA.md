@@ -34,16 +34,16 @@ Resultado final: `https://<tu-dominio>` sirve la tienda, `/admin` permite admini
 
 ## Paso 2. Recopilar las llaves
 
-| Variable | Dónde se obtiene | Tipo |
-| --- | --- | --- |
-| `PUBLIC_SUPABASE_URL` | Supabase > Project Settings > API > Project URL | Pública |
-| `PUBLIC_SUPABASE_ANON_KEY` | Supabase > Project Settings > API > anon public | Pública |
+| Variable                    | Dónde se obtiene                                              | Tipo        |
+| --------------------------- | ------------------------------------------------------------- | ----------- |
+| `PUBLIC_SUPABASE_URL`       | Supabase > Project Settings > API > Project URL               | Pública     |
+| `PUBLIC_SUPABASE_ANON_KEY`  | Supabase > Project Settings > API > anon public               | Pública     |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase > Project Settings > API > service_role (**Reveal**) | **Secreta** |
-| `PUBLIC_SITE_URL` | Tu dominio con `https://`, sin barra final | Pública |
-| `PUBLIC_MODO_PRUEBA` | `false` en producción | Pública |
-| `WOMPI_PUBLIC_KEY` | Panel de Wompi > Llaves | Pública |
-| `WOMPI_INTEGRITY_SECRET` | Panel de Wompi > Llaves | **Secreta** |
-| `WOMPI_EVENTS_SECRET` | Panel de Wompi > Llaves | **Secreta** |
+| `PUBLIC_SITE_URL`           | Tu dominio con `https://`, sin barra final                    | Pública     |
+| `PUBLIC_MODO_PRUEBA`        | `false` en producción                                         | Pública     |
+| `WOMPI_PUBLIC_KEY`          | Panel de Wompi > Llaves                                       | Pública     |
+| `WOMPI_INTEGRITY_SECRET`    | Panel de Wompi > Llaves                                       | **Secreta** |
+| `WOMPI_EVENTS_SECRET`       | Panel de Wompi > Llaves                                       | **Secreta** |
 
 Usa las llaves de **prueba** de Wompi mientras pruebas y las de **producción** cuando vayas a cobrar de verdad.
 
@@ -151,11 +151,11 @@ Para una base que ya tiene las tablas, ejecuta las migraciones que falten de `do
 
 ## Errores frecuentes
 
-| Síntoma | Causa probable |
-| --- | --- |
-| El enlace de correo apunta a `localhost` | Site URL de Supabase sin cambiar (paso 1.7) |
-| "Invalid login credentials" | Usuario sin contraseña o correo mal escrito |
-| "email rate limit exceeded" | Límite de correos de Supabase; espera o fija la contraseña desde el panel |
-| `/admin` no aparece tras iniciar sesión | Falta `npm run admin:asignar` o no cerraste sesión |
-| Cambié una variable `PUBLIC_` y no se nota | Falta volver a desplegar |
-| La tienda no carga tras desplegar | Falta una variable en Vercel o la migración `migracion-seo.sql` en una base antigua |
+| Síntoma                                    | Causa probable                                                                      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| El enlace de correo apunta a `localhost`   | Site URL de Supabase sin cambiar (paso 1.7)                                         |
+| "Invalid login credentials"                | Usuario sin contraseña o correo mal escrito                                         |
+| "email rate limit exceeded"                | Límite de correos de Supabase; espera o fija la contraseña desde el panel           |
+| `/admin` no aparece tras iniciar sesión    | Falta `npm run admin:asignar` o no cerraste sesión                                  |
+| Cambié una variable `PUBLIC_` y no se nota | Falta volver a desplegar                                                            |
+| La tienda no carga tras desplegar          | Falta una variable en Vercel o la migración `migracion-seo.sql` en una base antigua |

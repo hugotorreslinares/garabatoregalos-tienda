@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
-import labels from '../../../labels.json';
-import { EVENTO_CARRITO_AGREGADO, EVENTO_CARRITO_CAMBIO, cantidadTotalCarrito } from '../../../lib/carrito';
-import { hayPistaDeSesion } from '../../../lib/pista-sesion';
-import type { Usuario } from '../../../lib/sesion';
+import { useEffect, useState } from "react";
+import labels from "../../../labels.json";
+import {
+  EVENTO_CARRITO_AGREGADO,
+  EVENTO_CARRITO_CAMBIO,
+  cantidadTotalCarrito,
+} from "../../../lib/carrito";
+import { hayPistaDeSesion } from "../../../lib/pista-sesion";
+import type { Usuario } from "../../../lib/sesion";
 
 type Props = {
   readonly ruta: string;
 };
 
-const actual = (ruta: string, destino: string): 'page' | undefined => (ruta === destino ? 'page' : undefined);
+const actual = (ruta: string, destino: string): "page" | undefined =>
+  ruta === destino ? "page" : undefined;
 
 export default function NavegacionCabecera({ ruta }: Props) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -33,7 +38,7 @@ export default function NavegacionCabecera({ ruta }: Props) {
     if (!hayPistaDeSesion()) return;
     let activo = true;
     let cancelar: (() => void) | undefined;
-    void import('../../../lib/sesion').then(({ observarSesion }) => {
+    void import("../../../lib/sesion").then(({ observarSesion }) => {
       if (activo) cancelar = observarSesion(setUsuario);
     });
     return () => {
@@ -44,18 +49,33 @@ export default function NavegacionCabecera({ ruta }: Props) {
 
   return (
     <>
-      <a className="btn" href="/login" hidden={usuario !== null} aria-current={actual(ruta, '/login')}>
+      <a
+        className="btn"
+        href="/login"
+        hidden={usuario !== null}
+        aria-current={actual(ruta, "/login")}
+      >
         {labels.nav.login}
       </a>
-      <a className="btn" href="/cuenta" hidden={usuario === null} aria-current={actual(ruta, '/cuenta')}>
+      <a
+        className="btn"
+        href="/cuenta"
+        hidden={usuario === null}
+        aria-current={actual(ruta, "/cuenta")}
+      >
         {labels.nav.cuenta}
       </a>
-      <a className="btn" href="/admin" hidden={usuario?.esAdmin !== true} aria-current={actual(ruta, '/admin')}>
+      <a
+        className="btn"
+        href="/admin"
+        hidden={usuario?.esAdmin !== true}
+        aria-current={actual(ruta, "/admin")}
+      >
         {labels.nav.admin}
       </a>
-      <a className="btn" href="/carrito" aria-current={actual(ruta, '/carrito')}>
+      <a className="btn" href="/carrito" aria-current={actual(ruta, "/carrito")}>
         {labels.nav.carrito}
-        <span key={pulsos} className={pulsos > 0 ? 'badge pulso' : 'badge'} hidden={cantidad === 0}>
+        <span key={pulsos} className={pulsos > 0 ? "badge pulso" : "badge"} hidden={cantidad === 0}>
           {cantidad}
         </span>
       </a>

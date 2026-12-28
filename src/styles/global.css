@@ -6,14 +6,14 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema='claro']) {
+  :root:not([data-tema="claro"]) {
     --tinta: #fff;
     --papel: #000;
     color-scheme: dark;
   }
 }
 
-:root[data-tema='oscuro'] {
+:root[data-tema="oscuro"] {
   --tinta: #fff;
   --papel: #000;
   color-scheme: dark;
@@ -97,7 +97,7 @@ img {
 }
 
 /* Página actual: subrayado, no depende del color del tema. */
-.navegacion .btn[aria-current='page'] {
+.navegacion .btn[aria-current="page"] {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -192,7 +192,7 @@ img {
 
 /* Capa oscura para que el texto se lea sobre cualquier foto. */
 .hero::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: rgb(0 0 0 / 0.5);
@@ -252,7 +252,7 @@ img {
   cursor: pointer;
 }
 
-.punto[aria-current='true'] {
+.punto[aria-current="true"] {
   background: var(--tinta);
 }
 
@@ -361,7 +361,7 @@ img {
 }
 
 .chip:hover,
-.chip[aria-current='page'] {
+.chip[aria-current="page"] {
   background: var(--tinta);
   color: var(--papel);
 }
@@ -614,7 +614,7 @@ input {
   object-fit: cover;
 }
 
-.miniatura[aria-current='true'] {
+.miniatura[aria-current="true"] {
   outline: 2px solid var(--tinta);
   outline-offset: 2px;
 }
@@ -1074,7 +1074,7 @@ textarea {
   gap: 8px;
 }
 
-.casilla input[type='checkbox'] {
+.casilla input[type="checkbox"] {
   width: auto;
   margin: 0;
 }

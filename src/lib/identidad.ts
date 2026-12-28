@@ -1,13 +1,15 @@
 // Verifica en el servidor el token de acceso de Supabase Auth del cliente. Solo para código de servidor.
-import { supabaseServidor } from './servidor-db';
+import { supabaseServidor } from "./servidor-db";
 
 export type Identidad = { readonly uid: string; readonly correo: string };
 
-const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
-const PREFIJO_PRUEBA = 'prueba:';
+const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === "true";
+const PREFIJO_PRUEBA = "prueba:";
 
-export async function identidadDesdeAuthorization(encabezado: string | null): Promise<Identidad | null> {
-  const token = encabezado?.startsWith('Bearer ') ? encabezado.slice('Bearer '.length) : null;
+export async function identidadDesdeAuthorization(
+  encabezado: string | null,
+): Promise<Identidad | null> {
+  const token = encabezado?.startsWith("Bearer ") ? encabezado.slice("Bearer ".length) : null;
   if (!token) return null;
 
   if (MODO_PRUEBA && token.startsWith(PREFIJO_PRUEBA)) {

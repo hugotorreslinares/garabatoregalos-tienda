@@ -1,12 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import labels from '../../../labels.json';
-import { actualizarCantidad, eliminarDelCarrito, leerCarrito, type ItemCarrito } from '../../../lib/carrito';
-import type { TarjetaCatalogo } from '../../../lib/catalogo';
-import { formatearPrecio, type Regional } from '../../../lib/formato';
-import { hayPistaDeSesion } from '../../../lib/pista-sesion';
-import { stockDeLinea, type ProductoCarrito } from '../../../lib/stock-linea';
-import type { Usuario } from '../../../lib/sesion';
-import LineaCarrito, { type Fila } from './LineaCarrito';
+import { useEffect, useMemo, useRef, useState } from "react";
+import labels from "../../../labels.json";
+import {
+  actualizarCantidad,
+  eliminarDelCarrito,
+  leerCarrito,
+  type ItemCarrito,
+} from "../../../lib/carrito";
+import type { TarjetaCatalogo } from "../../../lib/catalogo";
+import { formatearPrecio, type Regional } from "../../../lib/formato";
+import { hayPistaDeSesion } from "../../../lib/pista-sesion";
+import { stockDeLinea, type ProductoCarrito } from "../../../lib/stock-linea";
+import type { Usuario } from "../../../lib/sesion";
+import LineaCarrito, { type Fila } from "./LineaCarrito";
 
 type Props = {
   readonly destacados: readonly TarjetaCatalogo[];
@@ -15,14 +20,17 @@ type Props = {
 
 // Datos públicos de los productos del carrito, servidos por la API (sin Supabase en el navegador).
 async function obtenerProductos(ids: readonly number[]): Promise<ProductoCarrito[]> {
-  const respuesta = await fetch(`/api/productos?ids=${ids.join(',')}`);
+  const respuesta = await fetch(`/api/productos?ids=${ids.join(",")}`);
   if (!respuesta.ok) throw new Error(labels.error);
   return (await respuesta.json()) as ProductoCarrito[];
 }
 
 // Los productos eliminados desde el admin no se muestran.
-function construirFilas(items: readonly ItemCarrito[], productos: readonly ProductoCarrito[]): Fila[] {
-  return items.flatMap(({ id, cantidad, variante = '' }) => {
+function construirFilas(
+  items: readonly ItemCarrito[],
+  productos: readonly ProductoCarrito[],
+): Fila[] {
+  return items.flatMap(({ id, cantidad, variante = "" }) => {
     const producto = productos.find((p) => p.id === id);
     if (!producto) return [];
     const stock = stockDeLinea(producto, variante);
@@ -41,7 +49,7 @@ export default function CarritoPagina({ destacados, regional }: Props) {
   const [filas, setFilas] = useState<readonly Fila[] | null>(null);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [error, setError] = useState(false);
-  const [errorPago, setErrorPago] = useState('');
+  const [errorPago, setErrorPago] = useState("");
   const [pagando, setPagando] = useState(false);
   const formularioDatos = useRef<HTMLFormElement>(null);
 
@@ -50,7 +58,7 @@ export default function CarritoPagina({ destacados, regional }: Props) {
     if (!hayPistaDeSesion()) return;
     let activo = true;
     let cancelar: (() => void) | undefined;
-    void import('../../../lib/sesion').then(({ observarSesion }) => {
+    void import("../../../lib/sesion").then(({ observarSesion }) => {
       if (activo) cancelar = observarSesion(setUsuario);
     });
     return () => {
@@ -64,7 +72,8 @@ export default function CarritoPagina({ destacados, regional }: Props) {
     let vigente = true;
     const cargar = async (): Promise<void> => {
       const items = leerCarrito();
-      const productos = items.length > 0 ? await obtenerProductos(items.map((item) => item.id)) : [];
+      const productos =
+        items.length > 0 ? await obtenerProductos(items.map((item) => item.id)) : [];
       if (!vigente) return;
       setFilas(construirFilas(items, productos));
       setError(false);
@@ -80,7 +89,10 @@ export default function CarritoPagina({ destacados, regional }: Props) {
 
   const recargar = (): void => setVersion((actual) => actual + 1);
   const hayFilas = (filas?.length ?? 0) > 0;
-  const total = useMemo(() => (filas ?? []).reduce((suma, fila) => suma + fila.subtotal, 0), [filas]);
+  const total = useMemo(
+    () => (filas ?? []).reduce((suma, fila) => suma + fila.subtotal, 0),
+    [filas],
+  );
 
   function cambiarCantidad(fila: Fila, cantidad: number): void {
     setError(false);
@@ -98,7 +110,7 @@ export default function CarritoPagina({ destacados, regional }: Props) {
     if (!usuario) return;
     setError(false);
     try {
-      const { agregarFavorito } = await import('../../../lib/cuenta');
+      const { agregarFavorito } = await import("../../../lib/cuenta");
       await agregarFavorito(usuario.uid, fila.producto.id, fila.variante);
       eliminarDelCarrito(fila.producto.id, fila.variante);
       recargar();
@@ -110,19 +122,25 @@ export default function CarritoPagina({ destacados, regional }: Props) {
 
   // Sin sesión, la compra exige los datos del comprador; con sesión, el pedido va a la cuenta.
   async function pagar(): Promise<void> {
-    setErrorPago('');
+    setErrorPago("");
     setPagando(true);
     try {
       const cliente = usuario ? null : datosDelComprador(formularioDatos.current);
-      const token = hayPistaDeSesion() ? await (await import('../../../lib/sesion')).obtenerTokenSesion() : null;
-      const respuesta = await fetch('/api/checkout', {
-        method: 'POST',
+      const token = hayPistaDeSesion()
+        ? await (await import("../../../lib/sesion")).obtenerTokenSesion()
+        : null;
+      const respuesta = await fetch("/api/checkout", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          items: (filas ?? []).map(({ producto, cantidad, variante }) => ({ id: producto.id, cantidad, variante })),
+          items: (filas ?? []).map(({ producto, cantidad, variante }) => ({
+            id: producto.id,
+            cantidad,
+            variante,
+          })),
           cliente,
         }),
       });
@@ -136,12 +154,18 @@ export default function CarritoPagina({ destacados, regional }: Props) {
   }
 
   if (filas === null) {
-    return <p role="alert" hidden={!error}>{labels.error}</p>;
+    return (
+      <p role="alert" hidden={!error}>
+        {labels.error}
+      </p>
+    );
   }
 
   return (
     <>
-      <p role="alert" hidden={!error}>{labels.error}</p>
+      <p role="alert" hidden={!error}>
+        {labels.error}
+      </p>
 
       <div className="carrito-grid">
         <section className="carrito-items" aria-label={labels.carrito.titulo}>
@@ -161,14 +185,25 @@ export default function CarritoPagina({ destacados, regional }: Props) {
 
           <div className="carrito-vacio" hidden={hayFilas}>
             <p>{labels.carrito.vacio}</p>
-            <a className="btn" href="/">{labels.carrito.vacioAccion}</a>
+            <a className="btn" href="/">
+              {labels.carrito.vacioAccion}
+            </a>
             {destacados.length > 0 && (
               <section className="carrito-sugerencias" aria-labelledby="titulo-sugerencias">
-                <h2 id="titulo-sugerencias" className="titulo-seccion">{labels.carrito.sugerencias}</h2>
+                <h2 id="titulo-sugerencias" className="titulo-seccion">
+                  {labels.carrito.sugerencias}
+                </h2>
                 <div className="rejilla">
                   {destacados.map((producto) => (
                     <a key={producto.slug} className="tarjeta" href={`/producto/${producto.slug}`}>
-                      <img src={producto.imagen} alt={producto.alt} width="800" height="1000" loading="lazy" decoding="async" />
+                      <img
+                        src={producto.imagen}
+                        alt={producto.alt}
+                        width="800"
+                        height="1000"
+                        loading="lazy"
+                        decoding="async"
+                      />
                       <h3>{producto.nombre}</h3>
                       <p>{producto.precioTexto}</p>
                     </a>
@@ -187,7 +222,11 @@ export default function CarritoPagina({ destacados, regional }: Props) {
           </div>
           <p className="carrito-nota">{labels.carrito.notaCorreo}</p>
 
-          <form className="carrito-datos" hidden={usuario !== null || !hayFilas} ref={formularioDatos}>
+          <form
+            className="carrito-datos"
+            hidden={usuario !== null || !hayFilas}
+            ref={formularioDatos}
+          >
             <h3>{labels.pago.datosCliente}</h3>
             <label className="campo">
               {labels.pago.nombre}
@@ -203,15 +242,32 @@ export default function CarritoPagina({ destacados, regional }: Props) {
             </label>
             <label className="campo">
               {labels.pago.direccion}
-              <textarea name="direccion" rows={2} autoComplete="street-address" required minLength={5} maxLength={200} />
+              <textarea
+                name="direccion"
+                rows={2}
+                autoComplete="street-address"
+                required
+                minLength={5}
+                maxLength={200}
+              />
             </label>
           </form>
 
-          <button type="button" className="btn btn-primario" hidden={!hayFilas} disabled={pagando} onClick={() => void pagar()}>
+          <button
+            type="button"
+            className="btn btn-primario"
+            hidden={!hayFilas}
+            disabled={pagando}
+            onClick={() => void pagar()}
+          >
             {labels.pago.pagar}
           </button>
-          <p role="alert" hidden={errorPago === ''}>{errorPago}</p>
-          <a className="enlace carrito-seguir" href="/">{labels.carrito.seguirComprando}</a>
+          <p role="alert" hidden={errorPago === ""}>
+            {errorPago}
+          </p>
+          <a className="enlace carrito-seguir" href="/">
+            {labels.carrito.seguirComprando}
+          </a>
         </aside>
       </div>
     </>

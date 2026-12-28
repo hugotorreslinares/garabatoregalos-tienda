@@ -7,24 +7,24 @@ import {
   siWhatsapp,
   siX,
   siYoutube,
-} from 'simple-icons';
+} from "simple-icons";
 
 type IconoRed = { readonly title: string; readonly path: string };
 
 // Dominio (sin www) → icono. Los alias comparten icono.
 const ICONOS: ReadonlyArray<readonly [string, IconoRed]> = [
-  ['instagram.com', siInstagram],
-  ['facebook.com', siFacebook],
-  ['fb.com', siFacebook],
-  ['tiktok.com', siTiktok],
-  ['x.com', siX],
-  ['twitter.com', siX],
-  ['youtube.com', siYoutube],
-  ['youtu.be', siYoutube],
-  ['pinterest.com', siPinterest],
-  ['threads.net', siThreads],
-  ['wa.me', siWhatsapp],
-  ['whatsapp.com', siWhatsapp],
+  ["instagram.com", siInstagram],
+  ["facebook.com", siFacebook],
+  ["fb.com", siFacebook],
+  ["tiktok.com", siTiktok],
+  ["x.com", siX],
+  ["twitter.com", siX],
+  ["youtube.com", siYoutube],
+  ["youtu.be", siYoutube],
+  ["pinterest.com", siPinterest],
+  ["threads.net", siThreads],
+  ["wa.me", siWhatsapp],
+  ["whatsapp.com", siWhatsapp],
 ];
 
 export type RedSocial = {
@@ -43,7 +43,7 @@ export function redesSociales(urls: readonly string[]): RedSocial[] {
   return urls.flatMap((url) => {
     let host: string;
     try {
-      host = new URL(url).hostname.replace(/^www\./, '');
+      host = new URL(url).hostname.replace(/^www\./, "");
     } catch {
       console.warn(`Red social omitida, no es una URL válida: ${url}`);
       return [];

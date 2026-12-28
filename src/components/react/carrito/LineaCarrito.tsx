@@ -1,7 +1,7 @@
-import labels from '../../../labels.json';
-import type { ProductoCarrito } from '../../../lib/stock-linea';
-import type { Regional } from '../../../lib/formato';
-import { formatearPrecio } from '../../../lib/formato';
+import labels from "../../../labels.json";
+import type { ProductoCarrito } from "../../../lib/stock-linea";
+import type { Regional } from "../../../lib/formato";
+import { formatearPrecio } from "../../../lib/formato";
 
 export type Fila = {
   readonly producto: ProductoCarrito;
@@ -22,7 +22,14 @@ type Props = {
   readonly alGuardar: () => void;
 };
 
-export default function LineaCarrito({ fila, regional, conSesion, alCambiarCantidad, alEliminar, alGuardar }: Props) {
+export default function LineaCarrito({
+  fila,
+  regional,
+  conSesion,
+  alCambiarCantidad,
+  alEliminar,
+  alGuardar,
+}: Props) {
   const { producto, cantidad, variante, maximo, stock, subtotal } = fila;
   const opciones = Array.from({ length: maximo }, (_, indice) => indice + 1);
 
@@ -30,7 +37,7 @@ export default function LineaCarrito({ fila, regional, conSesion, alCambiarCanti
     <li className="carrito-item">
       <a href={`/producto/${producto.slug}`} className="carrito-miniatura">
         <img
-          src={producto.imagenes[0] ?? ''}
+          src={producto.imagenes[0] ?? ""}
           alt={producto.imagenesAlt[0] ?? producto.nombre}
           width="120"
           height="150"
@@ -41,7 +48,7 @@ export default function LineaCarrito({ fila, regional, conSesion, alCambiarCanti
         <h2 className="carrito-nombre">
           <a href={`/producto/${producto.slug}`}>{producto.nombre}</a>
         </h2>
-        {variante !== '' && (
+        {variante !== "" && (
           <p className="carrito-variante">
             {labels.producto.variante}: {variante}
           </p>
@@ -50,7 +57,10 @@ export default function LineaCarrito({ fila, regional, conSesion, alCambiarCanti
         <div className="carrito-acciones">
           <label className="carrito-cantidad">
             {labels.carrito.cantidad}
-            <select value={cantidad} onChange={(evento) => alCambiarCantidad(Number(evento.target.value))}>
+            <select
+              value={cantidad}
+              onChange={(evento) => alCambiarCantidad(Number(evento.target.value))}
+            >
               {opciones.map((opcion) => (
                 <option key={opcion} value={opcion}>
                   {opcion}
@@ -59,7 +69,9 @@ export default function LineaCarrito({ fila, regional, conSesion, alCambiarCanti
             </select>
           </label>
           {stock !== null && stock < 10 && (
-            <span className="carrito-stock">{labels.carrito.solo.replace('{n}', String(stock))}</span>
+            <span className="carrito-stock">
+              {labels.carrito.solo.replace("{n}", String(stock))}
+            </span>
           )}
           {conSesion && (
             <button type="button" className="enlace" onClick={alGuardar}>

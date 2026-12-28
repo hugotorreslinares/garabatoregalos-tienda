@@ -2,6 +2,6 @@
 
 declare namespace App {
   interface Locals {
-    configuracion: import('./lib/configuracion').Configuracion;
+    configuracion: import("./lib/configuracion").Configuracion;
   }
 }

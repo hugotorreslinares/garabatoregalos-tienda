@@ -2,4 +2,4 @@
 export const MAX_MENSAJES = 10;
 export const MAX_CARACTERES = 500;
 
-export type MensajeChat = { readonly role: 'user' | 'assistant'; readonly content: string };
+export type MensajeChat = { readonly role: "user" | "assistant"; readonly content: string };

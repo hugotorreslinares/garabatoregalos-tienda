@@ -12,7 +12,11 @@
     "astro": "astro",
     "admin:asignar": "node scripts/asignar-admin.mjs",
     "instalar": "node scripts/instalar.mjs",
-    "respaldo": "node scripts/respaldo.mjs"
+    "respaldo": "node scripts/respaldo.mjs",
+    "check": "bun check --no-script",
+    "lint": "bun lint --no-script",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -25,6 +29,7 @@
     "simple-icons": "^16.37.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }

@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import labels from '../../../labels.json';
+import { useEffect, useState } from "react";
+import labels from "../../../labels.json";
 
-type Tema = 'sistema' | 'claro' | 'oscuro';
+type Tema = "sistema" | "claro" | "oscuro";
 
 // 'sistema' quita la preferencia guardada y vuelve a seguir el tema del equipo.
 function aplicarTema(tema: Tema): void {
-  if (tema === 'sistema') {
+  if (tema === "sistema") {
     delete document.documentElement.dataset.tema;
   } else {
     document.documentElement.dataset.tema = tema;
@@ -13,15 +13,15 @@ function aplicarTema(tema: Tema): void {
 }
 
 export default function SelectorTema() {
-  const [tema, setTema] = useState<Tema>('sistema');
+  const [tema, setTema] = useState<Tema>("sistema");
 
   useEffect(() => {
-    setTema((localStorage.getItem('tema') as Tema | null) ?? 'sistema');
+    setTema((localStorage.getItem("tema") as Tema | null) ?? "sistema");
   }, []);
 
   function cambiar(nuevo: Tema): void {
     setTema(nuevo);
-    localStorage.setItem('tema', nuevo);
+    localStorage.setItem("tema", nuevo);
     aplicarTema(nuevo);
   }
 

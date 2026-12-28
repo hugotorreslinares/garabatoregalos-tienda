@@ -1,6 +1,6 @@
-import labels from '../../../labels.json';
-import type { Metricas } from '../../../lib/metricas';
-import { formatearPrecio, type Regional } from '../../../lib/formato';
+import labels from "../../../labels.json";
+import type { Metricas } from "../../../lib/metricas";
+import { formatearPrecio, type Regional } from "../../../lib/formato";
 
 type Props = {
   readonly metricas: Metricas;

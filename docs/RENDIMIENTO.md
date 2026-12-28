@@ -4,16 +4,16 @@ Medido en producción (`tiendagarabatoregalos.vercel.app`) y en el build (`astro
 
 ## Mediciones
 
-| Métrica | Valor | Nota |
-| --- | --- | --- |
-| JS de React compartido (`client.*.js`) | 66 KB gzip | Se carga en todas las páginas con islas |
-| Supabase JS (`sesion.*.js`) | 55 KB gzip | Carrito, cuenta, login, recuperación y admin |
-| Panel admin (`AdminPanel.*.js`) | 9 KB gzip | Solo `/admin` |
-| Fuentes de Google | ~38 KB | Tema activo y hero |
-| TTFB en portada (`curl`, sin caché de CDN) | ~510 ms | `x-vercel-cache: MISS` |
-| TTFB en portada (navegador) | 82 ms | Probablemente con caché |
-| First Contentful Paint (portada) | 440 ms | |
-| Imagen hero (WebP) | 96 KB, 1024 px | |
+| Métrica                                    | Valor          | Nota                                         |
+| ------------------------------------------ | -------------- | -------------------------------------------- |
+| JS de React compartido (`client.*.js`)     | 66 KB gzip     | Se carga en todas las páginas con islas      |
+| Supabase JS (`sesion.*.js`)                | 55 KB gzip     | Carrito, cuenta, login, recuperación y admin |
+| Panel admin (`AdminPanel.*.js`)            | 9 KB gzip      | Solo `/admin`                                |
+| Fuentes de Google                          | ~38 KB         | Tema activo y hero                           |
+| TTFB en portada (`curl`, sin caché de CDN) | ~510 ms        | `x-vercel-cache: MISS`                       |
+| TTFB en portada (navegador)                | 82 ms          | Probablemente con caché                      |
+| First Contentful Paint (portada)           | 440 ms         |                                              |
+| Imagen hero (WebP)                         | 96 KB, 1024 px |                                              |
 
 ## Hallazgos y mejoras, por impacto
 
@@ -38,23 +38,23 @@ Medido en producción (`tiendagarabatoregalos.vercel.app`) y en el build (`astro
 
 ## Estado de las mejoras
 
-| # | Mejora | Estado |
-| --- | --- | --- |
-| 1 | Caché de CDN en páginas públicas (`s-maxage=30`, `stale-while-revalidate=30`) | Aplicada |
-| 2 | Carrito sin Supabase (API `/api/productos` y sesión bajo demanda) | Aplicada |
-| 3 | Quitar React de páginas sin islas | No aplicada: la cabecera es una isla y el acuerdo es usar solo islas. Alternativa: cabecera en Astro con script mínimo. |
-| 4 | Miniaturas de 800 px y `srcset` | Aplicada en tarjetas y galería de producto. Imágenes anteriores sin variante. |
-| 5 | Caché en memoria del servidor (15 s) para configuración y categorías | Aplicada |
-| 6 | `preconnect` a Google Fonts | Aplicada |
-| 7 | `content-visibility` en tarjetas del catálogo | Aplicada. Paginación no aplicada: no hace falta con el catálogo actual. |
+| #   | Mejora                                                                        | Estado                                                                                                                  |
+| --- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | Caché de CDN en páginas públicas (`s-maxage=30`, `stale-while-revalidate=30`) | Aplicada                                                                                                                |
+| 2   | Carrito sin Supabase (API `/api/productos` y sesión bajo demanda)             | Aplicada                                                                                                                |
+| 3   | Quitar React de páginas sin islas                                             | No aplicada: la cabecera es una isla y el acuerdo es usar solo islas. Alternativa: cabecera en Astro con script mínimo. |
+| 4   | Miniaturas de 800 px y `srcset`                                               | Aplicada en tarjetas y galería de producto. Imágenes anteriores sin variante.                                           |
+| 5   | Caché en memoria del servidor (15 s) para configuración y categorías          | Aplicada                                                                                                                |
+| 6   | `preconnect` a Google Fonts                                                   | Aplicada                                                                                                                |
+| 7   | `content-visibility` en tarjetas del catálogo                                 | Aplicada. Paginación no aplicada: no hace falta con el catálogo actual.                                                 |
 
 Con la caché de CDN, un cambio del admin puede tardar hasta un minuto en verse para visitantes que ya tenían la página guardada.
 
 ## Resultados después de los cambios (Lighthouse 12, móvil, producción)
 
-| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | FCP | LCP |
-| --- | --- | --- | --- | --- | --- | --- |
-| Portada | 87 | 100 | 100 | 100 | 2,7 s | 3,4 s |
-| Ficha de producto | 98 | 100 | 100 | 100 | 1,8 s | 2,0 s |
+| Página            | Rendimiento | Accesibilidad | Buenas prácticas | SEO | FCP   | LCP   |
+| ----------------- | ----------- | ------------- | ---------------- | --- | ----- | ----- |
+| Portada           | 87          | 100           | 100              | 100 | 2,7 s | 3,4 s |
+| Ficha de producto | 98          | 100           | 100              | 100 | 1,8 s | 2,0 s |
 
 Pendiente: Lighthouse indica unos 322 KB de ahorro con imágenes responsivas en el carrusel y el hero de la portada. Requiere generar variantes también en la subida de diapositivas.

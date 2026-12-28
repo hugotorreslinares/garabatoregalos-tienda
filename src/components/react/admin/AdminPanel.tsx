@@ -1,19 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
-import labels from '../../../labels.json';
-import { obtenerCategorias, type Categoria } from '../../../lib/categorias';
-import type { Configuracion } from '../../../lib/configuracion';
-import { obtenerFaqs, type Faq } from '../../../lib/faqs';
-import { obtenerMetricas, type Metricas } from '../../../lib/metricas';
-import { obtenerProductos, type Producto } from '../../../lib/productos';
-import { observarSesion } from '../../../lib/sesion';
-import CategoriasPanel from './CategoriasPanel';
-import ConfiguracionForm from './ConfiguracionForm';
-import ProductosPanel from './ProductosPanel';
-import ResumenPanel from './ResumenPanel';
+import { useEffect, useRef, useState } from "react";
+import labels from "../../../labels.json";
+import { obtenerCategorias, type Categoria } from "../../../lib/categorias";
+import type { Configuracion } from "../../../lib/configuracion";
+import { obtenerFaqs, type Faq } from "../../../lib/faqs";
+import { obtenerMetricas, type Metricas } from "../../../lib/metricas";
+import { obtenerProductos, type Producto } from "../../../lib/productos";
+import { observarSesion } from "../../../lib/sesion";
+import CategoriasPanel from "./CategoriasPanel";
+import ConfiguracionForm from "./ConfiguracionForm";
+import ProductosPanel from "./ProductosPanel";
+import ResumenPanel from "./ResumenPanel";
 
-const SECCIONES_CONFIGURACION = ['marca', 'portada', 'catalogo', 'negocio', 'legal', 'faqs', 'avanzado'];
-const CLAVE_AVISO = 'admin-aviso';
-const CLAVE_SECCION = 'admin-seccion';
+const SECCIONES_CONFIGURACION = [
+  "marca",
+  "portada",
+  "catalogo",
+  "negocio",
+  "legal",
+  "faqs",
+  "avanzado",
+];
+const CLAVE_AVISO = "admin-aviso";
+const CLAVE_SECCION = "admin-seccion";
 
 type Datos = {
   readonly categorias: readonly Categoria[];
@@ -37,26 +45,26 @@ async function cargarDatos(): Promise<Datos> {
 }
 
 const MENU_TIENDA = [
-  { seccion: 'productos', etiqueta: labels.admin.pestanaProductos },
-  { seccion: 'categorias', etiqueta: labels.admin.pestanaCategorias },
-  { seccion: 'resumen', etiqueta: labels.admin.pestanaResumen },
+  { seccion: "productos", etiqueta: labels.admin.pestanaProductos },
+  { seccion: "categorias", etiqueta: labels.admin.pestanaCategorias },
+  { seccion: "resumen", etiqueta: labels.admin.pestanaResumen },
 ];
 
 const MENU_CONFIGURACION = [
-  { seccion: 'marca', etiqueta: labels.admin.secMarca },
-  { seccion: 'portada', etiqueta: labels.admin.secPortada },
-  { seccion: 'catalogo', etiqueta: labels.admin.secCatalogo },
-  { seccion: 'negocio', etiqueta: labels.admin.secNegocio },
-  { seccion: 'legal', etiqueta: labels.admin.secLegal },
-  { seccion: 'faqs', etiqueta: labels.admin.faqs },
-  { seccion: 'avanzado', etiqueta: labels.admin.secAvanzado },
+  { seccion: "marca", etiqueta: labels.admin.secMarca },
+  { seccion: "portada", etiqueta: labels.admin.secPortada },
+  { seccion: "catalogo", etiqueta: labels.admin.secCatalogo },
+  { seccion: "negocio", etiqueta: labels.admin.secNegocio },
+  { seccion: "legal", etiqueta: labels.admin.secLegal },
+  { seccion: "faqs", etiqueta: labels.admin.faqs },
+  { seccion: "avanzado", etiqueta: labels.admin.secAvanzado },
 ];
 
 export default function AdminPanel({ configuracion }: Props) {
   // undefined = todavía no se sabe si hay sesión.
   const [esAdmin, setEsAdmin] = useState<boolean | undefined>(undefined);
   const [datos, setDatos] = useState<Datos | null>(null);
-  const [seccion, setSeccion] = useState('productos');
+  const [seccion, setSeccion] = useState("productos");
   // Cada aviso es un objeto nuevo para que la ventana se abra aunque el texto se repita.
   const [aviso, setAviso] = useState<{ readonly texto: string } | null>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -78,7 +86,7 @@ export default function AdminPanel({ configuracion }: Props) {
       sessionStorage.removeItem(CLAVE_AVISO);
       mostrarMensaje(avisoGuardado);
     }
-    setSeccion(sessionStorage.getItem(CLAVE_SECCION) ?? 'productos');
+    setSeccion(sessionStorage.getItem(CLAVE_SECCION) ?? "productos");
     sessionStorage.removeItem(CLAVE_SECCION);
 
     let vigente = true;
@@ -95,7 +103,8 @@ export default function AdminPanel({ configuracion }: Props) {
     };
   }, [esAdmin]);
 
-  const actualizar = (parcial: Partial<Datos>): void => setDatos((actual) => (actual ? { ...actual, ...parcial } : actual));
+  const actualizar = (parcial: Partial<Datos>): void =>
+    setDatos((actual) => (actual ? { ...actual, ...parcial } : actual));
 
   async function recargarProductos(): Promise<void> {
     actualizar({ productos: await obtenerProductos() });
@@ -112,7 +121,7 @@ export default function AdminPanel({ configuracion }: Props) {
   const botonMenu = (seccionBoton: string, etiqueta: string) => (
     <button
       key={seccionBoton}
-      className={seccion === seccionBoton ? 'admin-menu-boton activa' : 'admin-menu-boton'}
+      className={seccion === seccionBoton ? "admin-menu-boton activa" : "admin-menu-boton"}
       type="button"
       onClick={() => setSeccion(seccionBoton)}
     >
@@ -147,11 +156,11 @@ export default function AdminPanel({ configuracion }: Props) {
                   />
                 </div>
 
-                <div hidden={seccion !== 'resumen'}>
+                <div hidden={seccion !== "resumen"}>
                   <ResumenPanel metricas={datos.metricas} regional={configuracion} />
                 </div>
 
-                <div hidden={seccion !== 'productos'}>
+                <div hidden={seccion !== "productos"}>
                   <ProductosPanel
                     productos={datos.productos}
                     categorias={datos.categorias}
@@ -161,7 +170,7 @@ export default function AdminPanel({ configuracion }: Props) {
                   />
                 </div>
 
-                <div hidden={seccion !== 'categorias'}>
+                <div hidden={seccion !== "categorias"}>
                   <CategoriasPanel
                     categorias={datos.categorias}
                     productos={datos.productos}
@@ -179,7 +188,9 @@ export default function AdminPanel({ configuracion }: Props) {
       <dialog className="modal" ref={dialogo} aria-labelledby="modal-texto">
         <p id="modal-texto">{aviso?.texto}</p>
         <form method="dialog">
-          <button className="btn btn-primario" type="submit">{labels.admin.aceptar}</button>
+          <button className="btn btn-primario" type="submit">
+            {labels.admin.aceptar}
+          </button>
         </form>
       </dialog>
     </>

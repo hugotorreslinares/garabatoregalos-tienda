@@ -6,11 +6,11 @@ Stack: Astro (SSR en Vercel) y Supabase (base de datos, almacenamiento y autenti
 
 Copiar `.env.example` a `.env` y llenar:
 
-| Variable | Origen |
-| --- | --- |
-| `PUBLIC_SUPABASE_URL` | Supabase > Project Settings > API > Project URL |
-| `PUBLIC_SUPABASE_ANON_KEY` | Supabase > Project Settings > API > anon public key |
-| `PUBLIC_MODO_PRUEBA` | `true` usa datos locales y login de prueba; `false` usa Supabase |
+| Variable                   | Origen                                                           |
+| -------------------------- | ---------------------------------------------------------------- |
+| `PUBLIC_SUPABASE_URL`      | Supabase > Project Settings > API > Project URL                  |
+| `PUBLIC_SUPABASE_ANON_KEY` | Supabase > Project Settings > API > anon public key              |
+| `PUBLIC_MODO_PRUEBA`       | `true` usa datos locales y login de prueba; `false` usa Supabase |
 
 Nunca subir `.env` (ya está en `.gitignore`). Las claves `PUBLIC_*` son públicas por diseño; la seguridad va en las reglas RLS de Supabase.
 

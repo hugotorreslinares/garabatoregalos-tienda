@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import labels from '../../../labels.json';
-import { iniciarSesion } from '../../../lib/sesion';
+import { useState, type FormEvent } from "react";
+import labels from "../../../labels.json";
+import { iniciarSesion } from "../../../lib/sesion";
 
 export default function FormularioLogin() {
   const [error, setError] = useState(false);
@@ -10,8 +10,8 @@ export default function FormularioLogin() {
     const datos = new FormData(evento.currentTarget);
     setError(false);
     try {
-      await iniciarSesion(String(datos.get('correo')), String(datos.get('contrasena')));
-      window.location.href = '/cuenta';
+      await iniciarSesion(String(datos.get("correo")), String(datos.get("contrasena")));
+      window.location.href = "/cuenta";
     } catch (fallo) {
       console.error(fallo);
       setError(true);
@@ -28,9 +28,15 @@ export default function FormularioLogin() {
         {labels.login.contrasena}
         <input name="contrasena" type="password" required autoComplete="current-password" />
       </label>
-      <button className="btn btn-primario" type="submit">{labels.login.enviar}</button>
-      <p role="status" hidden={!error}>{labels.login.error}</p>
-      <a className="enlace" href="/recuperar">{labels.login.olvide}</a>
+      <button className="btn btn-primario" type="submit">
+        {labels.login.enviar}
+      </button>
+      <p role="status" hidden={!error}>
+        {labels.login.error}
+      </p>
+      <a className="enlace" href="/recuperar">
+        {labels.login.olvide}
+      </a>
     </form>
   );
 }

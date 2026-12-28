@@ -11,7 +11,7 @@ export function memoriaTemporal<T>(cargar: () => Promise<T>, ttlMs: number): Mem
 
   return {
     obtener(): Promise<T> {
-      if (typeof window !== 'undefined') return cargar();
+      if (typeof window !== "undefined") return cargar();
       if (valor && valor.expira > Date.now()) return Promise.resolve(valor.dato);
       pendiente ??= cargar()
         .then((dato) => {
