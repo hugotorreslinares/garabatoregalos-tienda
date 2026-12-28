@@ -1,6 +1,6 @@
 /* Tema femenino: tonos rosa palo y ciruela, tipografía serif itálica, imágenes con arco superior y mucho espacio en blanco. */
 
-html[data-estilo='mujer'] {
+html[data-estilo="mujer"] {
   --papel: #fdf6f3;
   --tinta: #3d2b2f;
   --acento: #b96f64;
@@ -10,7 +10,7 @@ html[data-estilo='mujer'] {
 }
 
 @media (prefers-color-scheme: dark) {
-  html[data-estilo='mujer']:not([data-tema='claro']) {
+  html[data-estilo="mujer"]:not([data-tema="claro"]) {
     --papel: #2a2023;
     --tinta: #f4e6e1;
     --acento: #e0a79c;
@@ -20,7 +20,7 @@ html[data-estilo='mujer'] {
   }
 }
 
-html[data-estilo='mujer'][data-tema='oscuro'] {
+html[data-estilo="mujer"][data-tema="oscuro"] {
   --papel: #2a2023;
   --tinta: #f4e6e1;
   --acento: #e0a79c;
@@ -29,33 +29,33 @@ html[data-estilo='mujer'][data-tema='oscuro'] {
   color-scheme: dark;
 }
 
-html[data-estilo='mujer'] body {
-  font-family: 'Jost', system-ui, sans-serif;
+html[data-estilo="mujer"] body {
+  font-family: "Jost", system-ui, sans-serif;
   font-weight: 300;
   letter-spacing: 0.02em;
   background: var(--papel);
 }
 
-html[data-estilo='mujer'] .cabecera {
+html[data-estilo="mujer"] .cabecera {
   flex-direction: column;
   padding: 28px 16px 20px;
   border-bottom: 1px solid var(--acento);
   text-align: center;
 }
 
-html[data-estilo='mujer'] .logo {
+html[data-estilo="mujer"] .logo {
   justify-content: center;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: "Cormorant Garamond", serif;
   font-size: 34px;
   font-weight: 400;
   letter-spacing: 0.2em;
 }
 
-html[data-estilo='mujer'] .navegacion {
+html[data-estilo="mujer"] .navegacion {
   justify-content: center;
 }
 
-html[data-estilo='mujer'] .btn {
+html[data-estilo="mujer"] .btn {
   border: 1px solid var(--acento);
   border-radius: 999px;
   background: transparent;
@@ -67,60 +67,60 @@ html[data-estilo='mujer'] .btn {
   padding: 10px 20px;
 }
 
-html[data-estilo='mujer'] .btn:hover {
+html[data-estilo="mujer"] .btn:hover {
   background: var(--acento);
   border-color: var(--acento);
   color: var(--papel);
 }
 
-html[data-estilo='mujer'] .btn-primario {
+html[data-estilo="mujer"] .btn-primario {
   background: var(--tinta);
   border-color: var(--tinta);
   color: var(--papel);
 }
 
-html[data-estilo='mujer'] .btn-primario:hover {
+html[data-estilo="mujer"] .btn-primario:hover {
   background: var(--acento2);
   border-color: var(--acento2);
   color: var(--tinta);
 }
 
-html[data-estilo='mujer'] .titulo-pagina {
-  font-family: 'Cormorant Garamond', serif;
+html[data-estilo="mujer"] .titulo-pagina {
+  font-family: "Cormorant Garamond", serif;
   font-size: 44px;
   font-style: italic;
   font-weight: 400;
   text-align: center;
 }
 
-html[data-estilo='mujer'] .catalogo {
+html[data-estilo="mujer"] .catalogo {
   grid-template-columns: repeat(2, 1fr);
   gap: 28px 16px;
   padding: 24px 16px;
 }
 
-html[data-estilo='mujer'] .tarjeta {
+html[data-estilo="mujer"] .tarjeta {
   text-align: center;
 }
 
-html[data-estilo='mujer'] .tarjeta img {
+html[data-estilo="mujer"] .tarjeta img {
   aspect-ratio: 3 / 4;
   border-radius: 200px 200px 6px 6px;
   transition: transform 0.4s ease;
 }
 
-html[data-estilo='mujer'] .tarjeta:hover img {
+html[data-estilo="mujer"] .tarjeta:hover img {
   transform: translateY(-4px);
 }
 
-html[data-estilo='mujer'] .tarjeta h2 {
+html[data-estilo="mujer"] .tarjeta h2 {
   margin-top: 16px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: "Cormorant Garamond", serif;
   font-size: 22px;
   font-weight: 600;
 }
 
-html[data-estilo='mujer'] .tarjeta p {
+html[data-estilo="mujer"] .tarjeta p {
   margin-top: 4px;
   font-size: 13px;
   font-weight: 400;
@@ -128,41 +128,41 @@ html[data-estilo='mujer'] .tarjeta p {
   color: var(--acento);
 }
 
-html[data-estilo='mujer'] .producto {
+html[data-estilo="mujer"] .producto {
   gap: 40px;
   padding: 32px 16px;
 }
 
-html[data-estilo='mujer'] .carrusel-pista img {
+html[data-estilo="mujer"] .carrusel-pista img {
   border-radius: 300px 300px 8px 8px;
 }
 
-html[data-estilo='mujer'] .detalle {
+html[data-estilo="mujer"] .detalle {
   align-content: center;
   gap: 20px;
 }
 
-html[data-estilo='mujer'] .detalle h1 {
-  font-family: 'Cormorant Garamond', serif;
+html[data-estilo="mujer"] .detalle h1 {
+  font-family: "Cormorant Garamond", serif;
   font-size: 42px;
   font-style: italic;
   font-weight: 400;
 }
 
-html[data-estilo='mujer'] .detalle > p {
+html[data-estilo="mujer"] .detalle > p {
   color: var(--tinta);
   opacity: 0.85;
 }
 
-html[data-estilo='mujer'] .total {
-  font-family: 'Cormorant Garamond', serif;
+html[data-estilo="mujer"] .total {
+  font-family: "Cormorant Garamond", serif;
   font-size: 26px;
   color: var(--acento);
 }
 
-html[data-estilo='mujer'] select,
-html[data-estilo='mujer'] input,
-html[data-estilo='mujer'] textarea {
+html[data-estilo="mujer"] select,
+html[data-estilo="mujer"] input,
+html[data-estilo="mujer"] textarea {
   border: 0;
   border-bottom: 1px solid var(--tinta);
   border-radius: 0;
@@ -170,21 +170,21 @@ html[data-estilo='mujer'] textarea {
   padding: 8px 0;
 }
 
-html[data-estilo='mujer'] .titulo-seccion {
-  font-family: 'Cormorant Garamond', serif;
+html[data-estilo="mujer"] .titulo-seccion {
+  font-family: "Cormorant Garamond", serif;
   font-size: 28px;
   font-style: italic;
   font-weight: 400;
   text-align: center;
 }
 
-html[data-estilo='mujer'] .hero-texto {
-  font-family: 'Cormorant Garamond', serif;
+html[data-estilo="mujer"] .hero-texto {
+  font-family: "Cormorant Garamond", serif;
   font-style: italic;
   font-weight: 400;
 }
 
-html[data-estilo='mujer'] .pie {
+html[data-estilo="mujer"] .pie {
   border-top: 1px solid var(--acento);
   background: var(--acento2);
   color: var(--tinta);
@@ -193,24 +193,24 @@ html[data-estilo='mujer'] .pie {
 }
 
 @media (min-width: 768px) {
-  html[data-estilo='mujer'] .catalogo {
+  html[data-estilo="mujer"] .catalogo {
     grid-template-columns: repeat(3, 1fr);
     gap: 56px 40px;
     padding: 48px;
     max-width: 1100px;
   }
 
-  html[data-estilo='mujer'] .titulo-pagina {
+  html[data-estilo="mujer"] .titulo-pagina {
     font-size: 56px;
     margin: 40px 0 0;
   }
 
-  html[data-estilo='mujer'] .detalle h1 {
+  html[data-estilo="mujer"] .detalle h1 {
     font-size: 52px;
   }
 }
 
 /* Precios de tarjetas con contraste suficiente en claro. */
-html[data-estilo='mujer'] .tarjeta p {
+html[data-estilo="mujer"] .tarjeta p {
   color: var(--precio);
 }

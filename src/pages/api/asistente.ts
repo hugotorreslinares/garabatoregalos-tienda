@@ -1,11 +1,11 @@
-import type { APIRoute } from 'astro';
-import { createTextStreamResponse, streamText } from 'ai';
-import { construirInstrucciones, validarMensajes } from '../../lib/asistente';
-import { obtenerConfiguracion } from '../../lib/configuracion';
-import { obtenerFaqs } from '../../lib/faqs';
-import { obtenerProductos } from '../../lib/productos';
+import type { APIRoute } from "astro";
+import { createTextStreamResponse, streamText } from "ai";
+import { construirInstrucciones, validarMensajes } from "../../lib/asistente";
+import { obtenerConfiguracion } from "../../lib/configuracion";
+import { obtenerFaqs } from "../../lib/faqs";
+import { obtenerProductos } from "../../lib/productos";
 
-const MODELO = 'nvidia/nemotron-3.5-lightning-free';
+const MODELO = "nvidia/nemotron-3.5-lightning-free";
 const MAX_PETICIONES_POR_MINUTO = 20;
 const VENTANA_MS = 60_000;
 
@@ -26,19 +26,19 @@ function dentroDelLimite(ip: string): boolean {
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!dentroDelLimite(clientAddress)) {
-    return Response.json({ error: 'Demasiadas preguntas. Espera un minuto.' }, { status: 429 });
+    return Response.json({ error: "Demasiadas preguntas. Espera un minuto." }, { status: 429 });
   }
 
   let cuerpo: unknown;
   try {
     cuerpo = await request.json();
   } catch {
-    return Response.json({ error: 'Cuerpo JSON inválido.' }, { status: 400 });
+    return Response.json({ error: "Cuerpo JSON inválido." }, { status: 400 });
   }
 
   const mensajes = validarMensajes((cuerpo as { mensajes?: unknown } | null)?.mensajes);
   if (!mensajes) {
-    return Response.json({ error: 'Mensajes inválidos.' }, { status: 400 });
+    return Response.json({ error: "Mensajes inválidos." }, { status: 400 });
   }
 
   const [configuracion, productos, faqs] = await Promise.all([
@@ -54,7 +54,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // El modelo gratuito gasta parte del límite en razonamiento: con 400 no llegaba texto.
     maxOutputTokens: 2000,
     // streamText no lanza: sin esto, un fallo del modelo cierra la respuesta vacía sin dejar rastro.
-    onError: ({ error }) => console.error('[asistente] fallo del modelo:', error),
+    onError: ({ error }) => console.error("[asistente] fallo del modelo:", error),
   });
 
   return createTextStreamResponse({ stream: resultado.textStream });

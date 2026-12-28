@@ -9,15 +9,49 @@ export type FuenteHero = {
 };
 
 export const FUENTES_HERO: readonly FuenteHero[] = [
-  { clave: 'sans', etiqueta: 'Sistema moderna', familia: 'system-ui, sans-serif' },
-  { clave: 'serif', etiqueta: 'Sistema clásica', familia: 'Georgia, "Times New Roman", serif' },
-  { clave: 'mono', etiqueta: 'Sistema máquina de escribir', familia: 'ui-monospace, Menlo, monospace' },
-  { clave: 'montserrat', etiqueta: 'Montserrat', familia: "'Montserrat', sans-serif", googleFamilia: 'Montserrat:wght@400;700' },
-  { clave: 'playfair', etiqueta: 'Playfair Display', familia: "'Playfair Display', serif", googleFamilia: 'Playfair+Display:wght@400;700' },
-  { clave: 'oswald', etiqueta: 'Oswald', familia: "'Oswald', sans-serif", googleFamilia: 'Oswald:wght@400;700' },
-  { clave: 'bebas', etiqueta: 'Bebas Neue', familia: "'Bebas Neue', sans-serif", googleFamilia: 'Bebas+Neue' },
-  { clave: 'dancing', etiqueta: 'Dancing Script (manuscrita)', familia: "'Dancing Script', cursive", googleFamilia: 'Dancing+Script:wght@400;700' },
-  { clave: 'pacifico', etiqueta: 'Pacifico (manuscrita)', familia: "'Pacifico', cursive", googleFamilia: 'Pacifico' },
+  { clave: "sans", etiqueta: "Sistema moderna", familia: "system-ui, sans-serif" },
+  { clave: "serif", etiqueta: "Sistema clásica", familia: 'Georgia, "Times New Roman", serif' },
+  {
+    clave: "mono",
+    etiqueta: "Sistema máquina de escribir",
+    familia: "ui-monospace, Menlo, monospace",
+  },
+  {
+    clave: "montserrat",
+    etiqueta: "Montserrat",
+    familia: "'Montserrat', sans-serif",
+    googleFamilia: "Montserrat:wght@400;700",
+  },
+  {
+    clave: "playfair",
+    etiqueta: "Playfair Display",
+    familia: "'Playfair Display', serif",
+    googleFamilia: "Playfair+Display:wght@400;700",
+  },
+  {
+    clave: "oswald",
+    etiqueta: "Oswald",
+    familia: "'Oswald', sans-serif",
+    googleFamilia: "Oswald:wght@400;700",
+  },
+  {
+    clave: "bebas",
+    etiqueta: "Bebas Neue",
+    familia: "'Bebas Neue', sans-serif",
+    googleFamilia: "Bebas+Neue",
+  },
+  {
+    clave: "dancing",
+    etiqueta: "Dancing Script (manuscrita)",
+    familia: "'Dancing Script', cursive",
+    googleFamilia: "Dancing+Script:wght@400;700",
+  },
+  {
+    clave: "pacifico",
+    etiqueta: "Pacifico (manuscrita)",
+    familia: "'Pacifico', cursive",
+    googleFamilia: "Pacifico",
+  },
 ];
 
 export const claveFuenteHero = (clave: string): string =>

@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import labels from '../../labels.json';
-import type { TarjetaCatalogo } from '../../lib/catalogo';
+import { useMemo, useState } from "react";
+import labels from "../../labels.json";
+import type { TarjetaCatalogo } from "../../lib/catalogo";
 
-type Orden = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre';
+type Orden = "relevancia" | "precio-asc" | "precio-desc" | "nombre";
 
 type Props = {
   readonly productos: readonly TarjetaCatalogo[];
@@ -10,24 +10,26 @@ type Props = {
 
 function ordenar(productos: readonly TarjetaCatalogo[], orden: Orden): readonly TarjetaCatalogo[] {
   switch (orden) {
-    case 'precio-asc':
+    case "precio-asc":
       return [...productos].sort((a, b) => a.precio - b.precio);
-    case 'precio-desc':
+    case "precio-desc":
       return [...productos].sort((a, b) => b.precio - a.precio);
-    case 'nombre':
-      return [...productos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    case "nombre":
+      return [...productos].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     default:
       return productos;
   }
 }
 
 export default function CatalogoProductos({ productos }: Props) {
-  const [buscar, setBuscar] = useState('');
-  const [orden, setOrden] = useState<Orden>('relevancia');
+  const [buscar, setBuscar] = useState("");
+  const [orden, setOrden] = useState<Orden>("relevancia");
 
   const visibles = useMemo(() => {
     const termino = buscar.trim().toLowerCase();
-    return ordenar(productos, orden).filter((producto) => producto.nombre.toLowerCase().includes(termino));
+    return ordenar(productos, orden).filter((producto) =>
+      producto.nombre.toLowerCase().includes(termino),
+    );
   }, [productos, buscar, orden]);
 
   const conteo =
@@ -35,11 +37,15 @@ export default function CatalogoProductos({ productos }: Props) {
       ? labels.catalogo.sinResultados
       : visibles.length === 1
         ? labels.catalogo.conteoUno
-        : labels.catalogo.conteo.replace('{n}', String(visibles.length));
+        : labels.catalogo.conteo.replace("{n}", String(visibles.length));
 
   return (
     <div className="catalogo-isla">
-      <form className="controles-catalogo" role="search" onSubmit={(evento) => evento.preventDefault()}>
+      <form
+        className="controles-catalogo"
+        role="search"
+        onSubmit={(evento) => evento.preventDefault()}
+      >
         <label className="campo">
           {labels.catalogo.buscar}
           <input
@@ -52,7 +58,11 @@ export default function CatalogoProductos({ productos }: Props) {
         </label>
         <label className="campo">
           {labels.catalogo.ordenar}
-          <select name="orden" value={orden} onChange={(evento) => setOrden(evento.target.value as Orden)}>
+          <select
+            name="orden"
+            value={orden}
+            onChange={(evento) => setOrden(evento.target.value as Orden)}
+          >
             <option value="relevancia">{labels.catalogo.relevancia}</option>
             <option value="precio-asc">{labels.catalogo.precioAsc}</option>
             <option value="precio-desc">{labels.catalogo.precioDesc}</option>
@@ -69,11 +79,11 @@ export default function CatalogoProductos({ productos }: Props) {
           <img
             src={producto.imagen}
             srcSet={producto.srcset}
-            sizes={producto.srcset ? '(max-width: 767px) 50vw, 33vw' : undefined}
+            sizes={producto.srcset ? "(max-width: 767px) 50vw, 33vw" : undefined}
             alt={producto.alt}
             width="800"
             height="1000"
-            loading={indice < 2 ? 'eager' : 'lazy'}
+            loading={indice < 2 ? "eager" : "lazy"}
             decoding="async"
           />
           {producto.agotado && <span className="etiqueta-agotado">{labels.producto.agotado}</span>}

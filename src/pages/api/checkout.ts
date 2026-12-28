@@ -1,14 +1,19 @@
-import type { APIRoute } from 'astro';
-import { identidadDesdeAuthorization } from '../../lib/identidad';
-import { nuevaReferencia, urlCheckout } from '../../lib/pagos';
-import { leerComprador, type Comprador } from '../../lib/comprador';
-import { estaAgotado, obtenerProductosPorIds, stockDeLinea, type Producto } from '../../lib/productos';
-import { requerir } from '../../lib/requerir';
-import { supabaseServidor } from '../../lib/servidor-db';
+import type { APIRoute } from "astro";
+import { identidadDesdeAuthorization } from "../../lib/identidad";
+import { nuevaReferencia, urlCheckout } from "../../lib/pagos";
+import { leerComprador, type Comprador } from "../../lib/comprador";
+import {
+  estaAgotado,
+  obtenerProductosPorIds,
+  stockDeLinea,
+  type Producto,
+} from "../../lib/productos";
+import { requerir } from "../../lib/requerir";
+import { supabaseServidor } from "../../lib/servidor-db";
 
 const MAX_LINEAS = 50;
 const MAX_CANTIDAD = 10;
-const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
+const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === "true";
 
 type Linea = { readonly id: number; readonly cantidad: number; readonly variante: string };
 
@@ -23,7 +28,7 @@ function respuesta(cuerpo: Record<string, unknown>, estado: number): Response {
 }
 
 function esLinea(valor: unknown): valor is Linea {
-  if (!valor || typeof valor !== 'object') return false;
+  if (!valor || typeof valor !== "object") return false;
   const { id, cantidad, variante } = valor as Record<string, unknown>;
   return (
     Number.isInteger(id) &&
@@ -31,7 +36,7 @@ function esLinea(valor: unknown): valor is Linea {
     (id as number) > 0 &&
     (cantidad as number) >= 1 &&
     (cantidad as number) <= MAX_CANTIDAD &&
-    typeof variante === 'string' &&
+    typeof variante === "string" &&
     variante.length <= 30
   );
 }
@@ -53,12 +58,12 @@ async function resolverLineas(lineas: readonly Linea[]): Promise<LineaPedido[] |
 
   for (const linea of lineas) {
     const producto = porId.get(linea.id);
-    if (!producto) return 'Un producto del carrito ya no existe.';
+    if (!producto) return "Un producto del carrito ya no existe.";
     if (estaAgotado(producto)) return `"${producto.nombre}" está agotado.`;
     const varianteValida =
       producto.variantes.length > 0
         ? producto.variantes.some((variante) => variante.nombre === linea.variante)
-        : linea.variante === '';
+        : linea.variante === "";
     if (!varianteValida) return `Elige una variante válida para "${producto.nombre}".`;
     const stock = stockDeLinea(producto, linea.variante);
     if (stock !== null && linea.cantidad > stock) {
@@ -77,7 +82,7 @@ async function crearPedido(
   lineas: readonly LineaPedido[],
   comprador: Comprador | null,
 ): Promise<boolean> {
-  const { error } = await supabaseServidor().rpc('crear_pedido', {
+  const { error } = await supabaseServidor().rpc("crear_pedido", {
     p_user_id: userId,
     p_referencia: referencia,
     p_total: total,
@@ -90,7 +95,7 @@ async function crearPedido(
       precio_unitario: producto.precio,
     })),
   });
-  if (error?.message.includes('Sin stock suficiente')) return false;
+  if (error?.message.includes("Sin stock suficiente")) return false;
   if (error) throw new Error(`No se pudo crear el pedido: ${error.message}`);
   return true;
 }
@@ -98,22 +103,25 @@ async function crearPedido(
 export const POST: APIRoute = async ({ request, url }) => {
   const cuerpo = await request.json().catch(() => null);
   const lineas = leerLineas(cuerpo);
-  if (!lineas) return respuesta({ error: 'El carrito no es válido.' }, 400);
+  if (!lineas) return respuesta({ error: "El carrito no es válido." }, 400);
 
   // Con sesión, el pedido queda asociado a la cuenta; sin sesión, a los datos que escribe el cliente.
-  const identidad = await identidadDesdeAuthorization(request.headers.get('Authorization'));
+  const identidad = await identidadDesdeAuthorization(request.headers.get("Authorization"));
   let comprador: Comprador | null = null;
   if (!identidad) {
     const datos = leerComprador((cuerpo as { cliente?: unknown } | null)?.cliente);
-    if (typeof datos === 'string') return respuesta({ error: datos }, 400);
+    if (typeof datos === "string") return respuesta({ error: datos }, 400);
     comprador = datos;
   }
 
   try {
     const resueltas = await resolverLineas(lineas);
-    if (typeof resueltas === 'string') return respuesta({ error: resueltas }, 409);
+    if (typeof resueltas === "string") return respuesta({ error: resueltas }, 409);
 
-    const total = resueltas.reduce((suma, { producto, cantidad }) => suma + producto.precio * cantidad, 0);
+    const total = resueltas.reduce(
+      (suma, { producto, cantidad }) => suma + producto.precio * cantidad,
+      0,
+    );
     const montoCentavos = Math.round(total * 100);
     const referencia = nuevaReferencia();
     const urlRedireccion = new URL(`/pedido/${referencia}`, url.origin).toString();
@@ -122,14 +130,23 @@ export const POST: APIRoute = async ({ request, url }) => {
       return respuesta({ url: `${urlRedireccion}?prueba=1` }, 200);
     }
 
-    const creado = await crearPedido(identidad?.uid ?? null, referencia, total, resueltas, comprador);
+    const creado = await crearPedido(
+      identidad?.uid ?? null,
+      referencia,
+      total,
+      resueltas,
+      comprador,
+    );
     if (!creado) {
-      return respuesta({ error: 'Alguno de los productos ya no tiene stock suficiente. Revisa tu carrito.' }, 409);
+      return respuesta(
+        { error: "Alguno de los productos ya no tiene stock suficiente. Revisa tu carrito." },
+        409,
+      );
     }
 
     const urlPago = urlCheckout({
-      llavePublica: requerir(import.meta.env.WOMPI_PUBLIC_KEY, 'WOMPI_PUBLIC_KEY'),
-      secretoIntegridad: requerir(import.meta.env.WOMPI_INTEGRITY_SECRET, 'WOMPI_INTEGRITY_SECRET'),
+      llavePublica: requerir(import.meta.env.WOMPI_PUBLIC_KEY, "WOMPI_PUBLIC_KEY"),
+      secretoIntegridad: requerir(import.meta.env.WOMPI_INTEGRITY_SECRET, "WOMPI_INTEGRITY_SECRET"),
       referencia,
       montoCentavos,
       urlRedireccion,
@@ -137,6 +154,6 @@ export const POST: APIRoute = async ({ request, url }) => {
     return respuesta({ url: urlPago }, 200);
   } catch (error) {
     console.error(error);
-    return respuesta({ error: 'No se pudo iniciar el pago. Intenta de nuevo.' }, 500);
+    return respuesta({ error: "No se pudo iniciar el pago. Intenta de nuevo." }, 500);
   }
 };

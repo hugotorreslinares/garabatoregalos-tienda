@@ -1,5 +1,5 @@
-import { supabase } from './supabase';
-import { marcarSesion } from './pista-sesion';
+import { supabase } from "./supabase";
+import { marcarSesion } from "./pista-sesion";
 
 export type Usuario = {
   readonly uid: string;
@@ -7,13 +7,13 @@ export type Usuario = {
   readonly esAdmin: boolean;
 };
 
-const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
-const CLAVE_PRUEBA = 'sesion-prueba';
-const EVENTO_PRUEBA = 'sesion-prueba-cambio';
+const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === "true";
+const CLAVE_PRUEBA = "sesion-prueba";
+const EVENTO_PRUEBA = "sesion-prueba-cambio";
 
 function leerSesionPrueba(): Usuario | null {
   const correo = localStorage.getItem(CLAVE_PRUEBA);
-  return correo ? { uid: `prueba:${correo}`, correo, esAdmin: correo.startsWith('admin') } : null;
+  return correo ? { uid: `prueba:${correo}`, correo, esAdmin: correo.startsWith("admin") } : null;
 }
 
 // El rol 'admin' vive en app_metadata; el hook de acceso lo copia al claim 'rol' del token (ver supabase/migracion-auth.sql).
@@ -39,7 +39,7 @@ export function observarSesion(callback: (usuario: Usuario | null) => void): () 
     callback({
       uid: usuario.id,
       correo: usuario.email,
-      esAdmin: usuario.app_metadata?.rol === 'admin',
+      esAdmin: usuario.app_metadata?.rol === "admin",
     });
   });
 

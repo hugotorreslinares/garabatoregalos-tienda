@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import labels from '../../../labels.json';
-import { srcsetImagen } from '../../../lib/imagenes';
+import { useState } from "react";
+import labels from "../../../labels.json";
+import { srcsetImagen } from "../../../lib/imagenes";
 
 type Props = {
   readonly imagenes: readonly string[];
@@ -28,16 +28,26 @@ export default function Galeria({ imagenes, imagenesAlt, nombre }: Props) {
               alt={imagenesAlt[posicion] ?? nombre}
               width={800}
               height={1000}
-              loading={posicion === 0 ? 'eager' : 'lazy'}
-              fetchPriority={posicion === 0 ? 'high' : undefined}
+              loading={posicion === 0 ? "eager" : "lazy"}
+              fetchPriority={posicion === 0 ? "high" : undefined}
               decoding="async"
             />
           ))}
         </div>
-        <button type="button" className="carrusel-control izq" aria-label={labels.producto.anterior} onClick={() => mostrar(indice - 1)}>
+        <button
+          type="button"
+          className="carrusel-control izq"
+          aria-label={labels.producto.anterior}
+          onClick={() => mostrar(indice - 1)}
+        >
           &lt;
         </button>
-        <button type="button" className="carrusel-control der" aria-label={labels.producto.siguiente} onClick={() => mostrar(indice + 1)}>
+        <button
+          type="button"
+          className="carrusel-control der"
+          aria-label={labels.producto.siguiente}
+          onClick={() => mostrar(indice + 1)}
+        >
           &gt;
         </button>
         <p className="carrusel-contador">{`${indice + 1} / ${total}`}</p>
@@ -50,8 +60,8 @@ export default function Galeria({ imagenes, imagenesAlt, nombre }: Props) {
               <button
                 type="button"
                 className="miniatura"
-                aria-label={labels.producto.miniatura.replace('{n}', String(posicion + 1))}
-                aria-current={posicion === indice ? 'true' : undefined}
+                aria-label={labels.producto.miniatura.replace("{n}", String(posicion + 1))}
+                aria-current={posicion === indice ? "true" : undefined}
                 onClick={() => mostrar(posicion)}
               >
                 <img src={src} alt="" width={800} height={1000} loading="lazy" decoding="async" />

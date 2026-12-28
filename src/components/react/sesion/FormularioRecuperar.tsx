@@ -1,15 +1,15 @@
-import { useState, type FormEvent } from 'react';
-import labels from '../../../labels.json';
-import { solicitarRecuperacion } from '../../../lib/sesion';
+import { useState, type FormEvent } from "react";
+import labels from "../../../labels.json";
+import { solicitarRecuperacion } from "../../../lib/sesion";
 
 export default function FormularioRecuperar() {
-  const [mensaje, setMensaje] = useState('');
+  const [mensaje, setMensaje] = useState("");
 
   async function enviar(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
     const formulario = evento.currentTarget;
-    const correo = String(new FormData(formulario).get('correo'));
-    const redireccion = new URL('/recuperar/nueva', window.location.origin).toString();
+    const correo = String(new FormData(formulario).get("correo"));
+    const redireccion = new URL("/recuperar/nueva", window.location.origin).toString();
 
     try {
       await solicitarRecuperacion(correo, redireccion);
@@ -28,8 +28,12 @@ export default function FormularioRecuperar() {
         {labels.login.correo}
         <input name="correo" type="email" required autoComplete="email" />
       </label>
-      <button className="btn btn-primario" type="submit">{labels.recuperar.enviar}</button>
-      <p role="status" hidden={mensaje === ''}>{mensaje}</p>
+      <button className="btn btn-primario" type="submit">
+        {labels.recuperar.enviar}
+      </button>
+      <p role="status" hidden={mensaje === ""}>
+        {mensaje}
+      </p>
     </form>
   );
 }

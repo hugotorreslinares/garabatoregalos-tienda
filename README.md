@@ -6,18 +6,18 @@ Tienda de código abierto hecha con Astro, Supabase y Wompi. Incluye catálogo, 
 
 ### Stack
 
-| Capa | Tecnología | Uso |
-| --- | --- | --- |
-| Framework | Astro 7 (`output: server`) | Páginas SSR, rutas de API y componentes |
-| Hosting | Vercel con `@astrojs/vercel` | Ejecuta el servidor de Astro |
-| Frontend | HTML, CSS, TypeScript y React | Páginas en Astro; toda la interactividad está en islas de React (`client:load` para contenido visible en servidor, `client:only` para lo que depende de la sesión del navegador) |
-| CSS | CSS propio | `src/styles/global.css` y un archivo por tema en `public/temas/` (`hombre`, `mujer`, `infantil`); sin Tailwind ni Bootstrap |
-| Tipografía | Google Fonts | Fuentes de cada tema y del texto del hero |
-| Iconos | `simple-icons` | Logos de redes sociales |
-| Base de datos | Supabase (PostgreSQL) | Tablas, funciones SQL y RLS |
-| Autenticación | Supabase Auth | Login, recuperación de contraseña y rol `admin` en el JWT |
-| Archivos | Supabase Storage | Buckets `productos` (imágenes de producto) y `sitio` (logo) |
-| Pagos | Wompi (Web Checkout) | Cobro externo y webhook firmado |
+| Capa          | Tecnología                    | Uso                                                                                                                                                                              |
+| ------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework     | Astro 7 (`output: server`)    | Páginas SSR, rutas de API y componentes                                                                                                                                          |
+| Hosting       | Vercel con `@astrojs/vercel`  | Ejecuta el servidor de Astro                                                                                                                                                     |
+| Frontend      | HTML, CSS, TypeScript y React | Páginas en Astro; toda la interactividad está en islas de React (`client:load` para contenido visible en servidor, `client:only` para lo que depende de la sesión del navegador) |
+| CSS           | CSS propio                    | `src/styles/global.css` y un archivo por tema en `public/temas/` (`hombre`, `mujer`, `infantil`); sin Tailwind ni Bootstrap                                                      |
+| Tipografía    | Google Fonts                  | Fuentes de cada tema y del texto del hero                                                                                                                                        |
+| Iconos        | `simple-icons`                | Logos de redes sociales                                                                                                                                                          |
+| Base de datos | Supabase (PostgreSQL)         | Tablas, funciones SQL y RLS                                                                                                                                                      |
+| Autenticación | Supabase Auth                 | Login, recuperación de contraseña y rol `admin` en el JWT                                                                                                                        |
+| Archivos      | Supabase Storage              | Buckets `productos` (imágenes de producto) y `sitio` (logo)                                                                                                                      |
+| Pagos         | Wompi (Web Checkout)          | Cobro externo y webhook firmado                                                                                                                                                  |
 
 ### Diagrama de componentes
 

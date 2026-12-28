@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
-import labels from '../../../labels.json';
-import { agregarAlCarrito } from '../../../lib/carrito';
-import { obtenerFavoritos, obtenerPedidos, quitarFavorito, type Pedido } from '../../../lib/cuenta';
-import { formatearFecha, formatearPrecio, type Regional } from '../../../lib/formato';
-import { obtenerProductosPorIds, type Producto } from '../../../lib/productos';
-import { cerrarSesion, observarSesion, type Usuario } from '../../../lib/sesion';
+import { useEffect, useState } from "react";
+import labels from "../../../labels.json";
+import { agregarAlCarrito } from "../../../lib/carrito";
+import { obtenerFavoritos, obtenerPedidos, quitarFavorito, type Pedido } from "../../../lib/cuenta";
+import { formatearFecha, formatearPrecio, type Regional } from "../../../lib/formato";
+import { obtenerProductosPorIds, type Producto } from "../../../lib/productos";
+import { cerrarSesion, observarSesion, type Usuario } from "../../../lib/sesion";
 
 type FilaFavorito = { readonly producto: Producto; readonly variante: string };
-type DatosCuenta = { readonly pedidos: readonly Pedido[]; readonly favoritos: readonly FilaFavorito[] };
+type DatosCuenta = {
+  readonly pedidos: readonly Pedido[];
+  readonly favoritos: readonly FilaFavorito[];
+};
 
 type Props = {
   readonly regional: Regional;
@@ -31,7 +34,7 @@ export default function CuentaPagina({ regional }: Props) {
   const [version, setVersion] = useState(0);
   const [error, setError] = useState(false);
   // Llega desde Wompi con ?pedido=<referencia>; el webhook puede tardar en actualizar el estado.
-  const [verificando] = useState(() => new URLSearchParams(window.location.search).has('pedido'));
+  const [verificando] = useState(() => new URLSearchParams(window.location.search).has("pedido"));
 
   useEffect(() => observarSesion(setUsuario), []);
 
@@ -81,7 +84,10 @@ export default function CuentaPagina({ regional }: Props) {
     <>
       {usuario === null && (
         <p>
-          {labels.cuenta.sinSesion} <a className="enlace" href="/login">{labels.nav.login}</a>
+          {labels.cuenta.sinSesion}{" "}
+          <a className="enlace" href="/login">
+            {labels.nav.login}
+          </a>
         </p>
       )}
 
@@ -101,11 +107,12 @@ export default function CuentaPagina({ regional }: Props) {
             {datos?.pedidos.map((pedido) => (
               <li key={pedido.id} className="fila-cuenta">
                 <p>
-                  {labels.cuenta.pedido} #{pedido.id} · {formatearFecha(pedido.creadoEn, regional.locale)} ·{' '}
+                  {labels.cuenta.pedido} #{pedido.id} ·{" "}
+                  {formatearFecha(pedido.creadoEn, regional.locale)} ·{" "}
                   {formatearPrecio(pedido.total, regional)}
                 </p>
                 <p>{labels.pago.estados[pedido.estado]}</p>
-                <p>{pedido.items.map((item) => `${item.nombre} × ${item.cantidad}`).join(', ')}</p>
+                <p>{pedido.items.map((item) => `${item.nombre} × ${item.cantidad}`).join(", ")}</p>
               </li>
             ))}
           </ul>
@@ -115,10 +122,13 @@ export default function CuentaPagina({ regional }: Props) {
           <ul className="lista">
             {datos?.favoritos.map((fila) => (
               <li key={`${fila.producto.id}-${fila.variante}`} className="fila">
-                <img src={fila.producto.imagenes[0] ?? ''} alt={fila.producto.imagenesAlt[0] ?? fila.producto.nombre} />
+                <img
+                  src={fila.producto.imagenes[0] ?? ""}
+                  alt={fila.producto.imagenesAlt[0] ?? fila.producto.nombre}
+                />
                 <div>
                   <h3>{fila.producto.nombre}</h3>
-                  {fila.variante !== '' && (
+                  {fila.variante !== "" && (
                     <p>
                       {labels.producto.variante}: {fila.variante}
                     </p>
@@ -141,7 +151,9 @@ export default function CuentaPagina({ regional }: Props) {
         </section>
       )}
 
-      <p role="alert" hidden={!error}>{labels.error}</p>
+      <p role="alert" hidden={!error}>
+        {labels.error}
+      </p>
     </>
   );
 }

@@ -15,30 +15,30 @@ Fecha de los precios de referencia: 7 de diciembre de 2026. Las cifras de AWS y 
 
 ### 2.1 Funcionales de la plataforma
 
-| ID | Requerimiento | Estado actual |
-|---|---|---|
-| F1 | Roles: cliente, vendedor y administrador de plataforma | Solo cliente y admin global |
-| F2 | Aislamiento de datos entre vendedores | No existe |
-| F3 | Pedidos divididos por vendedor en un mismo checkout | No existe |
-| F4 | Pagos con reparto por vendedor (cuentas o liquidación) | Cuenta única de Wompi |
-| F5 | Analítica por vendedor: ventas, vistas, carritos abandonados | Solo ventas globales |
-| F6 | Perfil público por vendedor con SEO | No existe |
-| F7 | Búsqueda y paginación en servidor | Catálogo completo en el navegador |
+| ID  | Requerimiento                                                | Estado actual                     |
+| --- | ------------------------------------------------------------ | --------------------------------- |
+| F1  | Roles: cliente, vendedor y administrador de plataforma       | Solo cliente y admin global       |
+| F2  | Aislamiento de datos entre vendedores                        | No existe                         |
+| F3  | Pedidos divididos por vendedor en un mismo checkout          | No existe                         |
+| F4  | Pagos con reparto por vendedor (cuentas o liquidación)       | Cuenta única de Wompi             |
+| F5  | Analítica por vendedor: ventas, vistas, carritos abandonados | Solo ventas globales              |
+| F6  | Perfil público por vendedor con SEO                          | No existe                         |
+| F7  | Búsqueda y paginación en servidor                            | Catálogo completo en el navegador |
 
 ### 2.2 No funcionales
 
-| ID | Requerimiento | Objetivo sugerido |
-|---|---|---|
-| N1 | Disponibilidad | 99,9% mensual; 99,5% si el cliente acepta menos |
-| N2 | Pérdida máxima de datos (RPO) | 5 minutos |
-| N3 | Tiempo de recuperación (RTO) | 1 hora |
-| N4 | Respaldos con restauración probada | Trimestral |
-| N5 | Seguridad por vendedor | Pruebas automáticas de RLS o equivalente en cada cambio |
-| N6 | Cumplimiento de datos personales (Ley 1581 de 2012, Colombia) | Aviso, consentimiento y derechos ARCO |
-| N7 | Certificaciones | SOC2 si un cliente corporativo lo exige |
-| N8 | Observabilidad | Errores, latencia y alertas de checkout y webhooks |
-| N9 | Pruebas en CI | Esquema, RLS, checkout y flujo de pago |
-| N10 | Entornos | Producción y staging separados |
+| ID  | Requerimiento                                                 | Objetivo sugerido                                       |
+| --- | ------------------------------------------------------------- | ------------------------------------------------------- |
+| N1  | Disponibilidad                                                | 99,9% mensual; 99,5% si el cliente acepta menos         |
+| N2  | Pérdida máxima de datos (RPO)                                 | 5 minutos                                               |
+| N3  | Tiempo de recuperación (RTO)                                  | 1 hora                                                  |
+| N4  | Respaldos con restauración probada                            | Trimestral                                              |
+| N5  | Seguridad por vendedor                                        | Pruebas automáticas de RLS o equivalente en cada cambio |
+| N6  | Cumplimiento de datos personales (Ley 1581 de 2012, Colombia) | Aviso, consentimiento y derechos ARCO                   |
+| N7  | Certificaciones                                               | SOC2 si un cliente corporativo lo exige                 |
+| N8  | Observabilidad                                                | Errores, latencia y alertas de checkout y webhooks      |
+| N9  | Pruebas en CI                                                 | Esquema, RLS, checkout y flujo de pago                  |
+| N10 | Entornos                                                      | Producción y staging separados                          |
 
 ## 3. Opciones a evaluar
 
@@ -68,29 +68,30 @@ Fecha de los precios de referencia: 7 de diciembre de 2026. Las cifras de AWS y 
 
 Supuesto: un desarrollador senior dedicado, con apoyo de un perfil de operaciones (DevOps) en la migración.
 
-| Trabajo | Opción A | Opción B (Google Cloud) | Opción C (AWS) |
-|---|---|---|---|
-| Multi-vendedor (roles, RLS, pedidos por vendedor, panel) | 2–3 meses | 2–3 meses | 2–3 meses |
-| Endurecimiento (pruebas, monitoreo, respaldos) | 1–2 meses | 1–2 meses | 1–2 meses |
-| Migración de base de datos y esquema | — | 2–3 semanas | 2–3 semanas |
-| Reescritura de seguridad (RLS fuera de Supabase) | — | 2–3 semanas | 2–3 semanas |
-| Autenticación (migrar usuarios y sesiones) | — | 2–3 semanas | 2–3 semanas |
-| Almacenamiento, imágenes, Redis, correo, logs | — | 2 semanas | 2 semanas |
-| Infraestructura como código y CI/CD | 1 semana | 2 semanas | 2 semanas |
-| Pruebas de carga, corte y reversión | — | 2 semanas | 2 semanas |
-| **Trabajo adicional por migración** | **0** | **≈ 3–4 meses** | **≈ 3–4 meses** |
+| Trabajo                                                  | Opción A  | Opción B (Google Cloud) | Opción C (AWS)  |
+| -------------------------------------------------------- | --------- | ----------------------- | --------------- |
+| Multi-vendedor (roles, RLS, pedidos por vendedor, panel) | 2–3 meses | 2–3 meses               | 2–3 meses       |
+| Endurecimiento (pruebas, monitoreo, respaldos)           | 1–2 meses | 1–2 meses               | 1–2 meses       |
+| Migración de base de datos y esquema                     | —         | 2–3 semanas             | 2–3 semanas     |
+| Reescritura de seguridad (RLS fuera de Supabase)         | —         | 2–3 semanas             | 2–3 semanas     |
+| Autenticación (migrar usuarios y sesiones)               | —         | 2–3 semanas             | 2–3 semanas     |
+| Almacenamiento, imágenes, Redis, correo, logs            | —         | 2 semanas               | 2 semanas       |
+| Infraestructura como código y CI/CD                      | 1 semana  | 2 semanas               | 2 semanas       |
+| Pruebas de carga, corte y reversión                      | —         | 2 semanas               | 2 semanas       |
+| **Trabajo adicional por migración**                      | **0**     | **≈ 3–4 meses**         | **≈ 3–4 meses** |
 
 Esfuerzo total aproximado:
+
 - Opción A: 3–5 meses (multi-vendedor más endurecimiento).
 - Opción B o C: 6–9 meses (lo anterior más la migración).
 
 ## 5. Costo mensual
 
-| Concepto | Opción A (USD/mes) | Opciones B y C |
-|---|---|---|
-| Infraestructura y servicios | ≈ 200 sin PITR; ≈ 300 con PITR | Pendiente de cotización; tiende a ser igual o mayor |
-| Personal de operaciones | Incluido en el servicio (ver estimado anterior) | Un DevOps adicional o más horas de operación |
-| Comisión de pagos (Wompi) | 2,65% + $700 COP por transacción, más IVA | Igual |
+| Concepto                    | Opción A (USD/mes)                              | Opciones B y C                                      |
+| --------------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Infraestructura y servicios | ≈ 200 sin PITR; ≈ 300 con PITR                  | Pendiente de cotización; tiende a ser igual o mayor |
+| Personal de operaciones     | Incluido en el servicio (ver estimado anterior) | Un DevOps adicional o más horas de operación        |
+| Comisión de pagos (Wompi)   | 2,65% + $700 COP por transacción, más IVA       | Igual                                               |
 
 Para B y C, cotizar con los mismos supuestos de la estimación anterior en la calculadora oficial de cada proveedor y pedir cotización formal a un partner certificado.
 

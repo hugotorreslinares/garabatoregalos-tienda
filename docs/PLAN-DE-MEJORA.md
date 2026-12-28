@@ -4,18 +4,18 @@ Objetivo: producto de tienda en línea listo para vender a pequeños negocios en
 
 Estados: `Hecho`, `En curso`, `Pendiente`.
 
-| # | Punto | Estado | Notas |
-| --- | --- | --- | --- |
-| 1 | Infraestructura multi-tienda (`tienda_id`, RLS por tienda, una instancia para varios clientes) | Pendiente | Define el modelo de negocio. Cambio grande. |
-| 2 | Conciliación de pagos en el panel del dueño | Pendiente | Wompi ya cubre PSE, Nequi y tarjeta. |
-| 3 | Facturación electrónica DIAN (proveedor tecnológico) | Pendiente | Obligatoria para negocios formales. |
-| 4 | Envíos en Bogotá (costo fijo o por zona, recogida, guía) | Pendiente | Mínimo: costo fijo y recogida. |
-| 5 | Inventario numérico con descuento al pagar y reserva de 30 min | Hecho | Requiere `migracion-inventario.sql`. Sin prueba contra Supabase real. |
-| 6 | Variantes (talla, color, tamaño) con inventario por variante | Hecho | Requiere `migracion-variantes.sql`. Favoritos por variante: `migracion-favoritos-variante.sql`. |
-| 7 | Botón de WhatsApp en producto y pie | Hecho | Canal principal de venta en Colombia. |
-| 8 | Páginas legales editables (términos, privacidad) | Hecho | Ley 1581 de 2012. Cookies: pendiente de texto propio. |
-| 9 | Alta de tienda sin código para el cliente | Pendiente | Depende del punto 1. |
-| 10 | Métricas en el panel y respaldo de la base | Hecho | Requiere `migracion-metricas.sql`. Respaldo: `npm run respaldo`. |
+| #   | Punto                                                                                          | Estado    | Notas                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| 1   | Infraestructura multi-tienda (`tienda_id`, RLS por tienda, una instancia para varios clientes) | Pendiente | Define el modelo de negocio. Cambio grande.                                                     |
+| 2   | Conciliación de pagos en el panel del dueño                                                    | Pendiente | Wompi ya cubre PSE, Nequi y tarjeta.                                                            |
+| 3   | Facturación electrónica DIAN (proveedor tecnológico)                                           | Pendiente | Obligatoria para negocios formales.                                                             |
+| 4   | Envíos en Bogotá (costo fijo o por zona, recogida, guía)                                       | Pendiente | Mínimo: costo fijo y recogida.                                                                  |
+| 5   | Inventario numérico con descuento al pagar y reserva de 30 min                                 | Hecho     | Requiere `migracion-inventario.sql`. Sin prueba contra Supabase real.                           |
+| 6   | Variantes (talla, color, tamaño) con inventario por variante                                   | Hecho     | Requiere `migracion-variantes.sql`. Favoritos por variante: `migracion-favoritos-variante.sql`. |
+| 7   | Botón de WhatsApp en producto y pie                                                            | Hecho     | Canal principal de venta en Colombia.                                                           |
+| 8   | Páginas legales editables (términos, privacidad)                                               | Hecho     | Ley 1581 de 2012. Cookies: pendiente de texto propio.                                           |
+| 9   | Alta de tienda sin código para el cliente                                                      | Pendiente | Depende del punto 1.                                                                            |
+| 10  | Métricas en el panel y respaldo de la base                                                     | Hecho     | Requiere `migracion-metricas.sql`. Respaldo: `npm run respaldo`.                                |
 
 ## Orden de trabajo
 

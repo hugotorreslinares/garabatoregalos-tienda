@@ -1,5 +1,5 @@
-import type { EstadoPedido } from './pagos';
-import { supabase } from './supabase';
+import type { EstadoPedido } from "./pagos";
+import { supabase } from "./supabase";
 
 export type ItemPedido = {
   readonly nombre: string;
@@ -25,27 +25,27 @@ type FilaPedido = {
   readonly pedido_items: readonly { nombre: string; cantidad: number; precio_unitario: number }[];
 };
 
-const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === 'true';
+const MODO_PRUEBA = import.meta.env.PUBLIC_MODO_PRUEBA === "true";
 const LIMITE_PEDIDOS = 5;
 
 const PEDIDOS_PRUEBA: readonly Pedido[] = [
   {
     id: 1001,
     referencia: null,
-    estado: 'pagado',
-    creadoEn: '2026-09-14T15:20:00Z',
+    estado: "pagado",
+    creadoEn: "2026-09-14T15:20:00Z",
     total: 7200,
-    items: [{ nombre: 'Lámpara Arco', cantidad: 3, precioUnitario: 2400 }],
+    items: [{ nombre: "Lámpara Arco", cantidad: 3, precioUnitario: 2400 }],
   },
   {
     id: 1002,
     referencia: null,
-    estado: 'pendiente',
-    creadoEn: '2026-10-02T11:05:00Z',
+    estado: "pendiente",
+    creadoEn: "2026-10-02T11:05:00Z",
     total: 6450,
     items: [
-      { nombre: 'Silla Bloque', cantidad: 1, precioUnitario: 5800 },
-      { nombre: 'Vaso Cónico', cantidad: 1, precioUnitario: 650 },
+      { nombre: "Silla Bloque", cantidad: 1, precioUnitario: 5800 },
+      { nombre: "Vaso Cónico", cantidad: 1, precioUnitario: 650 },
     ],
   },
 ];
@@ -54,10 +54,12 @@ export async function obtenerPedidos(uid: string): Promise<Pedido[]> {
   if (MODO_PRUEBA) return [...PEDIDOS_PRUEBA];
 
   const { data, error } = await supabase
-    .from('pedidos')
-    .select('id, referencia, estado, creado_en, total, pedido_items(nombre, cantidad, precio_unitario)')
-    .eq('user_id', uid)
-    .order('creado_en', { ascending: false })
+    .from("pedidos")
+    .select(
+      "id, referencia, estado, creado_en, total, pedido_items(nombre, cantidad, precio_unitario)",
+    )
+    .eq("user_id", uid)
+    .order("creado_en", { ascending: false })
     .limit(LIMITE_PEDIDOS)
     .returns<FilaPedido[]>();
 
@@ -83,7 +85,7 @@ export type Favorito = { readonly productoId: number; readonly variante: string 
 const claveFavoritosPrueba = (uid: string): string => `favoritos-variantes-prueba:${uid}`;
 
 function leerFavoritosPrueba(uid: string): Favorito[] {
-  return JSON.parse(localStorage.getItem(claveFavoritosPrueba(uid)) ?? '[]');
+  return JSON.parse(localStorage.getItem(claveFavoritosPrueba(uid)) ?? "[]");
 }
 
 function guardarFavoritosPrueba(uid: string, favoritos: Favorito[]): void {
@@ -97,16 +99,20 @@ export async function obtenerFavoritos(uid: string): Promise<Favorito[]> {
   if (MODO_PRUEBA) return leerFavoritosPrueba(uid);
 
   const { data, error } = await supabase
-    .from('favoritos')
-    .select('producto_id, variante')
-    .eq('user_id', uid)
+    .from("favoritos")
+    .select("producto_id, variante")
+    .eq("user_id", uid)
     .returns<{ producto_id: number; variante: string }[]>();
 
   if (error) throw new Error(`No se pudieron cargar los favoritos: ${error.message}`);
   return data.map((fila) => ({ productoId: fila.producto_id, variante: fila.variante }));
 }
 
-export async function agregarFavorito(uid: string, productoId: number, variante = ''): Promise<void> {
+export async function agregarFavorito(
+  uid: string,
+  productoId: number,
+  variante = "",
+): Promise<void> {
   if (MODO_PRUEBA) {
     const favoritos = leerFavoritosPrueba(uid);
     if (!favoritos.some((favorito) => esMismoFavorito(favorito, productoId, variante))) {
@@ -116,30 +122,36 @@ export async function agregarFavorito(uid: string, productoId: number, variante 
   }
 
   const { error } = await supabase
-    .from('favoritos')
+    .from("favoritos")
     .upsert(
       { user_id: uid, producto_id: productoId, variante },
-      { onConflict: 'user_id,producto_id,variante', ignoreDuplicates: true },
+      { onConflict: "user_id,producto_id,variante", ignoreDuplicates: true },
     );
 
   if (error) throw new Error(`No se pudo agregar a favoritos: ${error.message}`);
 }
 
-export async function quitarFavorito(uid: string, productoId: number, variante = ''): Promise<void> {
+export async function quitarFavorito(
+  uid: string,
+  productoId: number,
+  variante = "",
+): Promise<void> {
   if (MODO_PRUEBA) {
     guardarFavoritosPrueba(
       uid,
-      leerFavoritosPrueba(uid).filter((favorito) => !esMismoFavorito(favorito, productoId, variante)),
+      leerFavoritosPrueba(uid).filter(
+        (favorito) => !esMismoFavorito(favorito, productoId, variante),
+      ),
     );
     return;
   }
 
   const { error } = await supabase
-    .from('favoritos')
+    .from("favoritos")
     .delete()
-    .eq('user_id', uid)
-    .eq('producto_id', productoId)
-    .eq('variante', variante);
+    .eq("user_id", uid)
+    .eq("producto_id", productoId)
+    .eq("variante", variante);
 
   if (error) throw new Error(`No se pudo quitar de favoritos: ${error.message}`);
 }

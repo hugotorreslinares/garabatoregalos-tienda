@@ -1,7 +1,7 @@
-import type { Configuracion } from './configuracion';
-import { formatearPrecio } from './formato';
-import { srcsetImagen } from './imagenes';
-import { estaAgotado, type Producto } from './productos';
+import type { Configuracion } from "./configuracion";
+import { formatearPrecio } from "./formato";
+import { srcsetImagen } from "./imagenes";
+import { estaAgotado, type Producto } from "./productos";
 
 export type TarjetaCatalogo = {
   readonly slug: string;
@@ -15,7 +15,10 @@ export type TarjetaCatalogo = {
 };
 
 // Datos ya formateados en servidor: la isla de React no necesita importar lógica de servidor.
-export function tarjetasCatalogo(productos: readonly Producto[], configuracion: Configuracion): TarjetaCatalogo[] {
+export function tarjetasCatalogo(
+  productos: readonly Producto[],
+  configuracion: Configuracion,
+): TarjetaCatalogo[] {
   return productos.map((producto) => ({
     slug: producto.slug,
     nombre: producto.nombre,
