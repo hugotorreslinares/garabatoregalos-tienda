@@ -109,7 +109,7 @@ Necesitas:
 ### 1. Descarga el proyecto y instala dependencias
 
 ```bash
-npm install
+bun install
 ```
 
 ### 2. Crea la base de datos en Supabase
@@ -122,7 +122,7 @@ npm install
 ### 3. Corre el asistente
 
 ```bash
-npm run instalar
+bun run instalar
 ```
 
 El asistente te pide, paso a paso:
@@ -138,7 +138,10 @@ Valida cada dato, prueba la conexión con Supabase y guarda todo en `.env`.
 ### 4. Prueba en tu equipo
 
 ```bash
-npm run dev
+bun run dev
+bun run check   # tipos
+bun lint        # revisar el código
+bun fmt         # formato
 ```
 
 Abre `http://localhost:4321`.
@@ -161,7 +164,7 @@ Guía completa paso a paso: [docs/NUEVA-TIENDA.md](docs/NUEVA-TIENDA.md).
 2. Si no respondiste el correo en el asistente, corre:
 
 ```bash
-npm run admin:asignar -- tu@correo.com
+bun run admin:asignar tu@correo.com
 ```
 
 3. Cierra sesión y vuelve a entrar en `/login`. Verás **Admin** en el menú.

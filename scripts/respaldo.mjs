@@ -1,4 +1,4 @@
-// Uso: PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npm run respaldo
+// Uso: PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... bun run respaldo
 // Guarda cada tabla en respaldos/AAAA-MM-DD-HHMM/<tabla>.json (la carpeta respaldos/ está en .gitignore).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

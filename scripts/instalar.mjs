@@ -1,4 +1,4 @@
-// Uso: npm run instalar
+// Uso: bun run instalar
 // Asistente interactivo: pide las llaves mínimas, valida el formato, prueba Supabase y escribe .env.
 import { execFile } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -91,7 +91,7 @@ async function asignarAdmin(correo, valores) {
     console.log(`  Rol admin asignado a ${correo}.`);
   } catch (error) {
     console.log(`  No se asignó el admin: ${error.stderr || error.message}`.trim());
-    console.log('  Crea el usuario en Authentication > Users y corre: npm run admin:asignar -- ' + correo);
+    console.log('  Crea el usuario en Authentication > Users y corre: bun run admin:asignar ' + correo);
   }
 }
 
@@ -105,7 +105,7 @@ async function main() {
 
   if (!(await confirmar('¿Usar Supabase? (No inicia la tienda en modo prueba, sin base de datos)', true))) {
     escribirEnv({ PUBLIC_MODO_PRUEBA: 'true', PUBLIC_SITE_URL: 'http://localhost:4321' });
-    console.log('\nListo: modo prueba en .env. Corre: npm run dev');
+    console.log('\nListo: modo prueba en .env. Corre: bun run dev');
     return;
   }
 
@@ -130,7 +130,7 @@ async function main() {
   const problema = await probarSupabase(valores.PUBLIC_SUPABASE_URL, valores.PUBLIC_SUPABASE_ANON_KEY);
   if (problema) {
     console.log(`  Aviso: ${problema}`);
-    console.log('  Se guarda .env igualmente; corrige el punto y vuelve a correr npm run instalar.');
+    console.log('  Se guarda .env igualmente; corrige el punto y vuelve a correr bun run instalar.');
   } else {
     console.log('  Conexión y tablas correctas.');
   }
@@ -144,7 +144,7 @@ async function main() {
 
   console.log(`
 Siguientes pasos:
-  1. npm run dev  (comprobar en local)
+  1. bun run dev  (comprobar en local)
   2. Vercel: copia estas variables en Settings > Environment Variables (Production).
      Guía completa: docs/NUEVA-TIENDA.md, paso 6.
   3. Tras desplegar, configura la tienda en /admin.`);
